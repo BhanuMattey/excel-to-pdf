@@ -12,11 +12,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: 'Auth is not configured' })
   }
 
+  // vercel.json rewrites /api/neon-auth/<path> to this function with ?path=<path>
+  // (Vercel does not route multi-segment paths to [...path] functions outside Next.js).
   const pathParam = req.query.path
   const pathSegments = Array.isArray(pathParam) ? pathParam : pathParam ? [pathParam] : []
-  const pathStr = pathSegments.join('/')
+  const pathStr = pathSegments.join('/').replace(/^\/+/, '')
 
   const reqUrl = new URL(req.url ?? '/', `https://${req.headers.host}`)
+  reqUrl.searchParams.delete('path')
   const target = `${NEON_AUTH_BASE}/${pathStr}${reqUrl.search}`
 
   const forwardHeaders: Record<string, string> = {}
