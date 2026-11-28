@@ -101,7 +101,7 @@ export const useUpload = () => {
 
       setUploadState('processing')
 
-      const blobs = await pdfService.convertPdfToExcel(files, setProgress, { allowPaid: isPro, sheetMode })
+      const blobs = await pdfService.convertPdfToExcel(files, setProgress, { sheetMode })
       setOutputBlobs(blobs)
       setUploadState('success')
 

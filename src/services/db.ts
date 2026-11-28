@@ -1,4 +1,6 @@
 import axios, { AxiosError } from 'axios'
+import type { SealedLiveQuery } from '@neon/realtime/client'
+import type { LiveConversionRow } from '../server/realtime'
 
 const LOCAL_API_URL = import.meta.env.VITE_LOCAL_API_URL
 const r2ApiBase = LOCAL_API_URL || (typeof window !== 'undefined' ? window.location.origin : '')
@@ -87,6 +89,10 @@ export const conversionService = {
   getUserConversions: async (_userId: string): Promise<ConversionRecord[]> => {
     return handleLocal(r2Api.get('/api/conversions'))
   },
+
+  /** Sealed Neon Realtime query for the signed-in user's conversion history. */
+  getLiveConversionsQuery: (): Promise<SealedLiveQuery<LiveConversionRow>> =>
+    handleLocal(r2Api.post('/api/conversions/live')),
 
   getConversionCount: async (_userId: string): Promise<number> => {
     const data = await handleLocal<{ count: number }>(r2Api.get('/api/conversions/count'))

@@ -1,5 +1,8 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
+import { createRealtimeClient, type RealtimeClient, type SealedLiveQuery } from '@neon/realtime/client'
+import { RealtimeProvider, useLiveQuery } from '@neon/realtime-react'
+import type { LiveConversionRow } from '../../server/realtime'
 import { FileText, Download, CheckCircle, XCircle, Clock, Loader2, RefreshCw, Search, Timer, X } from 'lucide-react'
 import { conversionService, r2Service, ConversionRecord } from '../../services/db'
 import { useAuth } from '../../context/AuthContext'
@@ -20,6 +23,61 @@ function expiryInfo(expiresAt: string | null | undefined): { expired: boolean; l
 
 type StatusFilter = 'all' | 'completed' | 'processing' | 'failed'
 
+// Neon Realtime WebSocket URL. When unset, history falls back to a one-off fetch.
+const REALTIME_URL = import.meta.env.VITE_NEON_REALTIME_URL
+
+function toRecord(row: LiveConversionRow): ConversionRecord {
+  return {
+    id: row.id,
+    user_id: row.user_id ?? undefined,
+    file_name: row.file_name,
+    status: row.status,
+    r2_key: row.r2_key,
+    output_url: row.output_url,
+    file_size: row.file_size == null ? null : Number(row.file_size),
+    expires_at: row.expires_at ? new Date(row.expires_at).toISOString() : null,
+    created_at: row.created_at ? new Date(row.created_at).toISOString() : '',
+  }
+}
+
+// Keeps the history in step with the live query. Renders nothing.
+function LiveConversionsSync({
+  sealedQuery,
+  onRows,
+  onFailed,
+}: {
+  sealedQuery: SealedLiveQuery<LiveConversionRow>
+  onRows: (rows: ConversionRecord[]) => void
+  onFailed: (reason: string) => void
+}) {
+  const renewFailures = useRef(0)
+  // Sealed queries expire after about a minute; the hook renews them through this.
+  // After repeated failures (e.g. the session ended) stop and fall back to a fetch.
+  const refreshQuery = useCallback(async () => {
+    try {
+      const query = await conversionService.getLiveConversionsQuery()
+      renewFailures.current = 0
+      return query
+    } catch (err) {
+      renewFailures.current += 1
+      if (renewFailures.current >= 3) onFailed('renewal failed')
+      throw err
+    }
+  }, [onFailed])
+
+  const { data, status, error } = useLiveQuery(sealedQuery, { refreshQuery })
+
+  useEffect(() => {
+    if (data) onRows(data.map(toRecord))
+  }, [data, onRows])
+
+  useEffect(() => {
+    if (status === 'error') onFailed(error?.message ?? 'subscription error')
+  }, [status, error, onFailed])
+
+  return null
+}
+
 const filterOptions: { key: StatusFilter; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'completed', label: 'Completed' },
@@ -36,6 +94,10 @@ const ConversionHistory = () => {
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [realtimeClient, setRealtimeClient] = useState<RealtimeClient | null>(null)
+  const [sealedQuery, setSealedQuery] = useState<SealedLiveQuery<LiveConversionRow> | null>(null)
+  const [liveFailed, setLiveFailed] = useState(false)
+  const isLive = Boolean(REALTIME_URL && realtimeClient && sealedQuery && !liveFailed)
 
   const loadConversions = useCallback(async () => {
     if (!user) { setLoading(false); return }
@@ -51,7 +113,48 @@ const ConversionHistory = () => {
     }
   }, [user])
 
-  useEffect(() => { loadConversions() }, [loadConversions])
+  // Live mode: one Realtime connection while the dashboard is open.
+  useEffect(() => {
+    if (!REALTIME_URL || !user || liveFailed) return
+    const client = createRealtimeClient({ url: REALTIME_URL })
+    setRealtimeClient(client)
+    return () => {
+      client.close()
+      setRealtimeClient(null)
+    }
+  }, [user?.id, liveFailed])
+
+  useEffect(() => {
+    if (!user) { setLoading(false); return }
+    if (!REALTIME_URL || liveFailed) { loadConversions(); return }
+    let cancelled = false
+    conversionService.getLiveConversionsQuery()
+      .then((query) => { if (!cancelled) setSealedQuery(query) })
+      .catch((err) => {
+        console.warn('[history] live updates unavailable, using a one-off fetch:', err)
+        if (!cancelled) setLiveFailed(true)
+      })
+    return () => { cancelled = true }
+  }, [user?.id, liveFailed, loadConversions])
+
+  const handleLiveRows = useCallback((rows: ConversionRecord[]) => {
+    setConversions(rows)
+    setError(null)
+    setLoading(false)
+  }, [])
+
+  const handleLiveFailed = useCallback((reason: string) => {
+    console.warn('[history] live updates stopped:', reason)
+    setSealedQuery(null)
+    setLiveFailed(true)
+  }, [])
+
+  const liveSync = isLive && realtimeClient && sealedQuery ? (
+    <RealtimeProvider client={realtimeClient}>
+      <LiveConversionsSync sealedQuery={sealedQuery} onRows={handleLiveRows} onFailed={handleLiveFailed} />
+    </RealtimeProvider>
+  ) : null
+  const withSync = (node: ReactNode) => <>{liveSync}{node}</>
 
   const handleRefresh = async () => {
     setRefreshing(true)
@@ -138,7 +241,7 @@ const ConversionHistory = () => {
   }
 
   if (loading) {
-    return (
+    return withSync(
       <div className="flex items-center justify-center py-12">
         <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
       </div>
@@ -146,7 +249,7 @@ const ConversionHistory = () => {
   }
 
   if (error) {
-    return (
+    return withSync(
       <div className="text-center py-12">
         <XCircle className="w-12 h-12 text-red-300 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-gray-900 mb-2">Unable to load history</h3>
@@ -156,7 +259,7 @@ const ConversionHistory = () => {
   }
 
   if (conversions.length === 0) {
-    return (
+    return withSync(
       <div className="rounded-2xl border border-dashed border-gray-200 py-12 text-center">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-green-50 to-brand-teal-50 ring-1 ring-brand-green-100">
           <FileText className="h-6 w-6 text-brand-green-700" />
@@ -167,7 +270,7 @@ const ConversionHistory = () => {
     )
   }
 
-  return (
+  return withSync(
     <div>
       {/* Toolbar: search + status filters + refresh */}
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -214,6 +317,15 @@ const ConversionHistory = () => {
               </button>
             )
           })}
+          {isLive ? (
+            <span
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-green-100 bg-green-50 px-3 text-xs font-semibold text-green-700"
+              title="This list updates automatically"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-green-600 animate-pulse" />
+              Live
+            </span>
+          ) : (
           <button
             type="button"
             onClick={handleRefresh}
@@ -224,6 +336,7 @@ const ConversionHistory = () => {
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
+          )}
         </div>
       </div>
 

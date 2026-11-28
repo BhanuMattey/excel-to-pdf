@@ -119,8 +119,8 @@ const UploadBox = () => {
         </h3>
         <p className="text-sm text-gray-500 mb-6">
           {assumePro
-            ? `Upload one or more PDFs (Max ${formatFileSize(maxSize)} each)`
-            : `Free users can upload PDFs up to ${formatFileSize(maxSize)} each`}
+            ? `Upload one or more PDFs (up to 15 pages and ${formatFileSize(maxSize)} each)`
+            : `Free users can upload PDFs up to 5 pages and ${formatFileSize(maxSize)} each`}
         </p>
         <button 
           onClick={(e) => {

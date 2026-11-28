@@ -5,7 +5,7 @@ import { CheckCircle2, Download, FileCheck2, Loader2, LockKeyhole, UploadCloud, 
 import toast from 'react-hot-toast'
 import { Navbar, Footer } from '../layout'
 import SEO from '../SEO'
-import { downloadBlob, PlanLimitError, type ConvertOptions } from '../../services/api'
+import { downloadBlob, PlanLimitError } from '../../services/api'
 import { conversionService, r2Service } from '../../services/db'
 import { useAuth } from '../../context/AuthContext'
 import { usePlan } from '../../context/PlanContext'
@@ -18,11 +18,7 @@ interface ConversionPageProps {
   description: string
   Icon: React.ElementType
   color?: 'purple' | 'green' | 'blue'
-  serviceCall: (
-    files: File[],
-    onProgress: (pct: number) => void,
-    options?: ConvertOptions
-  ) => Promise<{ jobId: string; blob: Blob }[]>
+  serviceCall: (files: File[], onProgress: (pct: number) => void) => Promise<{ jobId: string; blob: Blob }[]>
   getOutputName: (name: string) => string
   fileType?: 'pdf' | 'excel' | 'word'
   accept?: Record<string, string[]>
@@ -189,7 +185,7 @@ const ConversionPage = ({
         }
       }
 
-      const blobs = await serviceCall(files, setProgress, { allowPaid: isPro })
+      const blobs = await serviceCall(files, setProgress)
       const processedBlobs = await Promise.all(
         blobs.map(async (result, index) => {
           const outputName = getOutputName(files[index]?.name || `file_${index + 1}`)
@@ -360,8 +356,8 @@ const ConversionPage = ({
               </h2>
               <p className="mt-2 text-sm text-gray-500">
                 {assumePro
-                  ? `Multiple files supported — up to ${formatFileSize(maxSize)} each.`
-                  : `Free uploads up to ${formatFileSize(maxSize)} per file.`}
+                  ? `Multiple files supported — up to 15 pages and ${formatFileSize(maxSize)} each.`
+                  : `Free uploads up to 5 pages and ${formatFileSize(maxSize)} per file.`}
               </p>
               <button
                 type="button"

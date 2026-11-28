@@ -63,6 +63,25 @@ export const payments = pgTable('payments', {
   updatedAt: timestamp('updated_at').defaultNow(),
 })
 
+// Site-wide Pro page pool, one row per calendar month (UTC), e.g. '2026-11'.
+// Reserved atomically by /api/jobs/start before conversion jobs are started.
+export const pageQuota = pgTable('page_quota', {
+  month: text('month').primaryKey(),
+  proPages: integer('pro_pages').notNull().default(0),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+})
+
+// One row per started batch of conversion jobs, for auditing VPS usage.
+export const pageUsage = pgTable('page_usage', {
+  id: text('id').primaryKey(),
+  userId: text('user_id'),
+  plan: text('plan').notNull(),
+  pages: integer('pages').notNull(),
+  jobIds: text('job_ids').notNull(),
+  month: text('month').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
 export type Conversion = typeof conversions.$inferSelect
 export type NewConversion = typeof conversions.$inferInsert
 export type Profile = typeof profiles.$inferSelect

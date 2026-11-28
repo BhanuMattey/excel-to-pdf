@@ -183,8 +183,7 @@ const SplitExcelPage = () => {
           parseInt(fileConfig.columnIndex),
           (fileProgress) => {
             setProgress(Math.floor(((i + fileProgress / 100) / totalFiles) * 100))
-          },
-          { allowPaid: isPro }
+          }
         )
 
         if (result) {

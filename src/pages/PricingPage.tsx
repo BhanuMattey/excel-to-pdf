@@ -43,18 +43,19 @@ function formatPrice(amount: number) {
 
 const freeFeatures = [
   { text: '5 starter conversions', active: true },
+  { text: 'Up to 5 pages per file', active: true },
   { text: 'Standard table extraction', active: true },
   { text: 'Basic OCR support', active: true },
   { text: 'Clean formatted exports', active: true },
   { text: 'Unlimited conversions', active: false },
-  { text: 'Unlimited file size', active: false },
+  { text: 'Files up to 15 pages', active: false },
   { text: 'Priority support', active: false },
 ]
 
 const proFeatures = [
   'Unlimited PDF to Excel conversions',
   'Advanced OCR for scanned documents',
-  'Unlimited file size',
+  'Files up to 15 pages and 50 MB each',
   'Preserved tables, headers, and merged cells',
   'Clean formatted exported files',
   'Conversion history and invoice access',
@@ -64,6 +65,7 @@ const proFeatures = [
 const capabilityRows = [
   { feature: 'PDF to Excel conversion', free: '5 conversions', pro: 'Unlimited' },
   { feature: 'Scanned PDF OCR', free: 'Basic', pro: 'Advanced' },
+  { feature: 'Pages per file', free: 'Up to 5', pro: 'Up to 15' },
   { feature: 'File size limit', free: '5MB', pro: '50MB' },
   { feature: 'Excel formatting', free: 'Borders and wrap text', pro: 'Borders and wrap text' },
   { feature: 'Conversion history', free: 'Limited', pro: 'Full history' },

@@ -51,3 +51,4 @@ backend/storage/outputs/*
 !backend/storage/outputs/.gitkeep
 
 .vercel
+.neon

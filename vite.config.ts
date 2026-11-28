@@ -11,6 +11,8 @@ import { getSessionUser } from './api/_auth'
 loadDotenv({ path: '.env' })
 loadDotenv({ path: '.env.local', override: true })
 
+const NEON_AUTH_BASE = new URL(process.env.NEON_AUTH_BASE_URL || 'https://neon-auth.invalid/neondb/auth')
+
 const RAZORPAY_KEY_ID     = process.env.RAZORPAY_KEY_ID     || process.env.VITE_RAZORPAY_KEY_ID || ''
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || ''
 
@@ -122,6 +124,26 @@ function readBody(req: IncomingMessage): Promise<string> {
   })
 }
 
+// Runs a Vercel function handler (api/*.ts) inside the dev server, so dev
+// and production share one implementation.
+type VercelLikeHandler = (req: any, res: any) => unknown
+async function runVercelHandler(handler: VercelLikeHandler, req: IncomingMessage, res: ServerResponse) {
+  const raw = await readBody(req)
+  const vreq = Object.assign(req, {
+    body: raw ? JSON.parse(raw) : undefined,
+    query: Object.fromEntries(new URL(req.url || '/', 'http://localhost').searchParams),
+  })
+  const vres = Object.assign(res, {
+    status(code: number) { res.statusCode = code; return vres },
+    json(payload: unknown) {
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify(payload))
+      return vres
+    },
+  })
+  await handler(vreq, vres)
+}
+
 // Dev-only plugin: mounts local API helpers inside Vite's server.
 function localApiPlugin() {
   return {
@@ -133,6 +155,19 @@ function localApiPlugin() {
 
       server.middlewares.use(async (req, res, next) => {
         const url = req.url || ''
+
+        // ── Start conversion jobs (page limits + monthly Pro pool) ────────────
+        if (url === '/api/jobs/start') {
+          try {
+            const { default: handler } = await import('./api/jobs/start')
+            await runVercelHandler(handler, req, res)
+          } catch (err) {
+            console.error('[jobs/start]', err)
+            res.statusCode = 500
+            res.end(JSON.stringify({ error: 'Could not start conversion.' }))
+          }
+          return
+        }
 
         // ── R2 upload ─────────────────────────────────────────────────────────
         if (url.startsWith('/api/r2/upload') && req.method === 'POST') {
@@ -233,6 +268,14 @@ function localApiPlugin() {
               return
             }
 
+            // Mirrors api/conversions/live.ts: sealed Neon Realtime query for the dashboard.
+            if (req.method === 'POST' && url === '/api/conversions/live') {
+              const { sealUserConversions } = await import('./src/server/realtime')
+              res.setHeader('Cache-Control', 'no-store')
+              res.end(JSON.stringify(await sealUserConversions(sessionUser.id)))
+              return
+            }
+
             const { drizzle } = await import('drizzle-orm/node-postgres')
             const { Pool } = await import('pg')
             const { conversions } = await import('./src/db/schema')
@@ -316,7 +359,10 @@ function localApiPlugin() {
 
             if (req.method === 'GET' && url.startsWith('/api/conversions/count')) {
               const userId = sessionUser.id
-              const rows = await db.select({ id: conversions.id }).from(conversions).where(eq(conversions.userId, userId))
+              // Failed conversions don't use up the free allowance (mirrors api/conversions/count.ts).
+              const { and, ne } = await import('drizzle-orm')
+              const rows = await db.select({ id: conversions.id }).from(conversions)
+                .where(and(eq(conversions.userId, userId), ne(conversions.status, 'failed')))
               res.end(JSON.stringify({ count: rows.length }))
               await pool.end()
               return
@@ -811,10 +857,11 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
+      // Managed Better Auth for the linked Neon branch (NEON_AUTH_BASE_URL from `neon env pull`).
       '/api/neon-auth': {
-        target: 'https://ep-icy-resonance-aqkewacl.neonauth.c-8.us-east-1.aws.neon.tech',
+        target: NEON_AUTH_BASE.origin,
         changeOrigin: true,
-        rewrite: (path) => path.replace('/api/neon-auth', '/neondb/auth'),
+        rewrite: (path) => path.replace('/api/neon-auth', NEON_AUTH_BASE.pathname.replace(/\/$/, '')),
       },
       '/api': {
         target: 'http://153.75.250.227:8000',
@@ -826,6 +873,7 @@ export default defineConfig({
             url.startsWith('/api/payment') ||
             url.startsWith('/api/contact') ||
             url.startsWith('/api/conversions') ||
+            url.startsWith('/api/jobs') ||
             url.startsWith('/api/profile') ||
             url.startsWith('/api/python') ||
             url.startsWith('/api/neon-auth')

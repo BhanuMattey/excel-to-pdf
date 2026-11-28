@@ -12,6 +12,18 @@ const apiClient = axios.create({
   timeout: 300000,
 })
 
+// This site's own API (Vercel functions). Starting jobs goes through it so page
+// limits and the monthly Pro page pool are enforced on the server.
+const appClient = axios.create({
+  baseURL: import.meta.env.VITE_LOCAL_API_URL || (typeof window !== 'undefined' ? window.location.origin : ''),
+  timeout: 30000,
+})
+appClient.interceptors.request.use((config) => {
+  const token = typeof localStorage !== 'undefined' ? localStorage.getItem('session_token') : null
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
 // ---------------------------------------------------------------------------
 // API shapes (observed from the live API; the OpenAPI spec leaves them untyped)
 // ---------------------------------------------------------------------------
@@ -48,16 +60,6 @@ interface OverallStatusResponse {
   details?: { job_id: string; status: JobStatus; progress?: number }[]
 }
 
-export interface PlanResponse {
-  jobs: { job_id: string; job_type: string; unit: 'pages' | 'sheets'; count: number }[]
-  errors: unknown[]
-  total_pages: number
-  total_sheets: number
-  total: number
-  free_limit: number
-  plan: PlanTier
-  is_free: boolean
-}
 
 interface JobActionResponse {
   action: 'start' | 'cancel'
@@ -71,26 +73,20 @@ export interface ConversionResult {
 
 export type ProgressFn = (pct: number) => void
 
-export interface ConvertOptions {
-  /** When false, jobs the API prices as "paid" are cancelled instead of started. */
-  allowPaid?: boolean
-}
+export type PlanLimitCode = 'file_page_limit' | 'monthly_pool_exhausted'
 
 /**
- * Thrown when the uploaded files exceed the API's free page/sheet allowance and
- * the caller did not allow paid jobs. The uploads have already been cancelled.
+ * Thrown when the server refuses to start jobs: a file has more pages than the
+ * user's plan allows, or the monthly Pro page pool is used up. The uploads have
+ * already been cancelled.
  */
 export class PlanLimitError extends Error {
-  readonly plan: PlanResponse
+  readonly code: PlanLimitCode
 
-  constructor(plan: PlanResponse) {
-    const unit = plan.total_sheets > 0 && plan.total_pages === 0 ? 'sheets' : 'pages'
-    super(
-      `These files have ${plan.total} ${unit}; the free plan covers up to ${plan.free_limit}. ` +
-        'Upgrade to Pro to convert larger files.'
-    )
+  constructor(message: string, code: PlanLimitCode) {
+    super(message)
     this.name = 'PlanLimitError'
-    this.plan = plan
+    this.code = code
   }
 }
 
@@ -100,15 +96,18 @@ export class PlanLimitError extends Error {
 
 const toJobIds = (jobs: { job_id: string }[]) => jobs.map((j) => j.job_id)
 
-export const getPlan = async (jobIds: string[]): Promise<PlanResponse> => {
-  const { data } = await apiClient.get<PlanResponse>('/plan', { params: { job_ids: jobIds.join(',') } })
-  return data
-}
-
+/** Asks this site's server to check limits and start the uploaded jobs. */
 export const startJobs = async (jobIds: string[]): Promise<void> => {
-  const { data } = await apiClient.post<JobActionResponse>('/jobs/start', { job_ids: jobIds })
-  const failed = data.jobs.filter((j) => j.error)
-  if (failed.length) throw new Error(`Could not start conversion: ${failed[0].error}`)
+  try {
+    await appClient.post('/api/jobs/start', { job_ids: jobIds })
+  } catch (err) {
+    const data = err instanceof AxiosError ? (err.response?.data as { code?: string; error?: string } | undefined) : undefined
+    if (data?.error && (data.code === 'file_page_limit' || data.code === 'monthly_pool_exhausted')) {
+      throw new PlanLimitError(data.error, data.code)
+    }
+    if (data?.error) throw new Error(data.error)
+    throw err
+  }
 }
 
 export const cancelJobs = async (jobIds: string[]): Promise<void> => {
@@ -134,7 +133,6 @@ interface RunJobsConfig {
   endpoint: string
   formData: FormData
   onProgress: ProgressFn
-  options?: ConvertOptions
   /** Progress budget (0-100) for each phase. */
   uploadShare?: number
   pollShare?: number
@@ -146,13 +144,11 @@ async function runJobs({
   endpoint,
   formData,
   onProgress,
-  options,
   uploadShare = 10,
   pollShare = 75,
   pollIntervalMs = 500,
   maxPolls = 600,
 }: RunJobsConfig): Promise<ConversionResult[]> {
-  const { allowPaid = false } = options ?? {}
   let jobIds: string[] = []
   let started = false
 
@@ -167,13 +163,9 @@ async function runJobs({
     jobIds = toJobIds(jobs)
     onProgress(uploadShare)
 
-    // Jobs wait for confirmation. Check the combined plan before starting them,
-    // so free users don't run conversions over the free page/sheet allowance.
+    // Jobs wait for confirmation. The server checks page limits and the
+    // monthly Pro pool, then starts them (or cancels them and says why).
     if (jobs.some((j) => j.status === 'awaiting_confirmation')) {
-      if (!allowPaid) {
-        const plan = await getPlan(jobIds)
-        if (!plan.is_free) throw new PlanLimitError(plan)
-      }
       await startJobs(jobIds)
     }
     started = true
@@ -224,43 +216,41 @@ function filesForm(files: File[]): FormData {
   return formData
 }
 
-const convertFiles = (endpoint: string, files: File[], onProgress: ProgressFn, options?: ConvertOptions) =>
-  runJobs({ endpoint, formData: filesForm(files), onProgress, options })
+const convertFiles = (endpoint: string, files: File[], onProgress: ProgressFn) =>
+  runJobs({ endpoint, formData: filesForm(files), onProgress })
 
 export const pdfService = {
   convertPdfToExcel: (
     files: File[],
     onProgress: ProgressFn = () => {},
-    options?: ConvertOptions & { sheetMode?: SheetMode }
+    options?: { sheetMode?: SheetMode }
   ) =>
     convertFiles(
       `/convertexcel?sheet_mode=${options?.sheetMode ?? 'multiple'}`,
       files,
-      onProgress,
-      options
+      onProgress
     ),
 
-  autoCorrectPdf: (files: File[], onProgress: ProgressFn = () => {}, options?: ConvertOptions) =>
-    convertFiles('/autocorrect', files, onProgress, options),
+  autoCorrectPdf: (files: File[], onProgress: ProgressFn = () => {}) =>
+    convertFiles('/autocorrect', files, onProgress),
 
-  autoDeskewPdf: (files: File[], onProgress: ProgressFn = () => {}, options?: ConvertOptions) =>
-    convertFiles('/deskew', files, onProgress, options),
+  autoDeskewPdf: (files: File[], onProgress: ProgressFn = () => {}) =>
+    convertFiles('/deskew', files, onProgress),
 
-  excelToPdf: (files: File[], onProgress: ProgressFn = () => {}, options?: ConvertOptions) =>
-    convertFiles('/exceltopdf', files, onProgress, options),
+  excelToPdf: (files: File[], onProgress: ProgressFn = () => {}) =>
+    convertFiles('/exceltopdf', files, onProgress),
 
-  pdfToWord: (files: File[], onProgress: ProgressFn = () => {}, options?: ConvertOptions) =>
-    convertFiles('/convertword', files, onProgress, options),
+  pdfToWord: (files: File[], onProgress: ProgressFn = () => {}) =>
+    convertFiles('/convertword', files, onProgress),
 
-  wordToPdf: (files: File[], onProgress: ProgressFn = () => {}, options?: ConvertOptions) =>
-    convertFiles('/wordtopdf', files, onProgress, options),
+  wordToPdf: (files: File[], onProgress: ProgressFn = () => {}) =>
+    convertFiles('/wordtopdf', files, onProgress),
 
   async splitExcel(
     file: File,
     sheetIndex = 1,
     columnIndex = 4,
-    onProgress: ProgressFn = () => {},
-    options?: ConvertOptions
+    onProgress: ProgressFn = () => {}
   ): Promise<ConversionResult> {
     const formData = new FormData()
     formData.append('files', file)
@@ -271,7 +261,6 @@ export const pdfService = {
       endpoint: '/splitexcel',
       formData,
       onProgress,
-      options,
       uploadShare: 20,
       pollShare: 75,
       pollIntervalMs: 1000,

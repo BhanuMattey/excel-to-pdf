@@ -1,8 +1,17 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-const NEON_AUTH_BASE = 'https://ep-icy-resonance-aqkewacl.neonauth.c-8.us-east-1.aws.neon.tech/neondb/auth'
+// Managed Better Auth URL for the linked Neon branch, written by `neon env pull`.
+// Falls back to the endpoint the site used before, until the env var is set.
+const NEON_AUTH_BASE = (
+  process.env.NEON_AUTH_BASE_URL || 'https://ep-icy-resonance-aqkewacl.neonauth.c-8.us-east-1.aws.neon.tech/neondb/auth'
+).replace(/\/$/, '')
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (!NEON_AUTH_BASE) {
+    console.error('[neon-auth] NEON_AUTH_BASE_URL is not set')
+    return res.status(500).json({ error: 'Auth is not configured' })
+  }
+
   const pathParam = req.query.path
   const pathSegments = Array.isArray(pathParam) ? pathParam : pathParam ? [pathParam] : []
   const pathStr = pathSegments.join('/')
@@ -23,7 +32,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // Set origin to the Neon auth domain so it looks like a same-origin server call
-  forwardHeaders['origin'] = 'https://ep-icy-resonance-aqkewacl.neonauth.c-8.us-east-1.aws.neon.tech'
+  forwardHeaders['origin'] = new URL(NEON_AUTH_BASE).origin
 
   // fetch() rejects Node's Buffer type (Buffer<ArrayBufferLike> is not BodyInit),
   // so re-wrap as a plain Uint8Array.
