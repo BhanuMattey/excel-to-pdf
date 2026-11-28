@@ -30,7 +30,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   ])
 
   for (const [key, val] of Object.entries(req.headers)) {
-    if (!val || skipHeaders.has(key.toLowerCase())) continue
+    const lower = key.toLowerCase()
+    if (!val || skipHeaders.has(lower)) continue
+    // Vercel adds forwarding headers naming this site's host; Neon Auth rejects
+    // them ("Invalid hostname header"), so the call must look like a direct one.
+    if (lower === 'forwarded' || lower === 'x-real-ip' || lower.startsWith('x-forwarded-') || lower.startsWith('x-vercel-')) continue
     forwardHeaders[key] = Array.isArray(val) ? val.join(', ') : val
   }
 
