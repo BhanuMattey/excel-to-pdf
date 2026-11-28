@@ -18,6 +18,8 @@ interface AuthContextValue {
   signOut: () => Promise<void>
   refreshConversionCount: () => Promise<void>
   checkAndIncrementConversions: (count?: number) => boolean
+  /** Give back free conversions reserved by checkAndIncrementConversions when the conversion fails. */
+  refundConversions: (count?: number) => void
   showAuthPrompt: boolean
   usagePromptType: UsagePromptType | null
   closeAuthPrompt: () => void
@@ -188,6 +190,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return true
   }
 
+  // Signed-in usage is counted from the database (failed records excluded), so
+  // only the anonymous localStorage counter needs to be given back.
+  const refundConversions = (count = 1) => {
+    if (isPro || user) return
+    const next = Math.max(0, getAnonCount() - count)
+    setAnonCount(next)
+    setAnonymousConversionCount(next)
+  }
+
   const setProStatus = (pro: boolean) => setIsPro(pro)
 
   return (
@@ -205,6 +216,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       signOut,
       refreshConversionCount,
       checkAndIncrementConversions,
+      refundConversions,
       showAuthPrompt: usagePromptType !== null,
       usagePromptType,
       closeAuthPrompt: () => setUsagePromptType(null),

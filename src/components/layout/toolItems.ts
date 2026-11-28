@@ -2,6 +2,7 @@ import {
   AlignVerticalJustifyCenter,
   FileSpreadsheet,
   FileText,
+  FileInput,
   FileType,
   ScanLine,
   SplitSquareHorizontal,
@@ -54,6 +55,14 @@ export const toolItems = [
     description: 'Convert PDFs to DOCX',
     path: '/pdf-to-word',
     icon: FileType,
+    tone: 'indigo',
+  },
+  {
+    id: 'word-to-pdf',
+    title: 'Word to PDF',
+    description: 'Export documents as PDFs',
+    path: '/word-to-pdf',
+    icon: FileInput,
     tone: 'indigo',
   },
 ]

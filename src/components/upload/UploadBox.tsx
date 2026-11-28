@@ -10,6 +10,7 @@ import {
   Loader2
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import type { SheetMode } from '../../services/api'
 
 const FACTS = [
   'PDF tables are detected using bounding box analysis across every page.',
@@ -57,6 +58,7 @@ const UploadBox = () => {
     isError,
   } = useUpload()
   const fact = useCyclingFact(isUploading || isProcessing)
+  const [sheetMode, setSheetMode] = useState<SheetMode>('multiple')
 
   // âœ… MULTI-FILE DROP
   // While the plan is still being fetched, don't enforce the free cap — a pro
@@ -69,10 +71,10 @@ const UploadBox = () => {
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       if (acceptedFiles.length > 0) {
-        uploadFile(acceptedFiles)
+        uploadFile(acceptedFiles, sheetMode)
       }
     },
-    [uploadFile]
+    [uploadFile, sheetMode]
   )
 
   const onDropRejected = useCallback((fileRejections: { file: File; errors: readonly { code: string }[] }[]) => {
@@ -130,6 +132,30 @@ const UploadBox = () => {
           <Upload className="w-4 h-4 mr-2" />
           Upload PDFs
         </button>
+        <div
+          role="radiogroup"
+          aria-label="Excel output layout"
+          className="mt-5 inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1 text-xs font-medium"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {([
+            ['multiple', 'Separate sheets'],
+            ['single', 'One combined sheet'],
+          ] as const).map(([mode, label]) => (
+            <button
+              key={mode}
+              type="button"
+              role="radio"
+              aria-checked={sheetMode === mode}
+              onClick={() => setSheetMode(mode)}
+              className={`rounded-md px-3 py-1.5 transition-colors ${
+                sheetMode === mode ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </motion.div>
     )
   }

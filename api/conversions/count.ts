@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { eq } from 'drizzle-orm'
+import { and, eq, ne } from 'drizzle-orm'
 import { conversions } from '../../src/db/schema.js'
 import { createDb } from '../../src/server/db.js'
 import { getSessionUser } from '../_auth.js'
@@ -14,7 +14,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const rows = await d.select({ id: conversions.id })
       .from(conversions)
-      .where(eq(conversions.userId, sessionUser.id))
+      // Failed conversions don't use up the free allowance.
+      .where(and(eq(conversions.userId, sessionUser.id), ne(conversions.status, 'failed')))
 
     return res.json({ count: rows.length })
   } catch (err) {

@@ -5,7 +5,7 @@ import { CheckCircle2, Download, FileCheck2, Loader2, LockKeyhole, UploadCloud, 
 import toast from 'react-hot-toast'
 import { Navbar, Footer } from '../layout'
 import SEO from '../SEO'
-import { downloadBlob } from '../../services/api'
+import { downloadBlob, PlanLimitError, type ConvertOptions } from '../../services/api'
 import { conversionService, r2Service } from '../../services/db'
 import { useAuth } from '../../context/AuthContext'
 import { usePlan } from '../../context/PlanContext'
@@ -18,9 +18,13 @@ interface ConversionPageProps {
   description: string
   Icon: React.ElementType
   color?: 'purple' | 'green' | 'blue'
-  serviceCall: (files: File[], onProgress: (pct: number) => void) => Promise<{ jobId: string; blob: Blob }[]>
+  serviceCall: (
+    files: File[],
+    onProgress: (pct: number) => void,
+    options?: ConvertOptions
+  ) => Promise<{ jobId: string; blob: Blob }[]>
   getOutputName: (name: string) => string
-  fileType?: 'pdf' | 'excel'
+  fileType?: 'pdf' | 'excel' | 'word'
   accept?: Record<string, string[]>
   maxSizeMB?: number
 }
@@ -70,6 +74,24 @@ const themes = {
   },
 }
 
+const FILE_LABELS = { pdf: 'PDF', excel: 'Excel', word: 'Word' } as const
+
+const DEFAULT_ACCEPT: Record<'pdf' | 'excel' | 'word', Record<string, string[]>> = {
+  pdf: { 'application/pdf': ['.pdf'] },
+  excel: {
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+    'application/vnd.ms-excel': ['.xls'],
+    'application/vnd.ms-excel.sheet.macroEnabled.12': ['.xlsm'],
+  },
+  word: {
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+    'application/msword': ['.doc'],
+    'application/rtf': ['.rtf'],
+    'text/rtf': ['.rtf'],
+    'application/vnd.oasis.opendocument.text': ['.odt'],
+  },
+}
+
 const ConversionPage = ({
   title,
   description,
@@ -86,7 +108,7 @@ const ConversionPage = ({
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<{ jobId: string; blob: Blob }[]>([])
   const { isPro, planResolved } = usePlan()
-  const { user, checkAndIncrementConversions, refreshConversionCount } = useAuth()
+  const { user, checkAndIncrementConversions, refundConversions, refreshConversionCount } = useAuth()
   const theme = themes[color] ?? themes.purple
 
   // Pro: 50 MB per file (server cap); Free: the page's free limit (5 MB default).
@@ -96,14 +118,8 @@ const ConversionPage = ({
   const maxSize = assumePro
     ? (fileType === 'excel' ? getExcelMaxSize(true) : getPdfMaxSize(true))
     : maxSizeMB * 1024 * 1024
-  const defaultAccept: Record<string, string[]> =
-    fileType === 'excel'
-      ? {
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-          'application/vnd.ms-excel': ['.xls'],
-          'application/vnd.ms-excel.sheet.macroEnabled.12': ['.xlsm'],
-        }
-      : { 'application/pdf': ['.pdf'] }
+  const fileLabel = FILE_LABELS[fileType]
+  const defaultAccept = DEFAULT_ACCEPT[fileType]
 
   const onDrop = (accepted: File[]) => {
     if (!accepted.length) return
@@ -119,7 +135,7 @@ const ConversionPage = ({
         toast.error(`${file.name} exceeds the ${formatFileSize(maxSize)} ${assumePro ? 'limit' : 'free limit'}.`)
         return
       }
-      toast.error(`${file.name} is not a valid ${fileType === 'excel' ? 'Excel' : 'PDF'} file.`)
+      toast.error(`${file.name} is not a valid ${fileLabel} file.`)
     })
   }
 
@@ -141,6 +157,11 @@ const ConversionPage = ({
   const handleProcess = async () => {
     if (!files.length) {
       toast.error('Please upload at least one file.')
+      return
+    }
+
+    if (!planResolved) {
+      toast('Checking your plan, one moment...')
       return
     }
 
@@ -168,7 +189,7 @@ const ConversionPage = ({
         }
       }
 
-      const blobs = await serviceCall(files, setProgress)
+      const blobs = await serviceCall(files, setProgress, { allowPaid: isPro })
       const processedBlobs = await Promise.all(
         blobs.map(async (result, index) => {
           const outputName = getOutputName(files[index]?.name || `file_${index + 1}`)
@@ -205,13 +226,18 @@ const ConversionPage = ({
 
       toast.success(`${processedBlobs.length} file${processedBlobs.length > 1 ? 's' : ''} converted.`)
     } catch (err) {
+      refundConversions(files.length)
       if (user && conversionRecords.length) {
         for (const record of conversionRecords) {
           await conversionService.updateConversionStatus(record.id, 'failed').catch(() => {})
         }
         await refreshConversionCount()
       }
-      toast.error(err instanceof Error ? err.message : 'Conversion failed.')
+      if (err instanceof PlanLimitError) {
+        toast.error(err.message, { duration: 6000 })
+      } else {
+        toast.error(err instanceof Error ? err.message : 'Conversion failed.')
+      }
     } finally {
       setProcessing(false)
     }
@@ -330,7 +356,7 @@ const ConversionPage = ({
                 <UploadCloud className="h-8 w-8" />
               </div>
               <h2 className="text-xl font-semibold text-gray-950">
-                {files.length ? `${files.length} file${files.length > 1 ? 's' : ''} selected` : `Drop ${fileType === 'excel' ? 'Excel' : 'PDF'} files here`}
+                {files.length ? `${files.length} file${files.length > 1 ? 's' : ''} selected` : `Drop ${fileLabel} files here`}
               </h2>
               <p className="mt-2 text-sm text-gray-500">
                 {assumePro
@@ -405,9 +431,9 @@ const ConversionPage = ({
                 <button
                   type="button"
                   onClick={handleProcess}
-                  disabled={!files.length}
+                  disabled={!files.length || !planResolved}
                   className={`btn-shine inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none disabled:hover:translate-y-0 ${files.length ? '' : ''}`}
-                  style={files.length ? theme.gradientStyle : undefined}
+                  style={files.length && planResolved ? theme.gradientStyle : undefined}
                 >
                   <Zap className="h-4 w-4" />
                   Start conversion

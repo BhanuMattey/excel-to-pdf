@@ -47,6 +47,7 @@ const AutoDeskewPage = lazy(() => import('./pages/AutoDeskewPage'))
 const SplitExcelPage = lazy(() => import('./pages/SplitExcelPage'))
 const ExcelToPdfPage = lazy(() => import('./pages/ExcelToPdfPage'))
 const PdfToWordPage = lazy(() => import('./pages/PdfToWordPage'))
+const WordToPdfPage = lazy(() => import('./pages/WordToPdfPage'))
 
 const withProviders = (element: React.ReactNode) => (
   <AppProviders>{element}</AppProviders>
@@ -75,6 +76,7 @@ function App() {
           <Route path="/auto-deskew" element={withProviders(<AutoDeskewPage />)} />
           <Route path="/excel-to-pdf" element={withProviders(<ExcelToPdfPage />)} />
           <Route path="/pdf-to-word" element={withProviders(<PdfToWordPage />)} />
+          <Route path="/word-to-pdf" element={withProviders(<WordToPdfPage />)} />
           <Route path="/split-excel" element={withProviders(<SplitExcelPage />)} />
           <Route path="/dashboard" element={withProviders(<ProtectedDashboardRoute />)} />
           <Route path="/profile" element={<Navigate to="/dashboard#profile" replace />} />

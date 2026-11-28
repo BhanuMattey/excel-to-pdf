@@ -41,7 +41,7 @@ const SplitExcelPage = () => {
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<SplitResult[]>([])
   const { isPro, planResolved } = usePlan()
-  const { user, checkAndIncrementConversions, refreshConversionCount } = useAuth()
+  const { user, checkAndIncrementConversions, refundConversions, refreshConversionCount } = useAuth()
   // While the plan fetch is pending, assume pro so pro users aren't falsely
   // rejected with the free cap during the loading window.
   const assumePro = isPro || !planResolved
@@ -140,6 +140,11 @@ const SplitExcelPage = () => {
       }
     }
 
+    if (!planResolved) {
+      toast('Checking your plan, one moment...')
+      return
+    }
+
     if (!isPro && !checkAndIncrementConversions(files.length)) {
       toast.error('You have used your free conversions. Upgrade to continue.')
       return
@@ -178,7 +183,8 @@ const SplitExcelPage = () => {
           parseInt(fileConfig.columnIndex),
           (fileProgress) => {
             setProgress(Math.floor(((i + fileProgress / 100) / totalFiles) * 100))
-          }
+          },
+          { allowPaid: isPro }
         )
 
         if (result) {
@@ -220,6 +226,7 @@ const SplitExcelPage = () => {
 
       toast.success(`Successfully split ${processedResults.length} Excel file${processedResults.length > 1 ? 's' : ''}.`)
     } catch (error) {
+      refundConversions(files.length)
       if (user && conversionRecords.length) {
         for (const rec of conversionRecords) {
           await conversionService.updateConversionStatus(rec.id, 'failed').catch(() => {})
@@ -425,7 +432,7 @@ const SplitExcelPage = () => {
                 <button
                   type="button"
                   onClick={handleProcess}
-                  disabled={files.length === 0}
+                  disabled={files.length === 0 || !planResolved}
                   className="btn-shine inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:bg-none disabled:shadow-none disabled:hover:translate-y-0"
                 >
                   <Zap className="h-4 w-4" />

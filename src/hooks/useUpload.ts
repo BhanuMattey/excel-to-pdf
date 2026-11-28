@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { pdfService, downloadBlob } from '../services/api'
+import { pdfService, downloadBlob, type SheetMode } from '../services/api'
 import { conversionService, r2Service } from '../services/db'
 import { useAuth } from '../context/AuthContext'
 import { usePlan } from '../context/PlanContext'
@@ -18,7 +18,7 @@ interface ConversionRecord {
 }
 
 export const useUpload = () => {
-  const { user, refreshConversionCount, checkAndIncrementConversions, hasFreeConversions, remainingFreeConversions } = useAuth()
+  const { user, refreshConversionCount, checkAndIncrementConversions, refundConversions, hasFreeConversions, remainingFreeConversions } = useAuth()
   const { isPro, planResolved } = usePlan()
   const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'processing' | 'success' | 'error'>('idle')
   const [progress, setProgress] = useState(0)
@@ -40,11 +40,16 @@ export const useUpload = () => {
     return { valid: true, error: null }
   }, [maxFileSize])
 
-  const uploadFile = useCallback(async (files: File[]) => {
+  const uploadFile = useCallback(async (files: File[], sheetMode: SheetMode = 'multiple') => {
     const validation = validateFiles(files)
     if (!validation.valid) {
       setError(validation.error)
       toast.error(validation.error ?? 'Validation failed')
+      return false
+    }
+
+    if (!planResolved) {
+      toast('Checking your plan, one moment...')
       return false
     }
 
@@ -96,7 +101,7 @@ export const useUpload = () => {
 
       setUploadState('processing')
 
-      const blobs = await pdfService.convertPdfToExcel(files, setProgress)
+      const blobs = await pdfService.convertPdfToExcel(files, setProgress, { allowPaid: isPro, sheetMode })
       setOutputBlobs(blobs)
       setUploadState('success')
 
@@ -130,17 +135,19 @@ export const useUpload = () => {
       const msg = err instanceof Error ? err.message : 'Conversion failed'
       setError(msg)
       setUploadState('error')
+      refundConversions(files.length)
 
       if (user && conversionRecords.length) {
         for (const record of conversionRecords) {
           await conversionService.updateConversionStatus(record.id, 'failed').catch(() => {})
         }
+        await refreshConversionCount().catch(() => {})
       }
 
-      toast.error(msg || 'Conversion failed. Please try again.')
+      toast.error(msg || 'Conversion failed. Please try again.', { duration: 6000 })
       return false
     }
-  }, [user, validateFiles, refreshConversionCount, checkAndIncrementConversions, hasFreeConversions, remainingFreeConversions, isPro])
+  }, [user, validateFiles, refreshConversionCount, checkAndIncrementConversions, refundConversions, hasFreeConversions, remainingFreeConversions, isPro, planResolved])
 
   const downloadFile = useCallback(async () => {
     if (!outputBlobs.length || !currentFiles.length) return
