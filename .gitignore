@@ -52,3 +52,5 @@ backend/storage/outputs/*
 
 .vercel
 .neon
+
+.env*

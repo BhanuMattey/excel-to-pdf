@@ -268,7 +268,7 @@ function localApiPlugin() {
               return
             }
 
-            // Mirrors api/conversions/live.ts: sealed Neon Realtime query for the dashboard.
+            // Mirrors /api/conversions/live in api/conversions/[id].ts: sealed Neon Realtime query for the dashboard.
             if (req.method === 'POST' && url === '/api/conversions/live') {
               const { sealUserConversions } = await import('./src/server/realtime')
               res.setHeader('Cache-Control', 'no-store')
@@ -359,7 +359,7 @@ function localApiPlugin() {
 
             if (req.method === 'GET' && url.startsWith('/api/conversions/count')) {
               const userId = sessionUser.id
-              // Failed conversions don't use up the free allowance (mirrors api/conversions/count.ts).
+              // Failed conversions don't use up the free allowance (mirrors /api/conversions/count in api/conversions/[id].ts).
               const { and, ne } = await import('drizzle-orm')
               const rows = await db.select({ id: conversions.id }).from(conversions)
                 .where(and(eq(conversions.userId, userId), ne(conversions.status, 'failed')))

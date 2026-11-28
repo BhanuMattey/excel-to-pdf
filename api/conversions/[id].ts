@@ -1,7 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { eq } from 'drizzle-orm'
+import { and, eq, ne } from 'drizzle-orm'
 import { conversions } from '../../src/db/schema.js'
 import { createDb } from '../../src/server/db.js'
+import { sealUserConversions } from '../../src/server/realtime.js'
 import { getSessionUser } from '../_auth.js'
 
 const INTERNAL_SECRET = process.env.INTERNAL_API_SECRET || ''
@@ -21,7 +22,46 @@ function toSnake(row: typeof conversions.$inferSelect) {
   }
 }
 
+// GET /api/conversions/count — the signed-in user's conversions that count
+// toward the free allowance (failed ones don't).
+async function handleCount(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
+  const sessionUser = await getSessionUser(req)
+  if (!sessionUser) return res.status(401).json({ error: 'Unauthorized' })
+  try {
+    const rows = await createDb().select({ id: conversions.id })
+      .from(conversions)
+      .where(and(eq(conversions.userId, sessionUser.id), ne(conversions.status, 'failed')))
+    return res.json({ count: rows.length })
+  } catch (err) {
+    console.error('[conversions/count]', err)
+    return res.status(500).json({ error: 'Failed to fetch conversion count' })
+  }
+}
+
+// POST /api/conversions/live — a short-lived sealed Neon Realtime query for the
+// signed-in user's conversion history. The dashboard calls it again to renew.
+async function handleLive(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  const sessionUser = await getSessionUser(req)
+  if (!sessionUser) return res.status(401).json({ error: 'Unauthorized' })
+  try {
+    // A sealed query is a bearer token: never cache it.
+    res.setHeader('Cache-Control', 'no-store')
+    return res.json(await sealUserConversions(sessionUser.id))
+  } catch (err) {
+    console.error('[conversions/live]', err)
+    return res.status(500).json({ error: 'Failed to create live query' })
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const id = typeof req.query.id === 'string' ? req.query.id : ''
+  // /count and /live live in this function (not their own files) to stay
+  // within the Vercel Hobby plan's limit of 12 functions per deployment.
+  if (id === 'count') return handleCount(req, res)
+  if (id === 'live') return handleLive(req, res)
+
   if (req.method !== 'PATCH') return res.status(405).json({ error: 'Method not allowed' })
 
   // Accept either:
@@ -41,7 +81,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     authorizedUserId = sessionUser.id
   }
 
-  const id = typeof req.query.id === 'string' ? req.query.id : ''
   if (!id) return res.status(400).json({ error: 'id is required' })
 
   const body = req.body as {
