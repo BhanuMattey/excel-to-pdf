@@ -8,10 +8,17 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
 const BUCKET = process.env.R2_BUCKET_NAME!
 const ACCOUNT_ID = process.env.R2_ACCOUNT_ID!
+// Buckets created in a jurisdiction (e.g. "eu") have their own endpoint:
+// https://<account>.eu.r2.cloudflarestorage.com
+const JURISDICTION = (process.env.R2_JURISDICTION || '').trim().toLowerCase()
+
+if (BUCKET && /^https?:\/\//.test(BUCKET)) {
+  console.error('[r2] R2_BUCKET_NAME must be the bucket name, not the endpoint URL')
+}
 
 export const r2 = new S3Client({
   region: 'auto',
-  endpoint: `https://${ACCOUNT_ID}.r2.cloudflarestorage.com`,
+  endpoint: `https://${ACCOUNT_ID}${JURISDICTION ? `.${JURISDICTION}` : ''}.r2.cloudflarestorage.com`,
   credentials: {
     accessKeyId: process.env.R2_ACCESS_KEY_ID!,
     secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
