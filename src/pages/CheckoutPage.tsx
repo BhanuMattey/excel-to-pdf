@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import Brand from '../components/layout/Brand'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -7,6 +7,8 @@ import { usePlan } from '../context/PlanContext'
 import { useAuth } from '../context/AuthContext'
 import { paymentService } from '../services/payment'
 import toast from 'react-hot-toast'
+import { PRICES, formatPrice, parsePlanId, planIdFor, yearlySaving } from '../lib/pricing'
+import { useCurrency } from '../hooks/useCurrency'
 
 const CheckoutPage = () => {
   const navigate = useNavigate()
@@ -28,28 +30,19 @@ const CheckoutPage = () => {
     }
   }, [user, navigate, planFromState, billingCycle])
 
-  const planDetails = {
-    pro_monthly: {
-      name: 'Pro Plan',
-      price: 499,
-      currency: '\u20b9',
-      billingCycle: 'Billed monthly',
-      planId: 'pro_monthly_INR',
-    },
-    pro_yearly: {
-      name: 'Pro Plan',
-      price: 3599,
-      currency: '\u20b9',
-      billingCycle: 'Billed yearly (Save 40%)',
-      planId: 'pro_yearly_INR',
-    },
+  // The plan comes from the pricing page (planId carries cycle and currency);
+  // opened directly, it falls back to monthly in the visitor's currency.
+  const [detectedCurrency] = useCurrency()
+  const fromState = parsePlanId(String(location.state?.planId ?? ''))
+  const cycle = fromState?.cycle ?? (billingCycle === 'yearly' ? 'yearly' : 'monthly')
+  const currency = fromState?.currency ?? detectedCurrency
+  const paymentPlanId = planIdFor(cycle, currency)
+  const price = formatPrice(PRICES[currency][cycle], currency)
+  const currentPlan = {
+    name: 'Pro Plan',
+    billingCycle: cycle === 'yearly' ? `Billed yearly (save ${yearlySaving(currency)}%)` : 'Billed monthly',
+    per: cycle === 'yearly' ? '/year' : '/month',
   }
-
-  // Get plan ID from location state or default to pro_monthly_INR
-  const selectedPlanId = (location.state?.planId || 'pro_monthly_INR') as string
-  const checkoutPlanKey = selectedPlanId.includes('yearly') ? 'pro_yearly' : 'pro_monthly'
-  const currentPlan = planDetails[checkoutPlanKey]
-  const paymentPlanId = currentPlan.planId
 
   const handlePayment = async () => {
     if (!user) {
@@ -88,7 +81,9 @@ const CheckoutPage = () => {
           try {
             setProcessingPayment(true)
             const verificationResponse = await paymentService.verifyPayment({
-              razorpay_order_id: response.razorpay_order_id,
+              ...(response.razorpay_subscription_id
+                ? { razorpay_subscription_id: response.razorpay_subscription_id }
+                : { razorpay_order_id: response.razorpay_order_id }),
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
               plan_id: paymentPlanId,
@@ -187,9 +182,9 @@ const CheckoutPage = () => {
                     </p>
                     <div className="flex items-baseline">
                       <span className="text-4xl font-bold text-gray-900">
-                        {currentPlan.currency}{currentPlan.price}
+                        {price}
                       </span>
-                      <span className="text-gray-600 ml-2">/month</span>
+                      <span className="text-gray-600 ml-2">{currentPlan.per}</span>
                     </div>
                   </div>
                   <div className="bg-white rounded-lg px-3 py-1.5 text-xs font-semibold text-primary-600">
@@ -210,7 +205,7 @@ const CheckoutPage = () => {
                     </div>
                     <div>
                       <p className="font-medium text-gray-900">Razorpay</p>
-                      <p className="text-sm text-gray-600">Card, UPI, Wallet & more</p>
+                      <p className="text-sm text-gray-600">{currency === 'INR' ? 'Card, UPI, Wallet & more' : 'International credit or debit card, charged in US dollars'}</p>
                     </div>
                   </div>
                   <div className="w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center">
@@ -236,7 +231,7 @@ const CheckoutPage = () => {
                   </>
                 ) : (
                   <>
-                    Proceed to Pay {currentPlan.currency}{currentPlan.price} â†’
+                    Proceed to pay {price}
                   </>
                 )}
               </button>
@@ -266,7 +261,7 @@ const CheckoutPage = () => {
                     <p className="font-medium text-gray-900">{currentPlan.name}</p>
                     <p className="text-sm text-gray-500">{currentPlan.billingCycle}</p>
                   </div>
-                  <span className="font-medium text-gray-900">{currentPlan.currency}{currentPlan.price}</span>
+                  <span className="font-medium text-gray-900">{price}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Taxes</span>
@@ -274,7 +269,7 @@ const CheckoutPage = () => {
                 </div>
                 <div className="border-t border-gray-200 pt-4 flex justify-between">
                   <span className="font-medium text-gray-900">Total due today</span>
-                  <span className="text-2xl font-bold text-gray-900">{currentPlan.currency}{currentPlan.price}</span>
+                  <span className="text-2xl font-bold text-gray-900">{price}</span>
                 </div>
               </div>
 
@@ -314,7 +309,7 @@ const CheckoutPage = () => {
       <footer className="border-t border-gray-200 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row justify-between items-center">
           <p className="text-sm text-gray-500">
-            Â© {new Date().getFullYear()} ExcelfromPDF. All rights reserved.
+            © {new Date().getFullYear()} ExcelfromPDF. All rights reserved.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <Link to="/terms" className="text-sm text-gray-500 hover:text-gray-700">

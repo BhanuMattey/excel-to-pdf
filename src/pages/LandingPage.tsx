@@ -11,12 +11,14 @@ import Answers from '../components/home/Answers'
 import Closing from '../components/home/Closing'
 import PlanFields, { type BillingCycle } from '../components/shared/PlanFields'
 import type { StageView } from '../components/home/stage/data'
+import { useCurrency } from '../hooks/useCurrency'
 
 const LandingPage = () => {
   const navigate = useNavigate()
   const [active, setActive] = useState<BlockId>('hero')
   const [caps, setCaps] = useState<CapsState>({ sheets: 'multiple', tilt: 7, rotation: 90, splitBy: 'region' })
   const [cycle, setCycle] = useState<BillingCycle>('monthly')
+  const [currency, setCurrency] = useCurrency()
 
   const onChange = useCallback((patch: Partial<CapsState>) => setCaps((c) => ({ ...c, ...patch })), [])
   const onActive = useCallback((id: BlockId) => setActive(id), [])
@@ -53,6 +55,8 @@ const LandingPage = () => {
           <PlanFields
             cycle={cycle}
             onCycle={setCycle}
+            currency={currency}
+            onCurrency={setCurrency}
             onFree={() => navigate('/signup')}
             onPro={() => navigate('/pricing')}
             freeLabel="Create a free account"

@@ -4,10 +4,9 @@ import { payments, profiles } from '../../src/db/schema.js'
 import { eq } from 'drizzle-orm'
 import { createDb } from '../../src/server/db.js'
 import { getSessionUser } from '../_auth.js'
+import { parsePlanId } from '../../src/lib/pricing.js'
 
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || ''
-
-const ALLOWED_PLAN_IDS = new Set(['pro_monthly_INR', 'pro_yearly_INR'])
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -21,12 +20,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     razorpay_subscription_id?: string
     razorpay_payment_id: string
     razorpay_signature: string
-    plan_id: string
+    plan_id?: string
     user_email?: string
-  }
-
-  if (!ALLOWED_PLAN_IDS.has(body.plan_id)) {
-    return res.status(400).json({ detail: `Unknown plan_id: ${body.plan_id}` })
   }
 
   const sigBase = body.razorpay_subscription_id
@@ -41,7 +36,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const recordId = body.razorpay_subscription_id || body.razorpay_order_id || ''
 
     // Ensure the payment record belongs to the session user before updating it.
-    const [existingPayment] = await d.select({ userId: payments.userId })
+    const [existingPayment] = await d.select({ userId: payments.userId, planId: payments.planId })
       .from(payments)
       .where(eq(payments.id, recordId))
       .limit(1)
@@ -51,6 +46,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(403).json({ detail: 'Forbidden' })
     }
 
+    // The plan is the one the order was created for, never the one the browser names.
+    const planId = existingPayment.planId ?? ''
+    const parsed = parsePlanId(planId)
+    if (!parsed) return res.status(400).json({ detail: `Unknown plan_id: ${planId}` })
+
     await d.update(payments).set({
       userId: sessionUser.id,
       status: 'paid',
@@ -59,16 +59,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       updatedAt: new Date(),
     }).where(eq(payments.id, recordId))
 
-    const isYearly = body.plan_id.includes('yearly')
+    const isYearly = parsed.cycle === 'yearly'
     const renewalDate = new Date()
     if (isYearly) renewalDate.setFullYear(renewalDate.getFullYear() + 1)
     else renewalDate.setMonth(renewalDate.getMonth() + 1)
 
-    const basePlan = body.plan_id.split('_')[0]
+    const basePlan = 'pro'
     const [existing] = await d.select().from(profiles).where(eq(profiles.id, sessionUser.id))
     const update = {
       plan: basePlan,
-      planId: body.plan_id,
+      planId,
       subscriptionId: body.razorpay_subscription_id ?? null,
       subscriptionStatus: 'active',
       renewalDate,

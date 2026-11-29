@@ -8,16 +8,9 @@ import { Navbar, Footer } from '../components/layout'
 import { useAuth } from '../context/AuthContext'
 import { usePlan } from '../context/PlanContext'
 import { paymentService } from '../services/payment'
-import PlanFields, { PRICES, type BillingCycle } from '../components/shared/PlanFields'
-
-const RUPEE = '₹'
-function buildPlanId(cycle: BillingCycle) {
-  return `pro_${cycle}_INR`
-}
-
-function formatPrice(amount: number) {
-  return `${RUPEE}${amount.toLocaleString('en-IN')}`
-}
+import PlanFields from '../components/shared/PlanFields'
+import { PRICES, formatPrice, planIdFor, type BillingCycle } from '../lib/pricing'
+import { useCurrency } from '../hooks/useCurrency'
 
 const capabilityRows = [
   { feature: 'PDF to Excel conversion', free: '5 conversions', pro: 'Unlimited' },
@@ -48,6 +41,10 @@ const faqs = [
     answer: 'Yes. Choose monthly when you want flexibility, or yearly when you want the best effective monthly price.',
   },
   {
+    question: 'Can I pay from outside India?',
+    answer: 'Yes. Choose US dollars above the plans and pay with a credit or debit card issued anywhere in the world. Prices in rupees are for payments from India, which can also use UPI, netbanking and wallets.',
+  },
+  {
     question: 'Are my files kept forever?',
     answer: 'No. Uploaded and converted files are removed within 24 hours after processing.',
   },
@@ -55,12 +52,13 @@ const faqs = [
 
 const PricingPage = () => {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('yearly')
+  const [currency, setCurrency] = useCurrency()
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const navigate = useNavigate()
   const { user } = useAuth()
   const { upgradePlan } = usePlan()
 
-  const selectedPlanId = buildPlanId(billingCycle)
+  const selectedPlanId = planIdFor(billingCycle, currency)
   const isProLoading = loadingPlan === selectedPlanId
 
   const handlePlanSelect = async (planId: 'free' | 'pro', cycle: BillingCycle) => {
@@ -69,7 +67,7 @@ const PricingPage = () => {
       return
     }
 
-    const fullPlanId = buildPlanId(cycle)
+    const fullPlanId = planIdFor(cycle, currency)
 
     if (!user) {
       navigate('/login', {
@@ -173,7 +171,7 @@ const PricingPage = () => {
             Two plans. That's it.
           </motion.h1>
           <motion.p variants={reveal}>
-            No card for Free. Pro is {formatPrice(PRICES.monthly)} a month, or {formatPrice(PRICES.yearly)} a year, and you can cancel any time.
+            No card for Free. Pro is {formatPrice(PRICES[currency].monthly, currency)} a month, or {formatPrice(PRICES[currency].yearly, currency)} a year, and you can cancel any time.
           </motion.p>
         </motion.section>
 
@@ -188,6 +186,8 @@ const PricingPage = () => {
           <PlanFields
             cycle={billingCycle}
             onCycle={setBillingCycle}
+            currency={currency}
+            onCurrency={setCurrency}
             onFree={() => handlePlanSelect('free', billingCycle)}
             onPro={() => handlePlanSelect('pro', billingCycle)}
             proLoading={isProLoading}

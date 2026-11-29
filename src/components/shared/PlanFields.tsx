@@ -1,16 +1,17 @@
 import React from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Loader2 } from 'lucide-react'
+import { CURRENCIES, CURRENCY_LABEL, PRICES, formatPrice, yearlySaving, type BillingCycle, type Currency } from '../../lib/pricing'
 
-export const PRICES = { monthly: 499, yearly: 3599 } as const
-export type BillingCycle = keyof typeof PRICES
+export type { BillingCycle, Currency }
 
-const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`
 const ease = [0.16, 1, 0.3, 1] as const
 
 interface Props {
   cycle: BillingCycle
   onCycle: (c: BillingCycle) => void
+  currency: Currency
+  onCurrency: (c: Currency) => void
   onFree: () => void
   onPro: () => void
   proLoading?: boolean
@@ -20,10 +21,24 @@ interface Props {
 }
 
 // Two plans as two fields of colour meeting at a hard edge. The wider one is Pro.
-const PlanFields = ({ cycle, onCycle, onFree, onPro, proLoading = false, freeLabel = 'Start free', proLabel = 'Go Pro', headingLevel = 'h3' }: Props) => {
+const PlanFields = ({ cycle, onCycle, currency, onCurrency, onFree, onPro, proLoading = false, freeLabel = 'Start free', proLabel = 'Go Pro', headingLevel = 'h3' }: Props) => {
   const H = headingLevel
-  const saving = Math.round((1 - PRICES.yearly / (PRICES.monthly * 12)) * 100)
+  const saving = yearlySaving(currency)
+  const prices = PRICES[currency]
+  const price = (n: number) => formatPrice(n, currency)
   return (
+    <div className="plan-wrap">
+    <div className="plan-currency">
+      <span id="plan-currency-label">Prices in</span>
+      <div role="radiogroup" aria-labelledby="plan-currency-label" className="seg seg-small">
+        {CURRENCIES.map((c) => (
+          <button key={c} type="button" role="radio" aria-checked={currency === c} onClick={() => onCurrency(c)}>
+            {currency === c && <motion.span layoutId="currency-pill" className="seg-pill" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
+            <span>{CURRENCY_LABEL[c]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
     <div className="plan-fields">
       <div className="plan-field is-free">
         <div>
@@ -36,7 +51,7 @@ const PlanFields = ({ cycle, onCycle, onFree, onPro, proLoading = false, freeLab
         </div>
         <div className="plan-bottom">
           <div>
-            <div className="plan-price"><span className="amount">₹0</span><span className="per">for good</span></div>
+            <div className="plan-price"><span className="amount">{price(0)}</span><span className="per">for good</span></div>
             <p className="plan-note">No card needed.</p>
           </div>
           <motion.button type="button" whileTap={{ scale: 0.97 }} className="btn btn-ink" onClick={onFree}>
@@ -69,18 +84,19 @@ const PlanFields = ({ cycle, onCycle, onFree, onPro, proLoading = false, freeLab
           <div>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
-                key={cycle}
+                key={cycle + currency}
                 className="plan-price"
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease } }}
                 exit={{ opacity: 0, y: -12, transition: { duration: 0.18 } }}
               >
-                <span className="amount">{rupees(PRICES[cycle])}</span>
+                <span className="amount">{price(prices[cycle])}</span>
                 <span className="per">{cycle === 'monthly' ? 'a month' : 'a year'}</span>
               </motion.div>
             </AnimatePresence>
             <p className="plan-note">
-              {cycle === 'yearly' ? `That is ${rupees(Math.round(PRICES.yearly / 12))} a month. ` : ''}Paid securely through Razorpay.
+              {cycle === 'yearly' ? `That is ${price(currency === 'INR' ? Math.round(prices.yearly / 12) : Math.round(prices.yearly / 12 * 100) / 100)} a month. ` : ''}
+              {currency === 'INR' ? 'Paid securely through Razorpay.' : 'Charged in US dollars by card, through Razorpay.'}
             </p>
           </div>
           <motion.button type="button" whileTap={{ scale: 0.97 }} className="btn btn-lime" onClick={onPro} disabled={proLoading}>
@@ -88,6 +104,7 @@ const PlanFields = ({ cycle, onCycle, onFree, onPro, proLoading = false, freeLab
           </motion.button>
         </div>
       </div>
+    </div>
     </div>
   )
 }

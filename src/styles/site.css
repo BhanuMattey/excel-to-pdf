@@ -356,6 +356,8 @@ p { text-wrap: pretty; }
 .plans { margin: clamp(120px, 18svh, 220px) 12px 0; }
 .plans-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 32px; padding: 0 clamp(8px, 2vw, 28px) 32px; }
 .plans-head p { max-width: 40ch; }
+.plan-currency { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; padding: 0 clamp(8px, 2vw, 28px) 14px; font-size: var(--step-small); color: var(--muted); }
+.seg-small button { min-height: 36px; padding: 0 14px; }
 .plan-fields { display: grid; grid-template-columns: 5fr 7fr; border-radius: var(--radius); overflow: hidden; min-height: min(78svh, 720px); }
 .plan-field { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: clamp(28px, 3.4vw, 48px); }
 .plan-field.is-free { background: var(--surface); color: var(--ink); }

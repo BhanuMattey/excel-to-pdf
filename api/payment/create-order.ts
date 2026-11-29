@@ -3,32 +3,47 @@ import { randomUUID } from 'crypto'
 import { payments } from '../../src/db/schema.js'
 import { createDb } from '../../src/server/db.js'
 import { getSessionUser } from '../_auth.js'
+import { PRICES, minorUnits, parsePlanId, type BillingCycle, type Currency } from '../../src/lib/pricing.js'
 
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || ''
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || ''
 
-const PLAN_AMOUNTS: Record<string, number> = {
-  pro_monthly_INR: 49900,
-  pro_yearly_INR: 359900,
-}
-const PLAN_DISPLAY_AMOUNTS: Record<string, number> = {
-  pro_monthly_INR: 499,
-  pro_yearly_INR: 3599,
-}
-const PLAN_CURRENCIES: Record<string, string> = {
-  pro_monthly_INR: 'INR',
-  pro_yearly_INR: 'INR',
-}
-const PLAN_PERIOD: Record<string, string> = {
-  pro_monthly_INR: 'monthly',
-  pro_yearly_INR: 'yearly',
-}
-const PLAN_NAMES: Record<string, string> = {
-  pro_monthly_INR: 'Professional Monthly (INR)',
-  pro_yearly_INR: 'Professional Yearly (INR)',
-}
+const planName = (cycle: BillingCycle, currency: Currency) =>
+  `Professional ${cycle === 'yearly' ? 'Yearly' : 'Monthly'} (${currency})`
 
 const rzpAuth = () => `Basic ${Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString('base64')}`
+
+interface RzpPlan { id: string; period: string; interval: number; item: { amount: number; currency: string; active?: boolean } }
+
+// The Razorpay plan for this price: RAZORPAY_PLAN_ID_<PLAN> if set, else an existing
+// plan with the same period, amount and currency, else a new one. Looking first
+// stops a fresh plan being made on every checkout.
+async function findOrCreatePlan(planId: string, cycle: BillingCycle, currency: Currency, amount: number) {
+  const fromEnv = process.env[`RAZORPAY_PLAN_ID_${planId.toUpperCase()}`]
+  if (fromEnv) return fromEnv
+
+  for (let skip = 0; skip < 500; skip += 100) {
+    const listRes = await fetch(`https://api.razorpay.com/v1/plans?count=100&skip=${skip}`, { headers: { Authorization: rzpAuth() } })
+    if (!listRes.ok) break
+    const { items = [] } = await listRes.json() as { items?: RzpPlan[] }
+    const match = items.find((p) =>
+      p.period === cycle && p.interval === 1 && p.item?.amount === amount && p.item?.currency === currency && p.item?.active !== false)
+    if (match) return match.id
+    if (items.length < 100) break
+  }
+
+  const name = planName(cycle, currency)
+  const planRes = await fetch('https://api.razorpay.com/v1/plans', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: rzpAuth() },
+    body: JSON.stringify({ period: cycle, interval: 1, item: { name, amount, currency, description: name } }),
+  })
+  if (!planRes.ok) {
+    console.error('[payment/create-order] plan creation failed', planId, await planRes.text())
+    return ''
+  }
+  return (await planRes.json() as { id: string }).id
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -39,31 +54,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const body = req.body as { plan_id?: string; user_email?: string }
   const planId = body.plan_id ?? ''
-  const amount = PLAN_AMOUNTS[planId]
-  if (!amount) return res.status(400).json({ detail: `Unknown plan_id: ${planId}` })
+  const parsed = parsePlanId(planId)
+  if (!parsed) return res.status(400).json({ detail: `Unknown plan_id: ${planId}` })
+  const { cycle, currency } = parsed
+  const displayAmount = PRICES[currency][cycle]
+  const amount = minorUnits(displayAmount)
+  const name = planName(cycle, currency)
 
   const d = createDb()
 
   try {
-    // Try subscription first
-    const envKey = `RAZORPAY_PLAN_ID_${planId.toUpperCase()}`
-    let rzpPlanId = process.env[envKey] || ''
-
-    if (!rzpPlanId) {
-      const planRes = await fetch('https://api.razorpay.com/v1/plans', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: rzpAuth() },
-        body: JSON.stringify({
-          period: PLAN_PERIOD[planId] === 'yearly' ? 'yearly' : 'monthly',
-          interval: 1,
-          item: { name: PLAN_NAMES[planId], amount, currency: PLAN_CURRENCIES[planId], description: PLAN_NAMES[planId] },
-        }),
-      })
-      if (planRes.ok) {
-        const plan = await planRes.json() as { id: string }
-        rzpPlanId = plan.id
-      }
-    }
+    // Subscription first; a one-time order only if no plan can be had.
+    const rzpPlanId = await findOrCreatePlan(planId, cycle, currency, amount)
 
     if (rzpPlanId) {
       const subRes = await fetch('https://api.razorpay.com/v1/subscriptions', {
@@ -88,8 +90,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         userEmail: body.user_email ?? sessionUser.email,
         planId,
         amount,
-        displayAmount: PLAN_DISPLAY_AMOUNTS[planId],
-        currency: PLAN_CURRENCIES[planId] ?? 'INR',
+        displayAmount,
+        currency,
         status: 'created',
         paymentType: 'subscription',
         razorpaySubscriptionId: sub.id,
@@ -97,7 +99,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.json({
         success: true,
         type: 'subscription',
-        order: { subscription_id: sub.id, key_id: RAZORPAY_KEY_ID, amount, currency: PLAN_CURRENCIES[planId], plan_name: PLAN_NAMES[planId] },
+        order: { subscription_id: sub.id, key_id: RAZORPAY_KEY_ID, amount, currency, plan_name: name },
       })
     }
 
@@ -105,7 +107,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const orderRes = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: rzpAuth() },
-      body: JSON.stringify({ amount, currency: PLAN_CURRENCIES[planId] ?? 'INR', receipt: randomUUID() }),
+      body: JSON.stringify({ amount, currency, receipt: randomUUID() }),
     })
     if (!orderRes.ok) {
       const err = await orderRes.json() as { error?: { description?: string } }
@@ -118,7 +120,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       userEmail: body.user_email ?? sessionUser.email,
       planId,
       amount: order.amount,
-      displayAmount: PLAN_DISPLAY_AMOUNTS[planId],
+      displayAmount,
       currency: order.currency,
       status: 'created',
       paymentType: 'one_time',
@@ -126,7 +128,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.json({
       success: true,
       type: 'order',
-      order: { order_id: order.id, key_id: RAZORPAY_KEY_ID, amount: order.amount, currency: order.currency, plan_name: PLAN_NAMES[planId] },
+      order: { order_id: order.id, key_id: RAZORPAY_KEY_ID, amount: order.amount, currency: order.currency, plan_name: name },
     })
   } catch (err) {
     console.error('[payment/create-order]', err)
