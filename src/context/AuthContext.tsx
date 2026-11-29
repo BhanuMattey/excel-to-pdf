@@ -20,6 +20,8 @@ interface AuthContextValue {
   checkAndIncrementConversions: (count?: number) => boolean
   /** Give back free conversions reserved by checkAndIncrementConversions when the conversion fails. */
   refundConversions: (count?: number) => void
+  /** After a download: if a signed-out visitor has used all free conversions, ask them to sign up. */
+  promptSignupIfUsedUp: () => void
   showAuthPrompt: boolean
   usagePromptType: UsagePromptType | null
   closeAuthPrompt: () => void
@@ -186,8 +188,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const next = current + count
     setAnonCount(next)
     setAnonymousConversionCount(next)
-    if (next >= ANON_LIMIT) setTimeout(() => setUsagePromptType('auth'), 800)
+    // No prompt here: the conversion is only starting. It comes after the
+    // download (promptSignupIfUsedUp) or when a 4th conversion is tried.
     return true
+  }
+
+  const promptSignupIfUsedUp = () => {
+    if (isPro || user) return
+    if (getAnonCount() >= ANON_LIMIT) setTimeout(() => setUsagePromptType('auth'), 1200)
   }
 
   // Signed-in usage is counted from the database (failed records excluded), so
@@ -220,6 +228,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       showAuthPrompt: usagePromptType !== null,
       usagePromptType,
       closeAuthPrompt: () => setUsagePromptType(null),
+      promptSignupIfUsedUp,
     }}>
       {children}
     </AuthContext.Provider>

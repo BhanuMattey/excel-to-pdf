@@ -34,7 +34,7 @@ const SplitExcelPage = () => {
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<SplitResult[]>([])
   const { isPro, planResolved } = usePlan()
-  const { user, checkAndIncrementConversions, refundConversions, refreshConversionCount } = useAuth()
+  const { user, checkAndIncrementConversions, refundConversions, refreshConversionCount, promptSignupIfUsedUp } = useAuth()
   // While the plan fetch is pending, assume pro so pro users aren't falsely
   // rejected with the free cap during the loading window.
   const assumePro = isPro || !planResolved
@@ -237,6 +237,7 @@ const SplitExcelPage = () => {
 
   const handleDownloadAll = () => {
     results.forEach((result) => handleDownload(result.blob, result.fileName))
+    promptSignupIfUsedUp()
   }
 
   return (

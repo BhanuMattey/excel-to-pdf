@@ -18,7 +18,7 @@ interface ConversionRecord {
 }
 
 export const useUpload = () => {
-  const { user, refreshConversionCount, checkAndIncrementConversions, refundConversions, hasFreeConversions, remainingFreeConversions } = useAuth()
+  const { user, refreshConversionCount, checkAndIncrementConversions, refundConversions, hasFreeConversions, remainingFreeConversions, promptSignupIfUsedUp } = useAuth()
   const { isPro, planResolved } = usePlan()
   const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'processing' | 'success' | 'error'>('idle')
   const [progress, setProgress] = useState(0)
@@ -157,7 +157,8 @@ export const useUpload = () => {
       downloadBlob(item.blob, fileName)
     }
     toast.success('Downloads started!')
-  }, [outputBlobs, currentFiles])
+    promptSignupIfUsedUp()
+  }, [outputBlobs, currentFiles, promptSignupIfUsedUp])
 
   const reset = useCallback(() => {
     setUploadState('idle')
