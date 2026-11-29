@@ -210,20 +210,20 @@ const DashboardPage = () => {
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Navbar />
-      <main className="flex-grow pt-20 pb-10 sm:pb-12">
+      <main className="flex-grow pb-10 sm:pb-12">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
 
           {/* Header banner */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
             <div className="relative overflow-hidden rounded-3xl bg-gray-950 px-5 py-6 text-white shadow-xl shadow-gray-950/10 sm:px-8 sm:py-7">
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:2.5rem_2.5rem]" />
+              <div className="absolute inset-0 hidden" />
               <div className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full bg-brand-green-600/25 blur-3xl animate-blob" />
               <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-brand-teal-600/25 blur-3xl animate-blob-slow" />
 
               <div className="relative flex flex-wrap items-center gap-4">
                 <div
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg font-bold shadow-lg ring-2 ring-white/20 sm:h-14 sm:w-14 sm:text-xl"
-                  style={{ background: 'linear-gradient(135deg, #16a34a, #0d9488)' }}
+                  style={{ background: '#16a34a' }}
                 >
                   {displayName.charAt(0).toUpperCase()}
                 </div>
@@ -232,7 +232,7 @@ const DashboardPage = () => {
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="truncate text-xl font-bold sm:text-2xl">{displayName}</h1>
                     {isPro ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-brand-green-600 to-brand-teal-600 px-2.5 py-1 text-[11px] font-bold shadow-sm">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-600 px-2.5 py-1 text-[11px] font-bold shadow-sm">
                         <Sparkles className="h-3 w-3" /> Pro
                       </span>
                     ) : (
@@ -246,7 +246,7 @@ const DashboardPage = () => {
                 {!isPro && (
                   <Link
                     to="/pricing"
-                    className="btn-shine hidden items-center gap-2 rounded-xl bg-gradient-to-r from-brand-green-600 to-brand-teal-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-green-900/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:inline-flex"
+                    className="hidden items-center gap-2 rounded-xl bg-brand-green-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-green-900/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:inline-flex"
                   >
                     <Zap className="h-3.5 w-3.5" /> Upgrade to Pro
                   </Link>
@@ -271,7 +271,7 @@ const DashboardPage = () => {
                   onClick={() => switchTab('dashboard')}
                   className={`group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
                     activeTab === 'dashboard'
-                      ? 'bg-gradient-to-r from-brand-green-50 to-brand-teal-50 text-brand-green-800 shadow-sm'
+                      ? 'bg-brand-green-50 text-brand-green-800 shadow-sm'
                       : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
@@ -279,7 +279,7 @@ const DashboardPage = () => {
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
                       activeTab === 'dashboard' ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200'
                     }`}
-                    style={activeTab === 'dashboard' ? { background: 'linear-gradient(135deg, #166534, #0d9488)' } : undefined}
+                    style={activeTab === 'dashboard' ? { background: '#17603f' } : undefined}
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
                   </span>
@@ -289,7 +289,7 @@ const DashboardPage = () => {
                   onClick={() => switchTab('profile')}
                   className={`group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
                     activeTab === 'profile'
-                      ? 'bg-gradient-to-r from-brand-green-50 to-brand-teal-50 text-brand-green-800 shadow-sm'
+                      ? 'bg-brand-green-50 text-brand-green-800 shadow-sm'
                       : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
@@ -297,7 +297,7 @@ const DashboardPage = () => {
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
                       activeTab === 'profile' ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200'
                     }`}
-                    style={activeTab === 'profile' ? { background: 'linear-gradient(135deg, #166534, #0d9488)' } : undefined}
+                    style={activeTab === 'profile' ? { background: '#17603f' } : undefined}
                   >
                     <User className="w-3.5 h-3.5" />
                   </span>
@@ -325,11 +325,11 @@ const DashboardPage = () => {
               </nav>
 
               {/* Trust card */}
-              <div className="relative overflow-hidden rounded-2xl border border-brand-green-100 bg-gradient-to-br from-brand-green-50 to-brand-teal-50 p-4">
+              <div className="relative overflow-hidden rounded-2xl border border-brand-green-100 bg-brand-green-50 p-4">
                 <div className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full bg-brand-green-200/50 blur-2xl" />
                 <div className="relative">
                   <div className="mb-1.5 flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg text-white shadow-sm" style={{ background: 'linear-gradient(135deg, #166534, #0d9488)' }}>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg text-white shadow-sm" style={{ background: '#166534' }}>
                       <Shield className="w-3.5 h-3.5" />
                     </span>
                     <p className="text-xs font-bold text-brand-green-800">Your data is safe</p>
@@ -345,7 +345,7 @@ const DashboardPage = () => {
                 onClick={() => switchTab('dashboard')}
                 className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition-all duration-200 ${
                   activeTab === 'dashboard'
-                    ? 'border-brand-green-200 bg-gradient-to-r from-brand-green-50 to-brand-teal-50 text-brand-green-800 shadow-sm'
+                    ? 'border-brand-green-200 bg-brand-green-50 text-brand-green-800 shadow-sm'
                     : 'bg-white border-gray-200 text-gray-600'
                 }`}
               >
@@ -355,7 +355,7 @@ const DashboardPage = () => {
                 onClick={() => switchTab('profile')}
                 className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition-all duration-200 ${
                   activeTab === 'profile'
-                    ? 'border-brand-green-200 bg-gradient-to-r from-brand-green-50 to-brand-teal-50 text-brand-green-800 shadow-sm'
+                    ? 'border-brand-green-200 bg-brand-green-50 text-brand-green-800 shadow-sm'
                     : 'bg-white border-gray-200 text-gray-600'
                 }`}
               >
@@ -375,7 +375,7 @@ const DashboardPage = () => {
 
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-6">
                     <div className="mb-5 flex items-center gap-3 sm:mb-6">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: 'linear-gradient(135deg, #166534, #0d9488)' }}>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: '#166534' }}>
                         <Upload className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
@@ -388,7 +388,7 @@ const DashboardPage = () => {
 
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-6">
                     <div className="mb-5 flex items-center gap-3 sm:mb-6">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: 'linear-gradient(135deg, #0e7490, #0d9488)' }}>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: '#0e7490' }}>
                         <History className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
@@ -407,13 +407,13 @@ const DashboardPage = () => {
 
                   {/* Plan card */}
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-                    <div className="h-1 bg-gradient-to-r from-brand-green-600 via-brand-teal-600 to-brand-amber-500" />
+                    <div className="h-1 bg-brand-green-600" />
                     <div className="border-b border-gray-100 p-5">
                       <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-400">Current Plan</p>
                       <div className="flex items-center gap-3">
                         <span
                           className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-sm ${isPro ? 'text-white' : 'bg-gray-100 text-gray-400'}`}
-                          style={isPro ? { background: 'linear-gradient(135deg, #166534, #0d9488)' } : undefined}
+                          style={isPro ? { background: '#17603f' } : undefined}
                         >
                           {isPro ? <Zap className="w-5 h-5" /> : <User className="w-5 h-5" />}
                         </span>
@@ -448,7 +448,7 @@ const DashboardPage = () => {
                       {!isPro && (
                         <Link
                           to="/pricing"
-                          className="btn-shine flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-green-700 to-brand-teal-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-green-700/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+                          className="flex items-center justify-center gap-2 rounded-xl bg-brand-green-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-green-700/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
                         >
                           <Zap className="w-4 h-4" /> Upgrade to Pro
                         </Link>
@@ -476,7 +476,7 @@ const DashboardPage = () => {
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                     <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-5 sm:px-6">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: 'linear-gradient(135deg, #0e7490, #0d9488)' }}>
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: '#0e7490' }}>
                           <CreditCard className="w-4 h-4" />
                         </span>
                         <h2 className="text-base font-bold text-gray-900">Billing History</h2>
@@ -512,7 +512,7 @@ const DashboardPage = () => {
                             className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-gray-50/70 sm:flex-row sm:items-center sm:justify-between sm:px-6"
                           >
                             <div className="flex min-w-0 items-center gap-3">
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-green-50 to-brand-teal-50 ring-1 ring-brand-green-100">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-green-50 ring-1 ring-brand-green-100">
                                 <FileText className="w-4 h-4 text-brand-green-700" />
                               </div>
                               <div className="min-w-0">

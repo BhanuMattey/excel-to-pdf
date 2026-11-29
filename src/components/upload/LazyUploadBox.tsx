@@ -1,52 +1,50 @@
-import { lazy, Suspense, useCallback, useState } from 'react'
-import { Upload } from 'lucide-react'
+import React, { lazy, Suspense, useCallback, useState } from 'react'
+import type { SheetMode } from '../../services/api'
+import { IdleFace, LayoutChoice, SafeNote } from './ConverterParts'
 
 const UploadBoxWithProviders = lazy(() => import('./UploadBoxWithProviders'))
 
+const FREE_NOTE = 'Free: up to 5 pages and 5 MB per file. Pro: up to 15 pages and 50 MB.'
+
+// The converter's first paint. The live dropzone (and the auth/plan providers
+// it needs) loads on the first hover, focus or tap; the card looks the same
+// before and after, and the chosen layout carries over.
 const LazyUploadBox = () => {
   const [ready, setReady] = useState(false)
-  const loadUploadBox = useCallback(() => setReady(true), [])
+  const [openOnLoad, setOpenOnLoad] = useState(false)
+  const [sheetMode, setSheetMode] = useState<SheetMode>('multiple')
+  const load = useCallback(() => setReady(true), [])
+
+  const placeholder = (interactive: boolean) => (
+    <div className="converter">
+      <div
+        className="dropzone"
+        onClick={interactive ? () => { setOpenOnLoad(true); load() } : undefined}
+        onMouseEnter={interactive ? load : undefined}
+        onTouchStart={interactive ? load : undefined}
+        onDragEnter={interactive ? load : undefined}
+      >
+        <IdleFace
+          limitNote={FREE_NOTE}
+          onChoose={interactive ? (e) => { e.stopPropagation(); setOpenOnLoad(true); load() } : undefined}
+          onFocusButton={interactive ? load : undefined}
+        />
+      </div>
+      <div className="converter-foot">
+        <LayoutChoice value={sheetMode} onChange={setSheetMode} />
+        <SafeNote />
+      </div>
+    </div>
+  )
 
   if (ready) {
     return (
-      <Suspense fallback={<UploadSkeleton />}>
-        <UploadBoxWithProviders />
+      <Suspense fallback={placeholder(false)}>
+        <UploadBoxWithProviders openOnMount={openOnLoad} sheetMode={sheetMode} onSheetMode={setSheetMode} />
       </Suspense>
     )
   }
-
-  return (
-    <button
-      type="button"
-      onClick={loadUploadBox}
-      onMouseEnter={loadUploadBox}
-      onFocus={loadUploadBox}
-      className="relative block w-full max-w-xl mx-auto p-5 sm:p-8 bg-white rounded-2xl border-2 border-dashed border-gray-200 text-center transition-colors hover:border-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-    >
-      <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 bg-primary-50 rounded-full flex items-center justify-center">
-        <Upload className="w-8 h-8 text-primary-600" />
-      </div>
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">
-        Drag & drop PDFs here
-      </h3>
-      <p className="text-sm text-gray-500 mb-6">
-        Free users can upload PDFs up to 5 MB each
-      </p>
-      <span className="btn-primary inline-flex">
-        <Upload className="w-4 h-4 mr-2" />
-        Upload PDFs
-      </span>
-    </button>
-  )
+  return placeholder(true)
 }
-
-const UploadSkeleton = () => (
-  <div className="w-full max-w-xl mx-auto p-5 sm:p-8 bg-white rounded-2xl border-2 border-dashed border-gray-200 text-center">
-    <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 bg-primary-50 rounded-full" />
-    <div className="mx-auto mb-3 h-5 w-44 rounded bg-gray-100" />
-    <div className="mx-auto mb-6 h-4 w-64 max-w-full rounded bg-gray-100" />
-    <div className="mx-auto h-10 w-32 rounded-xl bg-primary-100" />
-  </div>
-)
 
 export default LazyUploadBox

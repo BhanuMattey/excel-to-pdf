@@ -807,23 +807,8 @@ function localApiPlugin() {
   }
 }
 
-// Removes Vite's eagerly injected stylesheet. The inline landing shell has its
-// critical CSS, and Vite's dynamic import helper loads the full app CSS when
-// React boots.
-function deferCssPlugin() {
-  return {
-    name: 'defer-app-css',
-    transformIndexHtml(html: string) {
-      return html.replace(
-        /<link rel="stylesheet" crossorigin href="([^"]+\.css)">/g,
-        ''
-      )
-    },
-  }
-}
-
 export default defineConfig({
-  plugins: [react(), localApiPlugin(), deferCssPlugin()],
+  plugins: [react(), localApiPlugin()],
   build: {
     modulePreload: {
       polyfill: false,

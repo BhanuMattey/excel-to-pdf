@@ -261,7 +261,7 @@ const ConversionHistory = () => {
   if (conversions.length === 0) {
     return withSync(
       <div className="rounded-2xl border border-dashed border-gray-200 py-12 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-green-50 to-brand-teal-50 ring-1 ring-brand-green-100">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-green-50 ring-1 ring-brand-green-100">
           <FileText className="h-6 w-6 text-brand-green-700" />
         </div>
         <h3 className="text-lg font-medium text-gray-900 mb-2">No conversions yet</h3>
@@ -306,7 +306,7 @@ const ConversionHistory = () => {
                 onClick={() => setStatusFilter(option.key)}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
                   active
-                    ? 'border-brand-green-200 bg-gradient-to-r from-brand-green-50 to-brand-teal-50 text-brand-green-800 shadow-sm'
+                    ? 'border-brand-green-200 bg-brand-green-50 text-brand-green-800 shadow-sm'
                     : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700'
                 }`}
               >
@@ -397,7 +397,7 @@ const ConversionHistory = () => {
                         <button
                           onClick={() => handleDownload(conv)}
                           disabled={downloadingId === conv.id}
-                          className="inline-flex items-center gap-1 rounded-lg border border-brand-green-100 bg-gradient-to-r from-brand-green-50 to-brand-teal-50 px-3 py-1.5 text-xs font-bold text-brand-green-700 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-brand-green-100 bg-brand-green-50 px-3 py-1.5 text-xs font-bold text-brand-green-700 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50"
                         >
                           {downloadingId === conv.id
                             ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -490,7 +490,7 @@ const ConversionHistory = () => {
                               <button
                                 onClick={() => handleDownload(conv)}
                                 disabled={downloadingId === conv.id}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-green-100 bg-gradient-to-r from-brand-green-50 to-brand-teal-50 px-3 py-1.5 text-xs font-bold text-brand-green-700 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 disabled:hover:translate-y-0"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-green-100 bg-brand-green-50 px-3 py-1.5 text-xs font-bold text-brand-green-700 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 disabled:hover:translate-y-0"
                               >
                                 {downloadingId === conv.id
                                   ? <Loader2 className="w-3.5 h-3.5 animate-spin" />

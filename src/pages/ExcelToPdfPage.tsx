@@ -4,8 +4,8 @@ import { pdfService } from '../services/api'
 
 const ExcelToPdfPage = () => (
   <ConversionPage
-    title="Convert Excel to PDF"
-    description="Convert your Excel spreadsheets (.xlsx, .xls, .xlsm) to PDF format with ease."
+    title="Excel to PDF"
+    description="Lay out .xlsx, .xls and .xlsm workbooks as clean PDF pages, ready to send or print."
     Icon={FileSpreadsheet}
     color="green"
     serviceCall={pdfService.excelToPdf.bind(pdfService)}

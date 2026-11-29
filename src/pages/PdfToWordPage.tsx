@@ -4,8 +4,8 @@ import { pdfService } from '../services/api'
 
 const PdfToWordPage = () => (
   <ConversionPage
-    title="PDF to Word Converter"
-    description="Convert your PDF files to editable Word documents with one click."
+    title="PDF to Word"
+    description="Turn a PDF into a Word document you can edit, then download it as .docx."
     Icon={FileType}
     color="blue"
     serviceCall={pdfService.pdfToWord.bind(pdfService)}

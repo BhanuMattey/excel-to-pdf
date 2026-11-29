@@ -58,7 +58,7 @@ const ContactPage = () => {
     'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 outline-none transition focus:border-brand-green-700 focus:ring-2 focus:ring-brand-green-700/10'
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col">
       <SEO
         title="Contact Us — ExcelFromPDF"
         description="Get help with PDF to Excel conversion. Reach the ExcelFromPDF support team for questions, feedback, or technical issues."
@@ -66,13 +66,12 @@ const ContactPage = () => {
       />
       <Navbar />
 
-      <main className="flex-grow pt-24 pb-20">
+      <main className="flex-grow pb-20">
         {/* Hero */}
-        <div className="border-b border-gray-100 bg-gray-50 py-12">
+        <div className="pt-10 pb-12 sm:pt-20 sm:pb-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-              <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">Support</p>
-              <h1 className="text-4xl sm:text-5xl font-bold text-gray-950 tracking-tight mb-4">Get in touch</h1>
+              <h1 className="t-display mb-6">Get in touch</h1>
               <p className="text-base leading-7 text-gray-600 max-w-2xl">
                 Have a question, need technical help, or want to talk about a Team plan? Send us a message and we'll address
                 your query within 12 hours or at the earliest.
@@ -94,7 +93,7 @@ const ContactPage = () => {
                 const Icon = info.icon
                 return (
                   <div key={info.title} className="flex items-start gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm" style={{ background: 'linear-gradient(to bottom right, #166534, #0d9488)' }}>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm" style={{ background: '#166534' }}>
                       <Icon className="h-5 w-5 text-white" />
                     </span>
                     <div>

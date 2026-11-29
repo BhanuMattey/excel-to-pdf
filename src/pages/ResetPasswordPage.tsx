@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from 'react'
+import Brand from '../components/layout/Brand'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Lock, Eye, EyeOff, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
@@ -64,9 +65,9 @@ const ResetPasswordPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+        <div className="rounded-3xl p-8 sm:p-10" style={{ background: 'var(--paper)' }}>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -75,7 +76,7 @@ const ResetPasswordPage = () => {
           >
             <div className="mb-8">
               <Link to="/" className="inline-flex items-center gap-2 mb-8">
-                <img src="/logo-64.webp" alt="ExcelfromPDF" className="h-14 w-auto" width="64" height="64" />
+                <Brand size={64} />
               </Link>
 
               {done ? (
@@ -83,7 +84,7 @@ const ResetPasswordPage = () => {
                   <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-green-50 mb-4">
                     <CheckCircle className="w-7 h-7 text-green-600" />
                   </div>
-                  <h2 className="text-2xl font-semibold text-gray-950 mb-2">Password reset!</h2>
+                  <h1 className="mb-2" style={{ fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Password reset!</h1>
                   <p className="text-sm text-gray-500">Your password has been updated. Redirecting you to sign inâ€¦</p>
                 </>
               ) : !token ? (
@@ -91,7 +92,7 @@ const ResetPasswordPage = () => {
                   <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-red-50 mb-4">
                     <AlertCircle className="w-7 h-7 text-red-500" />
                   </div>
-                  <h2 className="text-2xl font-semibold text-gray-950 mb-2">Invalid link</h2>
+                  <h1 className="mb-2" style={{ fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Invalid link</h1>
                   <p className="text-sm text-gray-500 mb-4">
                     This password reset link is invalid or has expired.
                   </p>
@@ -101,7 +102,7 @@ const ResetPasswordPage = () => {
                 </>
               ) : (
                 <>
-                  <h2 className="text-2xl font-semibold text-gray-950 mb-1">Set new password</h2>
+                  <h1 className="mb-1" style={{ fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Set new password</h1>
                   <p className="text-sm text-gray-500">Choose a strong password for your account.</p>
                 </>
               )}

@@ -54,3 +54,6 @@ backend/storage/outputs/*
 .neon
 
 .env*
+
+# design-skill working files
+.taste-skill/

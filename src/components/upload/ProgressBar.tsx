@@ -1,22 +1,21 @@
-import { motion } from 'framer-motion'
-
-const ProgressBar = ({ progress }: { progress: number }) => {
-  return (
-    <div className="w-full">
-      <div className="flex justify-between items-center mb-2">
-        <span className="text-xs font-medium text-gray-600">Progress</span>
-        <span className="text-xs font-medium text-primary-600">{progress}%</span>
-      </div>
-      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-        <motion.div
-          initial={{ width: 0 }}
-          animate={{ width: `${progress}%` }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="h-full bg-gradient-to-r from-primary-500 to-primary-600 rounded-full"
-        />
-      </div>
+const ProgressBar = ({ progress, label = 'Progress' }: { progress: number; label?: string }) => (
+  <div style={{ width: '100%', maxWidth: 420 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.9375rem', marginTop: 14 }}>
+      <span>{label}</span>
+      <span className="tabular" style={{ color: 'var(--accent)', fontWeight: 600 }}>{progress}%</span>
     </div>
-  )
-}
+    <div
+      className="converter-progress"
+      style={{ marginTop: 8 }}
+      role="progressbar"
+      aria-valuenow={progress}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label}
+    >
+      <span style={{ width: `${progress}%` }} />
+    </div>
+  </div>
+)
 
 export default ProgressBar

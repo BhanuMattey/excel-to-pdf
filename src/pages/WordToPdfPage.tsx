@@ -4,8 +4,8 @@ import { pdfService } from '../services/api'
 
 const WordToPdfPage = () => (
   <ConversionPage
-    title="Convert Word to PDF"
-    description="Convert Word documents (.docx, .doc, .rtf, .odt) to PDF in seconds."
+    title="Word to PDF"
+    description="Turn .docx, .doc, .rtf and .odt documents into PDFs that look the same on every screen."
     Icon={FileInput}
     color="blue"
     serviceCall={pdfService.wordToPdf.bind(pdfService)}

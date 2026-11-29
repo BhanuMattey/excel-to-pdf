@@ -4,8 +4,8 @@ import { pdfService } from '../services/api'
 
 const AutoDeskewPage = () => (
   <ConversionPage
-    title="Auto Deskew PDFs"
-    description="Automatically detect skewed pages in PDFs and correct them with one click."
+    title="Auto Deskew PDF"
+    description="Measures how far each scanned page is tilted and turns it back to level."
     Icon={AlignVerticalJustifyCenter}
     color="blue"
     serviceCall={pdfService.autoDeskewPdf.bind(pdfService)}

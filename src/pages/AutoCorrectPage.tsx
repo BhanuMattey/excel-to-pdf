@@ -5,7 +5,7 @@ import { pdfService } from '../services/api'
 const AutoCorrectPage = () => (
   <ConversionPage
     title="Auto Correct PDF"
-    description="Automatically detect rotated and flipped pages in PDFs and correct them with one click."
+    description="Finds the pages that are sideways or upside down and turns each one the right way up."
     Icon={ScanLine}
     color="purple"
     serviceCall={pdfService.autoCorrectPdf.bind(pdfService)}

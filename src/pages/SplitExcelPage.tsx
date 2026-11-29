@@ -1,18 +1,9 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Navbar, Footer } from '../components/layout'
+import { AnimatePresence, motion } from 'framer-motion'
 import SEO from '../components/SEO'
-import {
-  CheckCircle2,
-  Download,
-  FileSpreadsheet,
-  Loader2,
-  ScissorsLineDashed,
-  SplitSquareHorizontal,
-  UploadCloud,
-  Zap,
-  X,
-} from 'lucide-react'
+import ToolShell from '../components/shared/ToolShell'
+import ProgressBar from '../components/upload/ProgressBar'
+import { ArrowUpFromLine, Check, FileUp, Download, FileSpreadsheet, Loader2, RotateCcw, X } from 'lucide-react'
 import { useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
 import { pdfService, downloadBlob } from '../services/api'
@@ -21,6 +12,8 @@ import { useAuth } from '../context/AuthContext'
 import { usePlan } from '../context/PlanContext'
 import { formatFileSize } from '../utils/helpers'
 import { getExcelMaxSize } from '../utils/uploadLimits'
+
+const ease = [0.16, 1, 0.3, 1] as const
 
 interface FileConfig {
   id: number
@@ -247,7 +240,7 @@ const SplitExcelPage = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <>
       <SEO
         title="Split Excel File Online Free — ExcelFromPDF"
         description="Split large Excel files by sheet or row count. Download individual sheets as separate .xlsx files. Free, no signup needed."
@@ -261,206 +254,133 @@ const SplitExcelPage = () => {
           description: 'Split large Excel files by sheet or row count.',
         }}
       />
-      <Navbar />
-      <main className="flex-grow pt-20 pb-16">
-        <section className="relative overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-lime-50 border-b border-gray-100">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.035)_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
-          <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-emerald-200/50 blur-3xl animate-blob" />
-          <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-lime-200/50 blur-3xl animate-blob-slow" />
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-            <div className="grid lg:grid-cols-[1fr_420px] gap-10 items-center">
-              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
-                  </span>
-                  <ScissorsLineDashed className="h-3.5 w-3.5" />
-                  Split workbooks automatically
-                </div>
-                <h1 className="mt-6 text-4xl sm:text-5xl font-bold tracking-tight text-gray-950">
-                  Split Excel files{' '}
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-700 to-teal-700">by any column.</span>
-                </h1>
-                <p className="mt-4 max-w-2xl text-lg leading-8 text-gray-600">
-                  Upload one or more spreadsheets, pick the sheet and column, then download clean ZIP files grouped by unique values.
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="relative"
-              >
-                <div className="absolute -inset-3 rounded-[1.75rem] bg-gradient-to-br from-white/60 to-white/20 blur-md" />
-                <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl shadow-gray-950/10">
-                  <div className="flex items-center gap-2 border-b border-gray-100 bg-gray-50/80 px-4 py-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
-                    <span className="ml-3 inline-flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-[11px] font-medium text-gray-500 shadow-sm">
-                      <SplitSquareHorizontal className="h-3 w-3 text-emerald-600" />
-                      split excel
-                    </span>
-                  </div>
-                  <div className="p-5">
-                    <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-lime-500 text-white shadow-lg">
-                      <SplitSquareHorizontal className="h-7 w-7" />
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 text-center text-xs text-gray-600">
-                      {['Upload', 'Configure', 'Download ZIP'].map((step, index) => (
-                        <div key={step} className="rounded-xl bg-gray-50 px-3 py-3 transition-colors hover:bg-gray-100">
-                          <div className="mx-auto mb-2 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-xs font-bold text-emerald-600">
-                            {index + 1}
-                          </div>
-                          {step}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
+      <ToolShell
+        title="Split Excel by any column."
+        description="Choose a sheet and a column. You get one workbook for every value in it, packed into a ZIP."
+        facts={[
+          ['Accepts', '.xlsx'],
+          ['Returns', 'A .zip of .xlsx files'],
+          ['Free', `Up to ${formatFileSize(getExcelMaxSize(false))} a file`],
+          ['Pro', 'Up to 50 MB a file'],
+          ['Kept', 'Deleted from our servers after 24 hours'],
+        ]}
+        footRight=".xlsx in, .zip out"
+      >
+        <div {...getRootProps({ className: `dropzone${isDragActive ? ' is-drag' : ''}${processing ? ' is-busy' : ''}`, onClick: () => { if (!processing) open() } })}>
+          <input {...getInputProps()} aria-label="Excel files" />
+          <span className="dropzone-icon" aria-hidden="true"><FileUp size={26} strokeWidth={1.8} /></span>
+          <p className="dropzone-title">
+            {files.length ? `${files.length} workbook${files.length > 1 ? 's' : ''} added` : 'Drop Excel files here'}
+          </p>
+          <p className="dropzone-note">
+            {freeLimitActive ? `.xlsx files up to ${freeLimitLabel} each on Free.` : `.xlsx files up to ${freeLimitLabel} each.`}
+          </p>
+          <div className="dropzone-actions">
+            <motion.button type="button" whileTap={{ scale: 0.97 }} className="btn btn-tone" disabled={processing}
+              onClick={(e) => { e.stopPropagation(); open() }}>
+              <ArrowUpFromLine size={16} aria-hidden="true" /> {files.length ? 'Add more files' : 'Choose files'}
+            </motion.button>
           </div>
-        </section>
+        </div>
 
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl border border-gray-100 bg-white p-5 sm:p-7 shadow-xl shadow-gray-950/5"
-          >
-            <div
-              {...getRootProps()}
-              className={`rounded-2xl border-2 border-dashed p-8 sm:p-12 text-center transition-all duration-300 ${
-                isDragActive ? 'border-emerald-300 bg-emerald-50 scale-[1.01]' : 'border-gray-200 hover:border-emerald-300 hover:bg-emerald-50/30'
-              }`}
-            >
-              <input {...getInputProps()} />
-              <div className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-lime-500 text-white shadow-lg transition-transform duration-300 ${isDragActive ? 'scale-110' : ''}`}>
-                <UploadCloud className="h-8 w-8" />
-              </div>
-              <h2 className="text-xl font-semibold text-gray-950">
-                {files.length ? `${files.length} Excel file${files.length > 1 ? 's' : ''} selected` : 'Drop Excel files here'}
-              </h2>
-              <p className="mt-2 text-sm text-gray-500">
-                {freeLimitActive
-                  ? `.xlsx supported. Free uploads up to ${freeLimitLabel} per file.`
-                  : `.xlsx supported. Upload files up to ${freeLimitLabel} each.`}
-              </p>
-              <button type="button" onClick={open} className="btn-shine mt-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
-                Browse Excel files
-              </button>
-            </div>
-
-            {files.length > 0 && results.length === 0 && (
-              <div className="mt-6 grid gap-4">
-                {files.map((fileConfig) => (
-                  <div key={fileConfig.id} className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                    <div className="mb-4 flex items-start justify-between gap-4">
-                      <div className="min-w-0 flex items-center gap-3">
-                        <FileSpreadsheet className="h-5 w-5 shrink-0 text-emerald-600" />
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-gray-900">{fileConfig.file.name}</p>
-                          <p className="text-xs text-gray-500">{formatFileSize(fileConfig.file.size)}</p>
-                        </div>
-                      </div>
-                      {!processing && (
-                        <button type="button" onClick={() => removeFile(fileConfig.id)} className="rounded-lg p-2 text-gray-400 hover:bg-white hover:text-red-500">
-                          <X className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
-                    <div className="grid sm:grid-cols-2 gap-3">
-                      <label className="block">
-                        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">Sheet number</span>
-                        <input
-                          type="number"
-                          min="1"
-                          value={fileConfig.sheetIndex}
-                          onChange={(e) => updateFileConfig(fileConfig.id, 'sheetIndex', e.target.value)}
-                          className="input-field focus:ring-emerald-500"
-                        />
-                      </label>
-                      <label className="block">
-                        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">Column number</span>
-                        <input
-                          type="number"
-                          min="1"
-                          value={fileConfig.columnIndex}
-                          onChange={(e) => updateFileConfig(fileConfig.id, 'columnIndex', e.target.value)}
-                          className="input-field focus:ring-emerald-500"
-                        />
-                      </label>
-                    </div>
-                  </div>
-                ))}
-                <div className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
-                  Sheet 1 means the first worksheet. Column 1 means A, column 2 means B, column 3 means C.
-                </div>
-              </div>
-            )}
-
-            {processing && (
-              <div className="mt-6 rounded-2xl border border-gray-100 bg-gray-50 p-5">
-                <div className="mb-3 flex items-center justify-between text-sm">
-                  <span className="font-medium text-gray-700">Splitting spreadsheets</span>
-                  <span className="font-semibold text-emerald-600">{progress}%</span>
-                </div>
-                <div className="h-3 overflow-hidden rounded-full bg-gray-200">
-                  <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-lime-500 transition-all duration-300" style={{ width: `${progress}%` }} />
-                </div>
-              </div>
-            )}
-
-            {!processing && results.length > 0 && (
-              <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-5">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-6 w-6 text-emerald-600" />
-                  <div>
-                    <h3 className="font-semibold text-emerald-950">Split complete</h3>
-                    <p className="text-sm text-emerald-700">{results.length} ZIP file{results.length > 1 ? 's are' : ' is'} ready to download.</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="mt-7 flex flex-col sm:flex-row justify-center gap-3">
-              {!processing && results.length === 0 && (
-                <button
-                  type="button"
-                  onClick={handleProcess}
-                  disabled={files.length === 0 || !planResolved}
-                  className="btn-shine inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:bg-none disabled:shadow-none disabled:hover:translate-y-0"
+        {files.length > 0 && results.length === 0 && (
+          <ul className="file-list">
+            <AnimatePresence initial={false}>
+              {files.map((fileConfig) => (
+                <motion.li
+                  key={fileConfig.id}
+                  layout
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease } }}
+                  exit={{ opacity: 0, x: -16, transition: { duration: 0.18 } }}
+                  style={{ flexDirection: 'column', alignItems: 'stretch' }}
                 >
-                  <Zap className="h-4 w-4" />
-                  Split files
-                </button>
-              )}
-              {processing && (
-                <button type="button" disabled className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-7 py-3 text-sm font-semibold text-white opacity-80">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Splitting...
-                </button>
-              )}
-              {!processing && results.length > 0 && (
-                <>
-                  <button type="button" onClick={() => { setFiles([]); setResults([]); setProgress(0) }} className="btn-secondary">
-                    Split more
-                  </button>
-                  <button type="button" onClick={handleDownloadAll} className="btn-shine inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
-                    <Download className="h-4 w-4" />
-                    Download ZIP files
-                  </button>
-                </>
-              )}
-            </div>
-          </motion.div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+                  <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                      <FileSpreadsheet size={18} aria-hidden="true" style={{ flex: 'none', color: 'var(--accent)' }} />
+                      <span style={{ minWidth: 0 }}>
+                        <span className="file-name" style={{ display: 'block' }}>{fileConfig.file.name}</span>
+                        <span className="file-size">{formatFileSize(fileConfig.file.size)}</span>
+                      </span>
+                    </span>
+                    {!processing && (
+                      <button type="button" className="icon-btn" onClick={() => removeFile(fileConfig.id)} aria-label={`Remove ${fileConfig.file.name}`}>
+                        <X size={16} aria-hidden="true" />
+                      </button>
+                    )}
+                  </span>
+                  <span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
+                    <label>
+                      <span className="field-label">Sheet number</span>
+                      <input
+                        type="number"
+                        min="1"
+                        value={fileConfig.sheetIndex}
+                        onChange={(e) => updateFileConfig(fileConfig.id, 'sheetIndex', e.target.value)}
+                        className="field-input"
+                        aria-describedby={`split-help-${fileConfig.id}`}
+                      />
+                    </label>
+                    <label>
+                      <span className="field-label">Column number</span>
+                      <input
+                        type="number"
+                        min="1"
+                        value={fileConfig.columnIndex}
+                        onChange={(e) => updateFileConfig(fileConfig.id, 'columnIndex', e.target.value)}
+                        className="field-input"
+                        aria-describedby={`split-help-${fileConfig.id}`}
+                      />
+                    </label>
+                  </span>
+                  <span id={`split-help-${fileConfig.id}`} className="file-size" style={{ marginTop: 8 }}>
+                    Sheet 1 is the first worksheet. Column 1 is A, 2 is B, 3 is C.
+                  </span>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
+
+        {processing && (
+          <div aria-live="polite">
+            <ProgressBar progress={progress} label="Splitting" />
+          </div>
+        )}
+
+        <AnimatePresence>
+          {!processing && results.length > 0 && (
+            <motion.div className="result-note" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease } }} exit={{ opacity: 0 }} aria-live="polite">
+              <strong><Check size={16} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />Split complete</strong>
+              {results.length} ZIP file{results.length > 1 ? 's are' : ' is'} ready to download.
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="work-actions">
+          {!processing && results.length === 0 && (
+            <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={handleProcess} disabled={files.length === 0 || !planResolved} className="btn btn-accent">
+              Split files
+            </motion.button>
+          )}
+          {processing && (
+            <button type="button" disabled className="btn btn-accent">
+              <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Splitting
+            </button>
+          )}
+          {!processing && results.length > 0 && (
+            <>
+              <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={handleDownloadAll} className="btn btn-accent">
+                <Download size={18} aria-hidden="true" /> Download ZIP files
+              </motion.button>
+              <button type="button" onClick={() => { setFiles([]); setResults([]); setProgress(0) }} className="btn btn-tone">
+                <RotateCcw size={16} aria-hidden="true" /> Split more
+              </button>
+            </>
+          )}
+        </div>
+      </ToolShell>
+    </>
   )
 }
 

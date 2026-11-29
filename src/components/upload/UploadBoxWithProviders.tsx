@@ -1,9 +1,10 @@
 import AppProviders from '../../AppProviders'
 import UploadBox from './UploadBox'
+import type { SheetMode } from '../../services/api'
 
-const UploadBoxWithProviders = () => (
+const UploadBoxWithProviders = (props: { openOnMount?: boolean; sheetMode?: SheetMode; onSheetMode?: (m: SheetMode) => void }) => (
   <AppProviders>
-    <UploadBox />
+    <UploadBox {...props} />
   </AppProviders>
 )
 

@@ -65,10 +65,7 @@ const LoginForm = () => {
       className="w-full"
     >
       <div className="mb-8">
-        <Link to="/" className="inline-flex items-center gap-2 mb-8">
-          <img src="/logo-64.webp" alt="ExcelfromPDF" className="h-14 w-auto" width="64" height="64" />
-        </Link>
-        <h2 className="text-2xl font-semibold text-gray-950 mb-1">Welcome back</h2>
+        <h2 className="t-lead" style={{ fontSize: '2rem', fontWeight: 600, letterSpacing: '-0.03em', marginBottom: 8 }}>Welcome back</h2>
         <p className="text-sm text-gray-500">Sign in to your account to continue.</p>
       </div>
 

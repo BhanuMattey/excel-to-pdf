@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from 'react'
+import Brand from '../components/layout/Brand'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CreditCard, Smartphone, Wallet, Lock, Check, Shield, Loader2 } from 'lucide-react'
@@ -150,7 +151,7 @@ const CheckoutPage = () => {
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <Link to="/" className="flex items-center">
-            <img src="/logo-64.webp" alt="ExcelfromPDF" className="h-12 w-auto" width="64" height="64" />
+            <Brand size={56} />
           </Link>
           <div className="flex items-center text-green-600 text-sm font-medium">
             <Lock className="w-4 h-4 mr-1" />
@@ -175,7 +176,7 @@ const CheckoutPage = () => {
               </p>
 
               {/* Plan Details */}
-              <div className="bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl p-6 mb-6 border border-primary-200">
+              <div className="bg-primary-50 rounded-xl p-6 mb-6 border border-primary-200">
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="text-xl font-bold text-gray-900 mb-1">
@@ -204,7 +205,7 @@ const CheckoutPage = () => {
                 </h3>
                 <div className="border-2 border-primary-500 bg-primary-50 rounded-xl p-4 flex items-center justify-between">
                   <div className="flex items-center">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center text-white font-bold text-xs mr-3">
+                    <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-white font-bold text-xs mr-3">
                       RAZORPAY
                     </div>
                     <div>

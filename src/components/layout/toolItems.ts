@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import {
   AlignVerticalJustifyCenter,
   FileSpreadsheet,
@@ -8,43 +9,25 @@ import {
   SplitSquareHorizontal,
 } from 'lucide-react'
 
+export type ToolGroup = 'Convert' | 'Clean up scans' | 'Organise'
+
 export const toolItems = [
   {
     id: 'pdf-to-excel',
     title: 'PDF to Excel',
-    description: 'Extract tables from PDFs',
+    description: 'Tables from statements, invoices and reports',
+    formats: '.pdf → .xlsx',
+    group: 'Convert' as ToolGroup,
     path: '/',
     icon: FileText,
-    tone: 'blue',
-  },
-  {
-    id: 'auto-correct',
-    title: 'Auto Correct Pages',
-    description: 'Fix page orientation',
-    path: '/auto-correct',
-    icon: ScanLine,
-    tone: 'violet',
-  },
-  {
-    id: 'auto-deskew',
-    title: 'Auto Deskew Pages',
-    description: 'Straighten tilted scans',
-    path: '/auto-deskew',
-    icon: AlignVerticalJustifyCenter,
-    tone: 'cyan',
-  },
-  {
-    id: 'split-excel',
-    title: 'Split Excel',
-    description: 'Split sheets by column',
-    path: '/split-excel',
-    icon: SplitSquareHorizontal,
-    tone: 'emerald',
+    tone: 'green',
   },
   {
     id: 'excel-to-pdf',
     title: 'Excel to PDF',
-    description: 'Export workbooks as PDFs',
+    description: 'Workbooks laid out as printable pages',
+    formats: '.xlsx → .pdf',
+    group: 'Convert' as ToolGroup,
     path: '/excel-to-pdf',
     icon: FileSpreadsheet,
     tone: 'green',
@@ -52,52 +35,63 @@ export const toolItems = [
   {
     id: 'pdf-to-word',
     title: 'PDF to Word',
-    description: 'Convert PDFs to DOCX',
+    description: 'Editable documents from PDFs',
+    formats: '.pdf → .docx',
+    group: 'Convert' as ToolGroup,
     path: '/pdf-to-word',
     icon: FileType,
-    tone: 'indigo',
+    tone: 'green',
   },
   {
     id: 'word-to-pdf',
     title: 'Word to PDF',
-    description: 'Export documents as PDFs',
+    description: 'Documents ready to send and print',
+    formats: '.docx → .pdf',
+    group: 'Convert' as ToolGroup,
     path: '/word-to-pdf',
     icon: FileInput,
-    tone: 'indigo',
+    tone: 'green',
+  },
+  {
+    id: 'auto-correct',
+    title: 'Auto Correct Pages',
+    description: 'Turns sideways and upside-down pages upright',
+    formats: '.pdf → .pdf',
+    group: 'Clean up scans' as ToolGroup,
+    path: '/auto-correct',
+    icon: ScanLine,
+    tone: 'green',
+  },
+  {
+    id: 'auto-deskew',
+    title: 'Auto Deskew Pages',
+    description: 'Straightens pages scanned at an angle',
+    formats: '.pdf → .pdf',
+    group: 'Clean up scans' as ToolGroup,
+    path: '/auto-deskew',
+    icon: AlignVerticalJustifyCenter,
+    tone: 'green',
+  },
+  {
+    id: 'split-excel',
+    title: 'Split Excel',
+    description: 'One file for each value in the column you choose',
+    formats: '.xlsx → .zip',
+    group: 'Organise' as ToolGroup,
+    path: '/split-excel',
+    icon: SplitSquareHorizontal,
+    tone: 'green',
   },
 ]
 
-import type { CSSProperties } from 'react'
+export const toolGroups: ToolGroup[] = ['Convert', 'Clean up scans', 'Organise']
 
+// Kept for older components; every tool now shares the one accent.
+const flat = {
+  boxStyle: { background: 'var(--accent, #17603f)' } as CSSProperties,
+  card: 'hover:bg-[var(--surface)]',
+  border: 'border-transparent',
+}
 export const toolToneClasses: Record<string, { boxStyle: CSSProperties; card: string; border: string }> = {
-  blue: {
-    boxStyle: { background: 'linear-gradient(to bottom right, #0e7490, #0d9488)' },
-    card: 'hover:bg-blue-50/70',
-    border: 'border-blue-100',
-  },
-  violet: {
-    boxStyle: { background: 'linear-gradient(to bottom right, #7c3aed, #6d28d9)' },
-    card: 'hover:bg-violet-50/70',
-    border: 'border-violet-100',
-  },
-  cyan: {
-    boxStyle: { background: 'linear-gradient(to bottom right, #0891b2, #0e7490)' },
-    card: 'hover:bg-cyan-50/70',
-    border: 'border-cyan-100',
-  },
-  emerald: {
-    boxStyle: { background: 'linear-gradient(to bottom right, #059669, #0d9488)' },
-    card: 'hover:bg-emerald-50/70',
-    border: 'border-emerald-100',
-  },
-  green: {
-    boxStyle: { background: 'linear-gradient(to bottom right, #16a34a, #166534)' },
-    card: 'hover:bg-green-50/70',
-    border: 'border-green-100',
-  },
-  indigo: {
-    boxStyle: { background: 'linear-gradient(to bottom right, #4f46e5, #7c3aed)' },
-    card: 'hover:bg-indigo-50/70',
-    border: 'border-indigo-100',
-  },
+  green: flat, blue: flat, violet: flat, cyan: flat, emerald: flat, indigo: flat,
 }

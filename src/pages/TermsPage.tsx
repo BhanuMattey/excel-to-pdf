@@ -141,7 +141,7 @@ const TermsPage = () => {
   }, [])
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col">
       <SEO
         title="Terms of Service — ExcelFromPDF"
         description="Terms and conditions for using ExcelFromPDF's PDF to Excel conversion service."
@@ -149,13 +149,12 @@ const TermsPage = () => {
       />
       <Navbar />
 
-      <main className="flex-grow pt-24 pb-20">
+      <main className="flex-grow pb-20">
         {/* Hero */}
-        <div className="border-b border-gray-100 bg-gray-50 py-12">
+        <div className="pt-10 pb-12 sm:pt-20 sm:pb-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-              <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">Legal</p>
-              <h1 className="text-4xl sm:text-5xl font-bold text-gray-950 tracking-tight mb-4">Terms of Service</h1>
+              <h1 className="t-display mb-6">Terms of Service</h1>
               <p className="text-gray-500 text-sm">Last updated: January 1, 2026</p>
               <p className="mt-4 text-base leading-7 text-gray-600 max-w-2xl">
                 Please read these Terms carefully before using ExcelfromPDF. These terms govern your access to and use of our
