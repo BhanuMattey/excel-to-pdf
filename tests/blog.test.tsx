@@ -6,6 +6,11 @@ import { createBlogClient, handleBlogRequest, type BlogSource } from '../src/ser
 import RichText, { safeContentUrl } from '../src/components/blog/RichText'
 import publicApi from '../src/server/public-api'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { spawnSync } from 'node:child_process'
+import { ModuleKind, ScriptTarget, transpileModule } from 'typescript'
 
 const originalToken = process.env.SANITY_READ_TOKEN
 afterEach(() => {
@@ -34,6 +39,28 @@ function publicResponse() {
   }
   return { state, response: response as unknown as VercelResponse }
 }
+
+test('compiled public API loads in native Node ESM without the development TS loader', () => {
+  const base = resolve(process.cwd(), '.tmp-ui-review')
+  mkdirSync(base, { recursive: true })
+  const output = realpathSync(mkdtempSync(join(base, 'server-runtime-')))
+  assert.ok(output.startsWith(realpathSync(base) + sep), 'Runtime fixture must stay inside the workspace QA directory')
+  try {
+    writeFileSync(join(output, 'package.json'), JSON.stringify({ type: 'module' }))
+    for (const file of ['api/public.ts', 'src/server/public-api.ts', 'src/server/blog.ts', 'src/server/contact-email.ts', 'src/sanity/queries.ts', 'src/sanity/config.ts', 'src/sanity/image.ts']) {
+      const destination = join(output, file.replace(/\.ts$/, '.js'))
+      mkdirSync(dirname(destination), { recursive: true })
+      writeFileSync(destination, transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ModuleKind.ESNext, target: ScriptTarget.ES2022 } }).outputText)
+    }
+    const entry = pathToFileURL(join(output, 'api/public.js')).href
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `const module = await import(${JSON.stringify(entry)}); if (typeof module.default !== 'function') throw new Error('Missing API handler')`], {
+      encoding: 'utf8', timeout: 20_000, env: { ...process.env, NODE_OPTIONS: '' },
+    })
+    assert.equal(result.status, 0, result.stderr || String(result.error || 'Native ESM import failed'))
+  } finally {
+    rmSync(output, { recursive: true, force: true })
+  }
+})
 
 test('shared public API preserves contact validation and rejects unknown resources', async () => {
   for (const [resource, method, expected] of [['contact', 'GET', 405], ['contact', 'POST', 400], ['unknown', 'GET', 404]]) {

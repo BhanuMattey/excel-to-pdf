@@ -66,3 +66,4 @@ studio/schema.json
 # Local browser QA artifacts
 .tmp-ui-review/blog-*.png
 .tmp-ui-review/blog-review.mjs
+.tmp-ui-review/server-runtime-*/
