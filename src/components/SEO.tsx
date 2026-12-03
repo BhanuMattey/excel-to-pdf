@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet-async'
+import { Helmet } from '../lib/helmet'
 
 const SITE_NAME = 'ExcelFromPDF'
 const SITE_URL = 'https://excelfrompdf.com'
@@ -52,7 +52,7 @@ export default function SEO({
       {/* JSON-LD Structured Data */}
       {schema && (
         <script type="application/ld+json">
-          {JSON.stringify({ '@context': 'https://schema.org', ...schema })}
+          {JSON.stringify({ '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c')}
         </script>
       )}
     </Helmet>

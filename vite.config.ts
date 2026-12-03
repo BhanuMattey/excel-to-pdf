@@ -156,6 +156,15 @@ function localApiPlugin() {
       server.middlewares.use(async (req, res, next) => {
         const url = req.url || ''
 
+        if (url.split('?')[0] === '/api/blog') {
+          const { handleBlogRequest } = await import('./src/server/blog')
+          const result = await handleBlogRequest(req.method, url)
+          res.statusCode = result.status
+          for (const [name, value] of Object.entries(result.headers)) res.setHeader(name, value)
+          res.end(JSON.stringify(result.body))
+          return
+        }
+
         // ── Start conversion jobs (page limits + monthly Pro pool) ────────────
         if (url === '/api/jobs/start') {
           try {
@@ -857,6 +866,7 @@ export default defineConfig({
             url.startsWith('/api/r2') ||
             url.startsWith('/api/payment') ||
             url.startsWith('/api/contact') ||
+            url.startsWith('/api/blog') ||
             url.startsWith('/api/conversions') ||
             url.startsWith('/api/jobs') ||
             url.startsWith('/api/profile') ||

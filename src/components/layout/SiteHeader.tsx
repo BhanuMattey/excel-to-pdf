@@ -121,6 +121,7 @@ const SiteHeader = ({ signedIn, onSignOut, sticky = false }: SiteHeaderProps) =>
             </AnimatePresence>
           </div>
           <Link to="/pricing" className="nav-link">Pricing</Link>
+          <Link to="/blog" className="nav-link" aria-current={pathname.startsWith('/blog') ? 'page' : undefined}>Blog</Link>
           {signedIn ? (
             <>
               <Link to="/dashboard" className="nav-link">Dashboard</Link>
@@ -163,6 +164,7 @@ const SiteHeader = ({ signedIn, onSignOut, sticky = false }: SiteHeaderProps) =>
               <ToolRows onPick={close} current={pathname} />
               <div className="mobile-menu-links">
                 <Link to="/pricing" onClick={close}>Pricing</Link>
+                <Link to="/blog" onClick={close} aria-current={pathname.startsWith('/blog') ? 'page' : undefined}>Blog</Link>
                 {signedIn ? (
                   <>
                     <Link to="/dashboard" onClick={close}>Dashboard</Link>

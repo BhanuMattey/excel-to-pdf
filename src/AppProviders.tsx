@@ -1,5 +1,4 @@
 import React, { lazy, useEffect } from 'react'
-import { HelmetProvider } from 'react-helmet-async'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { PlanProvider, usePlan } from './context/PlanContext'
@@ -21,7 +20,6 @@ function AuthPromptBridge() {
 const AppProviders = ({ children }: { children: React.ReactNode }) => (
   <AuthProvider>
     <PlanProvider>
-      <HelmetProvider>
         <PlanSyncBridge />
         {children}
         <AuthPromptBridge />
@@ -50,7 +48,6 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => (
             },
           }}
         />
-      </HelmetProvider>
     </PlanProvider>
   </AuthProvider>
 )

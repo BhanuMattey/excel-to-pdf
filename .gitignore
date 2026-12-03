@@ -54,6 +54,15 @@ backend/storage/outputs/*
 .neon
 
 .env*
+!.env.example
 
 # design-skill working files
 .taste-skill/
+
+# Standalone Sanity Studio build state
+studio/.sanity/
+studio/schema.json
+
+# Local browser QA artifacts
+.tmp-ui-review/blog-*.png
+.tmp-ui-review/blog-review.mjs

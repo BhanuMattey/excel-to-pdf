@@ -15,12 +15,25 @@
         { "key": "X-XSS-Protection", "value": "1; mode=block" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
-        { "key": "X-Robots-Tag", "value": "noindex" },
         { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.neon.tech https://api.razorpay.com https://api.resend.com https://api.excelfrompdf.com https://*.r2.cloudflarestorage.com; frame-src https://api.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self';" }
+      ]
+    },
+    {
+      "source": "/((?!blog(?:/|$)).*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex" }
       ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/blog",
+      "destination": "/api/public?resource=blog"
+    },
+    {
+      "source": "/api/contact",
+      "destination": "/api/public?resource=contact"
+    },
     {
       "source": "/api/neon-auth/:path*",
       "destination": "/api/neon-auth?path=:path*"

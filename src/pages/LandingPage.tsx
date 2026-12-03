@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Footer from '../components/layout/Footer'
 import PublicNavbar from '../components/layout/PublicNavbar'
+import SEO from '../components/SEO'
 import Hero from '../components/home/Hero'
 import Stage from '../components/home/Stage'
 import Capabilities, { type BlockId, type CapsState } from '../components/home/Capabilities'
@@ -35,6 +36,7 @@ const LandingPage = () => {
 
   return (
     <main className="landing">
+      <SEO title="Free PDF to Excel Converter Online" description="Convert PDF tables to editable Excel files in seconds. Free, no signup needed. Files are deleted within 24 hours." canonical="/" />
       <div className="split">
         <div className="split-read">
           <PublicNavbar />

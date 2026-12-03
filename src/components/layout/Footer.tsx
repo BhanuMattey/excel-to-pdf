@@ -7,6 +7,7 @@ const Footer = ({ credits }: { credits?: React.ReactNode }) => (
       <span>PDF tables into Excel</span>
       <nav aria-label="Footer">
         <Link to="/pricing">Pricing</Link>
+        <Link to="/blog">Blog</Link>
         <Link to="/contact">Contact</Link>
         <Link to="/terms">Terms</Link>
         <Link to="/privacy">Privacy</Link>

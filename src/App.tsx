@@ -40,6 +40,8 @@ const CheckoutPage = lazy(() => import('./pages/CheckoutPage'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
 const ContactPage = lazy(() => import('./pages/ContactPage'))
+const BlogPage = lazy(() => import('./pages/BlogPage'))
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const AutoCorrectPage = lazy(() => import('./pages/AutoCorrectPage'))
@@ -63,6 +65,8 @@ function App() {
       }>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogPostPage />} />
           <Route path="/pricing" element={withProviders(<PricingPage />)} />
           <Route path="/checkout" element={withProviders(<CheckoutPage />)} />
           <Route path="/login" element={withProviders(<LoginPage />)} />
