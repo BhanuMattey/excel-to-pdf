@@ -14,6 +14,7 @@ const sections = [
       'Account information: email address, name, and hashed password.',
       'Files you upload for conversion — processed in memory and never stored longer than 24 hours.',
       'Usage data and conversion history for your dashboard.',
+      'For free conversions, a salted one-way hash of your IP address. We use it only to apply the free-tier limits (for example, 3 conversions every 24 hours without an account) and to stop the same person from resetting them, for instance with a private browsing window. We never store your IP address itself.',
       'Payment information processed securely by Razorpay — we never store card details.',
       'Communications with our support team.',
     ],
@@ -50,6 +51,7 @@ const sections = [
     content: [
       'Account information is retained for as long as your account is active.',
       'Conversion history and metadata are retained for 90 days.',
+      'The hashed IP address recorded with a free conversion is deleted after 30 days. Counts of free conversions used by an account are kept while the account is active.',
       'You can request deletion of your account and all associated data at any time by contacting support.',
     ],
   },
@@ -59,6 +61,7 @@ const sections = [
     title: 'Cookies & Tracking',
     content: [
       'We use cookies and similar technologies to keep you logged in and remember your preferences.',
+      "Your browser's local storage keeps a count of your recent free conversions so the site can show how many you have left. You can clear it at any time; the limits themselves are enforced on our servers.",
       'Analytics cookies help us understand how people use the service so we can improve it.',
       'We do not use cookies for cross-site advertising or tracking.',
       'You can control cookies through your browser settings at any time.',
@@ -135,7 +138,7 @@ const PrivacyPage = () => {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
               <h1 className="t-display mb-6">Privacy Policy</h1>
-              <p className="text-gray-500 text-sm">Last updated: January 1, 2026</p>
+              <p className="text-gray-500 text-sm">Last updated: December 6, 2026</p>
               <p className="mt-4 text-base leading-7 text-gray-600 max-w-2xl">
                 At ExcelfromPDF, we take your privacy seriously. This policy describes how we collect, use, and protect your
                 personal information when you use our service.

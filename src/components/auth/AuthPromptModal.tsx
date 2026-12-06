@@ -53,14 +53,14 @@ const AuthPromptModal = ({
             </div>
 
             <h2 className="mb-3 text-2xl font-bold text-gray-900">
-              {isProPrompt ? 'You have used all 5 free conversions' : 'Unlock 2 More Free Conversions!'}
+              {isProPrompt ? 'You have used all your free conversions' : 'Unlock 2 More Free Conversions!'}
             </h2>
 
             <p className="mb-6 text-gray-600">
               {isProPrompt ? (
                 <>Upgrade to Pro to keep converting without limits and process larger files.</>
               ) : (
-                <>You've used your 3 free conversions. Sign up or log in to unlock <strong>2 more free conversions</strong> (5 total) - no payment needed!</>
+                <>You've used your 3 free conversions for today. Sign up or log in to unlock <strong>2 more free conversions</strong> (5 total) - no payment needed!</>
               )}
             </p>
 

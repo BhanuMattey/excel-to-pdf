@@ -73,12 +73,13 @@ export interface ConversionResult {
 
 export type ProgressFn = (pct: number) => void
 
-export type PlanLimitCode = 'file_page_limit' | 'monthly_pool_exhausted'
+export type PlanLimitCode = 'file_page_limit' | 'monthly_pool_exhausted' | 'free_limit_reached'
+const PLAN_LIMIT_CODES: readonly string[] = ['file_page_limit', 'monthly_pool_exhausted', 'free_limit_reached']
 
 /**
  * Thrown when the server refuses to start jobs: a file has more pages than the
- * user's plan allows, or the monthly Pro page pool is used up. The uploads have
- * already been cancelled.
+ * user's plan allows, the free conversions are used up, or the monthly Pro
+ * page pool is used up. The uploads have already been cancelled.
  */
 export class PlanLimitError extends Error {
   readonly code: PlanLimitCode
@@ -102,12 +103,29 @@ export const startJobs = async (jobIds: string[]): Promise<void> => {
     await appClient.post('/api/jobs/start', { job_ids: jobIds })
   } catch (err) {
     const data = err instanceof AxiosError ? (err.response?.data as { code?: string; error?: string } | undefined) : undefined
-    if (data?.error && (data.code === 'file_page_limit' || data.code === 'monthly_pool_exhausted')) {
-      throw new PlanLimitError(data.error, data.code)
+    if (data?.error && data.code && PLAN_LIMIT_CODES.includes(data.code)) {
+      throw new PlanLimitError(data.error, data.code as PlanLimitCode)
     }
     if (data?.error) throw new Error(data.error)
     throw err
   }
+}
+
+export interface FreeUsage {
+  used: number
+  limit: number
+  remaining: number
+}
+
+/** Free conversions used and allowed, as the server counts them (by account, or by IP when signed out). */
+export const getFreeUsage = async (): Promise<FreeUsage> => {
+  const { data } = await appClient.get<FreeUsage>('/api/jobs/usage')
+  return data
+}
+
+/** Gives back the free conversions of jobs that failed while converting (the server checks they did). */
+const refundFailedJobs = async (jobIds: string[]): Promise<void> => {
+  await appClient.post('/api/jobs/refund', { job_ids: jobIds })
 }
 
 export const cancelJobs = async (jobIds: string[]): Promise<void> => {
@@ -204,8 +222,10 @@ async function runJobs({
     onProgress(100)
     return results
   } catch (err) {
-    // Free the server-side uploads of jobs that never started.
+    // Free the server-side uploads of jobs that never started; for jobs that
+    // started, get back the free conversions of any that failed.
     if (jobIds.length && !started) await cancelJobs(jobIds).catch(() => {})
+    if (jobIds.length && started) await refundFailedJobs(jobIds).catch(() => {})
     throw describeApiError(err)
   }
 }

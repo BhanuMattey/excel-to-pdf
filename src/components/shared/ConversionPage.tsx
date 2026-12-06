@@ -68,7 +68,7 @@ const ConversionPage = ({
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<{ jobId: string; blob: Blob }[]>([])
   const { isPro, planResolved } = usePlan()
-  const { user, checkAndIncrementConversions, refundConversions, refreshConversionCount, promptSignupIfUsedUp } = useAuth()
+  const { user, checkAndIncrementConversions, settleFailedConversion, refreshConversionCount, promptSignupIfUsedUp } = useAuth()
 
   // Pro: 50 MB per file (server cap); Free: the page's free limit (5 MB default).
   // While the plan fetch is pending, assume pro so pro users aren't falsely
@@ -185,7 +185,7 @@ const ConversionPage = ({
 
       toast.success(`${processedBlobs.length} file${processedBlobs.length > 1 ? 's' : ''} converted.`)
     } catch (err) {
-      refundConversions(files.length)
+      settleFailedConversion(files.length, err)
       if (user && conversionRecords.length) {
         for (const record of conversionRecords) {
           await conversionService.updateConversionStatus(record.id, 'failed').catch(() => {})

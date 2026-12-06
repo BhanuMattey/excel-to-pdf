@@ -18,7 +18,7 @@ interface ConversionRecord {
 }
 
 export const useUpload = () => {
-  const { user, refreshConversionCount, checkAndIncrementConversions, refundConversions, hasFreeConversions, remainingFreeConversions, promptSignupIfUsedUp } = useAuth()
+  const { user, refreshConversionCount, checkAndIncrementConversions, settleFailedConversion, hasFreeConversions, remainingFreeConversions, promptSignupIfUsedUp } = useAuth()
   const { isPro, planResolved } = usePlan()
   const [uploadState, setUploadState] = useState<'idle' | 'uploading' | 'processing' | 'success' | 'error'>('idle')
   const [progress, setProgress] = useState(0)
@@ -55,8 +55,8 @@ export const useUpload = () => {
 
     if (!checkAndIncrementConversions(files.length)) {
       const msg = user
-        ? 'You have used all 5 free conversions. Upgrade to Pro to continue converting.'
-        : 'You have used your 3 free conversions. Sign in to unlock 2 more (5 total)!'
+        ? 'You have used all your free conversions. Upgrade to Pro to continue converting.'
+        : 'You have used your 3 free conversions for today. Sign in to unlock 2 more (5 total)!'
       setError(msg)
       toast.error(msg)
       return false
@@ -64,8 +64,8 @@ export const useUpload = () => {
 
     if (!isPro && !hasFreeConversions) {
       const msg = user
-        ? 'You have used all 5 free conversions. Upgrade to Pro to continue converting.'
-        : 'You have used your 3 free conversions. Sign in to unlock 2 more (5 total)!'
+        ? 'You have used all your free conversions. Upgrade to Pro to continue converting.'
+        : 'You have used your 3 free conversions for today. Sign in to unlock 2 more (5 total)!'
       setError(msg)
       toast.error(msg)
       return false
@@ -135,7 +135,7 @@ export const useUpload = () => {
       const msg = err instanceof Error ? err.message : 'Conversion failed'
       setError(msg)
       setUploadState('error')
-      refundConversions(files.length)
+      settleFailedConversion(files.length, err)
 
       if (user && conversionRecords.length) {
         for (const record of conversionRecords) {
@@ -147,7 +147,7 @@ export const useUpload = () => {
       toast.error(msg || 'Conversion failed. Please try again.', { duration: 6000 })
       return false
     }
-  }, [user, validateFiles, refreshConversionCount, checkAndIncrementConversions, refundConversions, hasFreeConversions, remainingFreeConversions, isPro, planResolved])
+  }, [user, validateFiles, refreshConversionCount, checkAndIncrementConversions, settleFailedConversion, hasFreeConversions, remainingFreeConversions, isPro, planResolved])
 
   const downloadFile = useCallback(async () => {
     if (!outputBlobs.length || !currentFiles.length) return

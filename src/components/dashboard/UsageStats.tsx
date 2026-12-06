@@ -176,7 +176,7 @@ const UsageStats = () => {
           <p className="text-xs text-brand-green-800">
             {user
               ? 'Logged-in users get up to 5 free conversions.'
-              : 'Guest users get 3 free conversions. Sign in to unlock up to 5 total.'
+              : 'Guests get 3 free conversions every 24 hours. Sign in to unlock up to 5 total.'
             }
           </p>
           <Link

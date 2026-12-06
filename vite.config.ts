@@ -127,11 +127,17 @@ function readBody(req: IncomingMessage): Promise<string> {
 // Runs a Vercel function handler (api/*.ts) inside the dev server, so dev
 // and production share one implementation.
 type VercelLikeHandler = (req: any, res: any) => unknown
-async function runVercelHandler(handler: VercelLikeHandler, req: IncomingMessage, res: ServerResponse) {
+async function runVercelHandler(
+  handler: VercelLikeHandler,
+  req: IncomingMessage,
+  res: ServerResponse,
+  // Dynamic route segments, e.g. { action } for api/jobs/[action].ts.
+  routeParams: Record<string, string> = {}
+) {
   const raw = await readBody(req)
   const vreq = Object.assign(req, {
     body: raw ? JSON.parse(raw) : undefined,
-    query: Object.fromEntries(new URL(req.url || '/', 'http://localhost').searchParams),
+    query: { ...Object.fromEntries(new URL(req.url || '/', 'http://localhost').searchParams), ...routeParams },
   })
   const vres = Object.assign(res, {
     status(code: number) { res.statusCode = code; return vres },
@@ -165,15 +171,16 @@ function localApiPlugin() {
           return
         }
 
-        // ── Start conversion jobs (page limits + monthly Pro pool) ────────────
-        if (url === '/api/jobs/start') {
+        // ── Conversion jobs: start (limits), usage, refund ────────────────────
+        const jobsRoute = url.split('?')[0].match(/^\/api\/jobs\/([a-z]+)$/)
+        if (jobsRoute) {
           try {
-            const { default: handler } = await import('./api/jobs/start')
-            await runVercelHandler(handler, req, res)
+            const { default: handler } = await import('./api/jobs/[action]')
+            await runVercelHandler(handler, req, res, { action: jobsRoute[1] })
           } catch (err) {
-            console.error('[jobs/start]', err)
+            console.error(`[jobs/${jobsRoute[1]}]`, err)
             res.statusCode = 500
-            res.end(JSON.stringify({ error: 'Could not start conversion.' }))
+            res.end(JSON.stringify({ error: 'Request failed.' }))
           }
           return
         }

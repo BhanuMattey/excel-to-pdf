@@ -34,7 +34,7 @@ const SplitExcelPage = () => {
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<SplitResult[]>([])
   const { isPro, planResolved } = usePlan()
-  const { user, checkAndIncrementConversions, refundConversions, refreshConversionCount, promptSignupIfUsedUp } = useAuth()
+  const { user, checkAndIncrementConversions, settleFailedConversion, refreshConversionCount, promptSignupIfUsedUp } = useAuth()
   // While the plan fetch is pending, assume pro so pro users aren't falsely
   // rejected with the free cap during the loading window.
   const assumePro = isPro || !planResolved
@@ -218,7 +218,7 @@ const SplitExcelPage = () => {
 
       toast.success(`Successfully split ${processedResults.length} Excel file${processedResults.length > 1 ? 's' : ''}.`)
     } catch (error) {
-      refundConversions(files.length)
+      settleFailedConversion(files.length, error)
       if (user && conversionRecords.length) {
         for (const rec of conversionRecords) {
           await conversionService.updateConversionStatus(rec.id, 'failed').catch(() => {})

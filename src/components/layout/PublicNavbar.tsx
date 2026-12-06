@@ -27,6 +27,7 @@ const useSessionUser = () => {
     await authClient.signOut()
     // Mirror AuthContext.signOut cleanup so both navbars behave the same.
     localStorage.removeItem('session_token')
+    localStorage.removeItem('anonConversionTimes')
     localStorage.removeItem('anonConversions')
     localStorage.removeItem('anonAtLogin')
     localStorage.removeItem('authSessionStartedAt')

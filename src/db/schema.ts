@@ -1,4 +1,4 @@
-import { pgTable, text, integer, bigint, timestamp, doublePrecision, boolean } from 'drizzle-orm/pg-core'
+import { pgTable, text, integer, bigint, timestamp, doublePrecision, boolean, index } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
 export const user = pgTable('user', {
@@ -71,14 +71,32 @@ export const pageQuota = pgTable('page_quota', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
 
-// One row per started batch of conversion jobs, for auditing VPS usage.
+// One row per started batch of conversion jobs, for auditing VPS usage. Free
+// rows are also how free conversions are counted: by user_id when signed in,
+// by guest_key (a salted hash of the IP, cleared after 30 days) per 24 hours
+// when signed out. 'legacy-' rows are accounts' conversions from before this
+// table existed. Pro rows hold one job each. Jobs that fail while converting
+// are removed (refunded; for Pro, their pages go back to page_quota).
 export const pageUsage = pgTable('page_usage', {
   id: text('id').primaryKey(),
   userId: text('user_id'),
+  guestKey: text('guest_key'),
   plan: text('plan').notNull(),
   pages: integer('pages').notNull(),
   jobIds: text('job_ids').notNull(),
   month: text('month').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => [
+  index('page_usage_guest_key_created_at_idx').on(t.guestKey, t.createdAt),
+  index('page_usage_user_id_idx').on(t.userId),
+])
+
+// Each account's free allowance, fixed the first time it is needed:
+// ACCOUNT_FREE_CONVERSIONS minus guest_used, the conversions its IP made signed
+// out in the 24 hours before the account was created.
+export const freeAllowance = pgTable('free_allowance', {
+  userId: text('user_id').primaryKey(),
+  guestUsed: integer('guest_used').notNull().default(0),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
