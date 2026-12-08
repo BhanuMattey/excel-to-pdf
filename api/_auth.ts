@@ -50,7 +50,12 @@ async function verifyJwt(token: string): Promise<SessionUser | null> {
   let payload: JWTPayload
   try {
     ;({ payload } = await jwtVerify(token, getJwks(authBaseUrl), { issuer: origin, audience: origin }))
-  } catch {
+  } catch (err) {
+    // Why the token was refused (e.g. ERR_JWT_EXPIRED, ERR_JWT_CLAIM_VALIDATION_FAILED
+    // for a wrong issuer/audience), never the token itself.
+    const code = (err as { code?: string }).code ?? 'unknown'
+    const claim = (err as { claim?: string }).claim
+    console.warn(`[_auth] JWT rejected: ${code}${claim ? ` (claim: ${claim})` : ''}`)
     return null
   }
 

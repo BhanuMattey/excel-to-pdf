@@ -7,7 +7,7 @@ import { ArrowUpFromLine, Check, FileUp, Download, FileSpreadsheet, Loader2, Rot
 import { useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
 import { pdfService, downloadBlob } from '../services/api'
-import { conversionService, r2Service } from '../services/db'
+import { startHistory, failHistory, saveHistory } from '../utils/conversionHistory'
 import { useAuth } from '../context/AuthContext'
 import { usePlan } from '../context/PlanContext'
 import { formatFileSize } from '../utils/helpers'
@@ -147,21 +147,11 @@ const SplitExcelPage = () => {
     setProgress(0)
     setResults([])
 
-    const conversionRecords: { id: string; fileConfig: typeof files[0] }[] = []
+    // History records (signed in), so history is populated. Never blocks the split.
+    const historyFiles = files.map((fileConfig) => fileConfig.file)
+    const historyIds = user ? await startHistory(user.id, historyFiles) : []
 
     try {
-      // Create DB records upfront so history is populated.
-      if (user) {
-        for (const fileConfig of files) {
-          try {
-            const record = await conversionService.createConversion(user.id, fileConfig.file.name, fileConfig.file.size) as { id: string }
-            conversionRecords.push({ id: record.id, fileConfig })
-          } catch (historyErr) {
-            throw new Error(`Failed to save conversion history: ${historyErr instanceof Error ? historyErr.message : 'Unknown database error'}`)
-          }
-        }
-      }
-
       const processedResults: SplitResult[] = []
       const totalFiles = files.length
       const { formatExcelFilesInZip } = await import('../utils/excelFormatting')
@@ -188,42 +178,25 @@ const SplitExcelPage = () => {
         }
       }
 
+      // The files are ready: show the download buttons first. Saving copies to
+      // R2 and history happens in the background and only warns if it fails.
       setProgress(100)
       setResults(processedResults)
-
-      if (user && conversionRecords.length) {
-        for (let i = 0; i < conversionRecords.length; i++) {
-          const rec = conversionRecords[i]
-          const result = processedResults[i]
-          if (result) {
-            const zipName = result.fileName.replace(/\.(xlsx|xls)$/i, '_split.zip')
-            try {
-              const { key, url, expiresAt } = await r2Service.uploadFile(result.blob, zipName)
-              await conversionService.updateConversionStatus(rec.id, 'completed', {
-                outputUrl: url,
-                r2Key: key,
-                expiresAt,
-              })
-            } catch (r2Err) {
-              console.error('[r2/upload] failed for', zipName, r2Err)
-              await conversionService.updateConversionStatus(rec.id, 'failed').catch(() => {})
-              throw new Error(`Split completed, but failed to store file in R2: ${r2Err instanceof Error ? r2Err.message : 'Unknown storage error'}`)
-            }
-          } else {
-            await conversionService.updateConversionStatus(rec.id, 'completed').catch(() => {})
-          }
-        }
-        await refreshConversionCount()
-      }
-
       toast.success(`Successfully split ${processedResults.length} Excel file${processedResults.length > 1 ? 's' : ''}.`)
+      if (user) {
+        const outputs = processedResults.map((result) => ({
+          blob: result.blob,
+          outputName: result.fileName.replace(/\.(xlsx|xls)$/i, '_split.zip'),
+        }))
+        void saveHistory(user.id, historyIds, historyFiles, outputs, () => { refreshConversionCount().catch(() => {}) })
+      } else {
+        refreshConversionCount().catch(() => {})
+      }
     } catch (error) {
       settleFailedConversion(files.length, error)
-      if (user && conversionRecords.length) {
-        for (const rec of conversionRecords) {
-          await conversionService.updateConversionStatus(rec.id, 'failed').catch(() => {})
-        }
-        await refreshConversionCount()
+      if (user) {
+        await failHistory(historyIds)
+        refreshConversionCount().catch(() => {})
       }
       toast.error(error instanceof Error ? error.message : 'Failed to split Excel files.')
     } finally {

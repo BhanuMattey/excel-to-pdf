@@ -100,6 +100,13 @@ export const freeAllowance = pgTable('free_allowance', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+// One-time data fixes that have run (e.g. '0006_conversion_count'), so the
+// server applies each only once.
+export const appFlags = pgTable('app_flags', {
+  name: text('name').primaryKey(),
+  doneAt: timestamp('done_at').defaultNow().notNull(),
+})
+
 export type Conversion = typeof conversions.$inferSelect
 export type NewConversion = typeof conversions.$inferInsert
 export type Profile = typeof profiles.$inferSelect

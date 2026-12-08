@@ -7,7 +7,7 @@ import SEO from '../SEO'
 import ToolShell from './ToolShell'
 import ProgressBar from '../upload/ProgressBar'
 import { downloadBlob, PlanLimitError } from '../../services/api'
-import { conversionService, r2Service } from '../../services/db'
+import { startHistory, failHistory, saveHistory } from '../../utils/conversionHistory'
 import { useAuth } from '../../context/AuthContext'
 import { usePlan } from '../../context/PlanContext'
 import { formatFileSize } from '../../utils/helpers'
@@ -133,21 +133,11 @@ const ConversionPage = ({
     setProgress(0)
     setResults([])
 
-    const conversionRecords: { id: string }[] = []
+    // History records (signed in), so history shows even on failure. Never
+    // blocks the conversion.
+    const historyIds = user ? await startHistory(user.id, files) : []
 
     try {
-      // Create DB records before processing so history shows even on failure.
-      if (user) {
-        for (const file of files) {
-          try {
-            const record = await conversionService.createConversion(user.id, file.name, file.size) as { id: string }
-            conversionRecords.push(record)
-          } catch (historyErr) {
-            throw new Error(`Failed to save conversion history: ${historyErr instanceof Error ? historyErr.message : 'Unknown database error'}`)
-          }
-        }
-      }
-
       const blobs = await serviceCall(files, setProgress)
       const processedBlobs = await Promise.all(
         blobs.map(async (result, index) => {
@@ -160,37 +150,24 @@ const ConversionPage = ({
           }
         })
       )
+      // The files are ready: show the download button first. Saving copies to
+      // R2 and history happens in the background and only warns if it fails.
       setResults(processedBlobs)
-
-      if (user && conversionRecords.length) {
-        for (let i = 0; i < conversionRecords.length; i++) {
-          const record = conversionRecords[i]
-          const blob = processedBlobs[i]
-          const outputName = getDownloadName(getOutputName(files[i]?.name || `file_${i + 1}`))
-          try {
-            const { key, url, expiresAt } = await r2Service.uploadFile(blob.blob, outputName)
-            await conversionService.updateConversionStatus(record.id, 'completed', {
-              outputUrl: url,
-              r2Key: key,
-              expiresAt,
-            })
-          } catch (r2Err) {
-            console.error('[r2/upload] failed for', outputName, r2Err)
-            await conversionService.updateConversionStatus(record.id, 'failed').catch(() => {})
-            throw new Error(`Converted, but failed to store file in R2: ${r2Err instanceof Error ? r2Err.message : 'Unknown storage error'}`)
-          }
-        }
-        await refreshConversionCount()
-      }
-
       toast.success(`${processedBlobs.length} file${processedBlobs.length > 1 ? 's' : ''} converted.`)
+      if (user) {
+        const outputs = processedBlobs.map((result, i) => ({
+          blob: result.blob,
+          outputName: getDownloadName(getOutputName(files[i]?.name || `file_${i + 1}`)),
+        }))
+        void saveHistory(user.id, historyIds, files, outputs, () => { refreshConversionCount().catch(() => {}) })
+      } else {
+        refreshConversionCount().catch(() => {})
+      }
     } catch (err) {
       settleFailedConversion(files.length, err)
-      if (user && conversionRecords.length) {
-        for (const record of conversionRecords) {
-          await conversionService.updateConversionStatus(record.id, 'failed').catch(() => {})
-        }
-        await refreshConversionCount()
+      if (user) {
+        await failHistory(historyIds)
+        refreshConversionCount().catch(() => {})
       }
       if (err instanceof PlanLimitError) {
         toast.error(err.message, { duration: 6000 })

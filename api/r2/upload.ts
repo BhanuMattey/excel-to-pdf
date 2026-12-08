@@ -105,9 +105,10 @@ export default async function handler(req: RequestWithFile, res: ServerResponse)
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Upload failed'
     const isValidationError = msg === 'File type not allowed'
+    const notConfigured = msg.startsWith('File storage is not configured')
     console.error('[api/r2/upload]', err)
-    res.statusCode = isValidationError ? 415 : 500
+    res.statusCode = isValidationError ? 415 : notConfigured ? 503 : 500
     res.setHeader('Content-Type', 'application/json')
-    res.end(JSON.stringify({ error: isValidationError ? msg : 'Upload failed' }))
+    res.end(JSON.stringify({ error: isValidationError ? msg : notConfigured ? 'File storage is not configured' : 'Upload failed' }))
   }
 }

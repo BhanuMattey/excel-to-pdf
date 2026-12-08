@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import { pdfService, downloadBlob, type SheetMode } from '../services/api'
-import { conversionService, r2Service } from '../services/db'
+import { startHistory, failHistory, saveHistory } from '../utils/conversionHistory'
 import { useAuth } from '../context/AuthContext'
 import { usePlan } from '../context/PlanContext'
 import { formatFileSize } from '../utils/helpers'
@@ -11,10 +11,6 @@ import toast from 'react-hot-toast'
 interface ConversionResult {
   jobId: string
   blob: Blob
-}
-
-interface ConversionRecord {
-  id: string
 }
 
 export const useUpload = () => {
@@ -84,69 +80,41 @@ export const useUpload = () => {
     setOutputBlobs([])
     setUploadState('uploading')
 
-    const conversionRecords: ConversionRecord[] = []
+    // History records (signed in). Never blocks the conversion.
+    const historyIds = user ? await startHistory(user.id, files) : []
 
+    let blobs: ConversionResult[]
     try {
-      // Create DB records with file size
-      if (user) {
-        for (const file of files) {
-          try {
-            const record = await conversionService.createConversion(user.id, file.name, file.size) as ConversionRecord
-            conversionRecords.push(record)
-          } catch (historyErr) {
-            throw new Error(`Failed to save conversion history: ${historyErr instanceof Error ? historyErr.message : 'Unknown database error'}`)
-          }
-        }
-      }
-
       setUploadState('processing')
-
-      const blobs = await pdfService.convertPdfToExcel(files, setProgress, { sheetMode })
-      setOutputBlobs(blobs)
-      setUploadState('success')
-
-      // Upload converted files to R2 and update DB records
-      if (user && conversionRecords.length) {
-        for (let i = 0; i < conversionRecords.length; i++) {
-          const record = conversionRecords[i]
-          const blob = blobs[i]
-          const originalFile = files[i]
-          const outputName = withExcelAdvertisingSuffix(originalFile.name.replace(/\.pdf$/i, '.xlsx'))
-
-          try {
-            const { key, url, expiresAt } = await r2Service.uploadFile(blob.blob, outputName)
-            await conversionService.updateConversionStatus(record.id, 'completed', {
-              outputUrl: url,
-              r2Key: key,
-              expiresAt,
-            })
-          } catch (r2Err) {
-            console.error('[r2/upload] failed for', outputName, r2Err)
-            await conversionService.updateConversionStatus(record.id, 'failed').catch(() => {})
-            throw new Error(`Converted, but failed to store file in R2: ${r2Err instanceof Error ? r2Err.message : 'Unknown storage error'}`)
-          }
-        }
-        await refreshConversionCount()
-      }
-
-      toast.success('All files converted successfully!')
-      return true
+      blobs = await pdfService.convertPdfToExcel(files, setProgress, { sheetMode })
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Conversion failed'
       setError(msg)
       setUploadState('error')
       settleFailedConversion(files.length, err)
-
-      if (user && conversionRecords.length) {
-        for (const record of conversionRecords) {
-          await conversionService.updateConversionStatus(record.id, 'failed').catch(() => {})
-        }
-        await refreshConversionCount().catch(() => {})
+      if (user) {
+        await failHistory(historyIds)
+        refreshConversionCount().catch(() => {})
       }
-
       toast.error(msg || 'Conversion failed. Please try again.', { duration: 6000 })
       return false
     }
+
+    // The files are ready: show the download button first. Saving copies to
+    // R2 and history happens in the background and only warns if it fails.
+    setOutputBlobs(blobs)
+    setUploadState('success')
+    toast.success('All files converted successfully!')
+    if (user) {
+      const outputs = blobs.map((result, i) => ({
+        blob: result.blob,
+        outputName: withExcelAdvertisingSuffix(files[i].name.replace(/\.pdf$/i, '.xlsx')),
+      }))
+      void saveHistory(user.id, historyIds, files, outputs, () => { refreshConversionCount().catch(() => {}) })
+    } else {
+      refreshConversionCount().catch(() => {})
+    }
+    return true
   }, [user, validateFiles, refreshConversionCount, checkAndIncrementConversions, settleFailedConversion, hasFreeConversions, remainingFreeConversions, isPro, planResolved])
 
   const downloadFile = useCallback(async () => {

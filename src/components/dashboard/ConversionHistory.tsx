@@ -149,6 +149,20 @@ const ConversionHistory = () => {
     setLiveFailed(true)
   }, [])
 
+  // The live connection must deliver the list promptly; if it doesn't (the
+  // connection hangs), fall back to a normal fetch so the spinner always ends.
+  useEffect(() => {
+    if (!loading || !user || !REALTIME_URL || liveFailed) return
+    const timer = window.setTimeout(() => handleLiveFailed('no data within 8 seconds'), 8000)
+    return () => window.clearTimeout(timer)
+  }, [loading, user?.id, liveFailed, handleLiveFailed])
+
+  const handleRetry = () => {
+    setError(null)
+    setLoading(true)
+    loadConversions()
+  }
+
   const liveSync = isLive && realtimeClient && sealedQuery ? (
     <RealtimeProvider client={realtimeClient}>
       <LiveConversionsSync sealedQuery={sealedQuery} onRows={handleLiveRows} onFailed={handleLiveFailed} />
@@ -253,7 +267,14 @@ const ConversionHistory = () => {
       <div className="text-center py-12">
         <XCircle className="w-12 h-12 text-red-300 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-gray-900 mb-2">Unable to load history</h3>
-        <p className="text-gray-500 text-sm">Check the console for details, or try refreshing.</p>
+        <p className="text-gray-500 text-sm mb-4">{error}</p>
+        <button
+          type="button"
+          onClick={handleRetry}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Try again
+        </button>
       </div>
     )
   }

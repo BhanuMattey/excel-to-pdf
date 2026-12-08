@@ -1,16 +1,9 @@
 import axios, { AxiosError } from 'axios'
+import { withAuth } from '../lib/auth-http'
 
 const PAYMENT_API_BASE_URL = import.meta.env.VITE_PAYMENT_API_BASE_URL ?? ''
 
-const paymentApi = axios.create({ withCredentials: true })
-paymentApi.interceptors.request.use((config) => {
-  const token = typeof localStorage !== 'undefined' ? localStorage.getItem('session_token') : null
-  if (token) {
-    config.headers = config.headers ?? {}
-    config.headers['Authorization'] = `Bearer ${token}`
-  }
-  return config
-})
+const paymentApi = withAuth(axios.create({ withCredentials: true }))
 
 declare global {
   interface Window {

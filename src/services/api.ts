@@ -1,4 +1,5 @@
 import axios, { AxiosError, AxiosProgressEvent } from 'axios'
+import { withAuth } from '../lib/auth-http'
 
 // Call the Python API directly from the browser. Routing uploads through the
 // /api/python/* Vercel proxy capped request bodies at ~4.5 MB (a hard Vercel
@@ -14,15 +15,10 @@ const apiClient = axios.create({
 
 // This site's own API (Vercel functions). Starting jobs goes through it so page
 // limits and the monthly Pro page pool are enforced on the server.
-const appClient = axios.create({
+const appClient = withAuth(axios.create({
   baseURL: import.meta.env.VITE_LOCAL_API_URL || (typeof window !== 'undefined' ? window.location.origin : ''),
   timeout: 30000,
-})
-appClient.interceptors.request.use((config) => {
-  const token = typeof localStorage !== 'undefined' ? localStorage.getItem('session_token') : null
-  if (token) config.headers.Authorization = `Bearer ${token}`
-  return config
-})
+}))
 
 // ---------------------------------------------------------------------------
 // API shapes (observed from the live API; the OpenAPI spec leaves them untyped)

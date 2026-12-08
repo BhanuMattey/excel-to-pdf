@@ -90,7 +90,7 @@ function parseJobIds(jobIds: unknown): string[] | null {
 }
 
 // ── Tables ──────────────────────────────────────────────────────────────────
-// Same as migrations 0004 and 0005. Created on first use so a deployment works
+// Same as migrations 0004 to 0006. Created on first use so a deployment works
 // even before those migrations have been run against its database.
 const QUOTA_TABLES = [
   `CREATE TABLE IF NOT EXISTS page_quota (
@@ -109,6 +109,9 @@ const QUOTA_TABLES = [
      user_id text PRIMARY KEY NOT NULL,
      guest_used integer DEFAULT 0 NOT NULL,
      created_at timestamp DEFAULT now() NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS app_flags (
+     name text PRIMARY KEY NOT NULL,
+     done_at timestamp DEFAULT now() NOT NULL)`,
 ]
 // The rest of migration 0005. Only run when guest_key is missing: ALTER TABLE
 // locks the table even when IF NOT EXISTS makes it a no-op.
@@ -128,6 +131,20 @@ const MIGRATION_0005 = [
        now() - interval '10 minutes')
    ON CONFLICT (id) DO NOTHING`,
 ]
+// Migration 0006, once: profiles.conversion_count was never kept up to date;
+// fill it from the conversions already logged in page_usage (never lowering
+// it). The app_flags row makes it run only once, even with concurrent starts.
+const BACKFILL_FLAG = '0006_conversion_count'
+const BACKFILL_0006 = `
+  WITH flag AS (
+    INSERT INTO app_flags (name) VALUES ('${BACKFILL_FLAG}') ON CONFLICT (name) DO NOTHING RETURNING name),
+  used AS (
+    SELECT user_id, SUM(array_length(string_to_array(job_ids, ','), 1))::int AS n
+    FROM page_usage WHERE user_id IS NOT NULL AND job_ids <> '' GROUP BY user_id)
+  INSERT INTO profiles (id, conversion_count, updated_at)
+  SELECT used.user_id, used.n, now() FROM used, flag
+  ON CONFLICT (id) DO UPDATE
+    SET conversion_count = GREATEST(COALESCE(profiles.conversion_count, 0), EXCLUDED.conversion_count), updated_at = now()`
 let quotaTablesReady: Promise<void> | null = null
 function ensureQuotaTables(sql: Sql): Promise<void> {
   quotaTablesReady ??= (async () => {
@@ -136,6 +153,8 @@ function ensureQuotaTables(sql: Sql): Promise<void> {
       SELECT 1 AS present FROM information_schema.columns
       WHERE table_schema = current_schema() AND table_name = 'page_usage' AND column_name = 'guest_key'`
     if (!column) for (const statement of MIGRATION_0005) await sql.query(statement)
+    const [backfilled] = await sql`SELECT 1 AS done FROM app_flags WHERE name = ${BACKFILL_FLAG}`
+    if (!backfilled) await sql.query(BACKFILL_0006)
     // Once per server instance: drop hashed IPs past the retention period.
     await sql`
       UPDATE page_usage SET guest_key = NULL
@@ -247,9 +266,33 @@ async function reserveFreeConversions(
   return inserted.length ? id : null
 }
 
+// ── Conversion count ────────────────────────────────────────────────────────
+// profiles.conversion_count: every conversion a signed-in user started that
+// didn't fail (free and Pro). Raised when jobs start, lowered when a failed
+// job is refunded, so it doesn't depend on history or R2 storage succeeding.
+
+/** CTE that lowers conversion_count by `countColumn` per user_id of `source`. */
+function lowerConversionCounts(sql: Sql, source: 'updated' | 'refunded', countColumn: 'n') {
+  return sql.unsafe(`
+      lowered AS (
+        UPDATE profiles pr SET conversion_count = GREATEST(0, COALESCE(pr.conversion_count, 0) - s.n), updated_at = now()
+        FROM (SELECT user_id, SUM(${countColumn})::int AS n FROM ${source} WHERE user_id IS NOT NULL GROUP BY user_id) s
+        WHERE pr.id = s.user_id)`)
+}
+
+async function raiseConversionCount(sql: Sql, userId: string, n: number): Promise<void> {
+  await sql`
+    INSERT INTO profiles (id, conversion_count, updated_at) VALUES (${userId}, ${n}, now())
+    ON CONFLICT (id) DO UPDATE
+      SET conversion_count = COALESCE(profiles.conversion_count, 0) + EXCLUDED.conversion_count, updated_at = now()`.catch((err) =>
+    console.error('[jobs/start] conversion count update failed', err)
+  )
+}
+
 /**
  * Gives back what jobs that failed while converting used: free conversions,
- * and Pro pages to the monthly pool (to the month they were taken from). Each
+ * Pro pages to the monthly pool (to the month they were taken from), and the
+ * account's conversion_count. Each
  * job is checked with the conversion API, so only jobs that really failed (and
  * so produced no file) are refunded; the job ids themselves identify the batch.
  * Each job is refunded once: its id is removed from the log as it is refunded.
@@ -275,14 +318,17 @@ export async function refundFailedJobs(jobIds: unknown): Promise<{ ok: boolean; 
       WITH hit AS (
         SELECT id, job_ids AS old FROM page_usage
         WHERE plan = 'free' AND string_to_array(job_ids, ',') && ${failed}::text[]
-        FOR UPDATE)
-      UPDATE page_usage p
-      SET job_ids = array_to_string(ARRAY(
-            SELECT j FROM unnest(string_to_array(hit.old, ',')) AS j
-            WHERE NOT (j = ANY(${failed}::text[]))), ',')
-      FROM hit WHERE p.id = hit.id
-      RETURNING (SELECT count(*) FROM unnest(string_to_array(hit.old, ',')) AS j
-                 WHERE j = ANY(${failed}::text[]))::int AS n`,
+        FOR UPDATE),
+      updated AS (
+        UPDATE page_usage p
+        SET job_ids = array_to_string(ARRAY(
+              SELECT j FROM unnest(string_to_array(hit.old, ',')) AS j
+              WHERE NOT (j = ANY(${failed}::text[]))), ',')
+        FROM hit WHERE p.id = hit.id
+        RETURNING p.user_id, (SELECT count(*) FROM unnest(string_to_array(hit.old, ',')) AS j
+                              WHERE j = ANY(${failed}::text[]))::int AS n),
+      ${lowerConversionCounts(sql, 'updated', 'n')}
+      SELECT n FROM updated`,
     sql`DELETE FROM page_usage WHERE plan = 'free' AND job_ids = ''`,
     // Pro rows hold one job each (older ones a whole batch: those are refunded
     // only when every job in them failed, as their pages aren't split by job).
@@ -290,11 +336,13 @@ export async function refundFailedJobs(jobIds: unknown): Promise<{ ok: boolean; 
       WITH refunded AS (
         DELETE FROM page_usage
         WHERE plan = 'pro' AND string_to_array(job_ids, ',') <@ ${failed}::text[]
-        RETURNING month, pages, job_ids),
+        RETURNING user_id, month, pages, job_ids,
+                  array_length(string_to_array(job_ids, ','), 1) AS n),
       per_month AS (SELECT month, SUM(pages)::int AS pages FROM refunded GROUP BY month),
       pool AS (
         UPDATE page_quota q SET pro_pages = GREATEST(0, q.pro_pages - m.pages), updated_at = now()
-        FROM per_month m WHERE q.month = m.month)
+        FROM per_month m WHERE q.month = m.month),
+      ${lowerConversionCounts(sql, 'refunded', 'n')}
       SELECT job_ids FROM refunded`,
   ])
   const refunded =
@@ -433,6 +481,7 @@ export async function startJobsWithLimits(
       (err) => console.error('[jobs/start] usage log failed', err)
     )
   }
+  if (userId) await raiseConversionCount(sql, userId, ids.length)
 
   return { ok: true, plan: pro ? 'pro' : 'free', pages }
 }

@@ -65,9 +65,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   upstream.headers.forEach((value, key) => {
     const lower = key.toLowerCase()
-    if (lower === 'transfer-encoding' || lower === 'connection') return
+    if (lower === 'transfer-encoding' || lower === 'connection' || lower === 'set-cookie') return
     res.setHeader(key, value)
   })
+  // Each cookie separately: setHeader per cookie would keep only the last one,
+  // dropping e.g. the session cookie that lets the session (and its token) renew.
+  const cookies = upstream.headers.getSetCookie()
+  if (cookies.length) res.setHeader('Set-Cookie', cookies)
 
   const responseBody = await upstream.arrayBuffer()
   res.end(Buffer.from(responseBody))

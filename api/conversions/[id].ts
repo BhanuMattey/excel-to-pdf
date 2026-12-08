@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { and, eq, ne } from 'drizzle-orm'
-import { conversions } from '../../src/db/schema.js'
+import { conversions, profiles } from '../../src/db/schema.js'
 import { createDb } from '../../src/server/db.js'
 import { sealUserConversions } from '../../src/server/realtime.js'
 import { getSessionUser } from '../_auth.js'
@@ -22,17 +22,22 @@ function toSnake(row: typeof conversions.$inferSelect) {
   }
 }
 
-// GET /api/conversions/count — the signed-in user's conversions that count
-// toward the free allowance (failed ones don't).
+// GET /api/conversions/count — the signed-in user's conversions that didn't
+// fail: profiles.conversion_count (kept by /api/jobs), or the history records
+// if there are more of those (e.g. before the count was first filled in).
 async function handleCount(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
   const sessionUser = await getSessionUser(req)
   if (!sessionUser) return res.status(401).json({ error: 'Unauthorized' })
   try {
-    const rows = await createDb().select({ id: conversions.id })
-      .from(conversions)
-      .where(and(eq(conversions.userId, sessionUser.id), ne(conversions.status, 'failed')))
-    return res.json({ count: rows.length })
+    const d = createDb()
+    const [rows, [profile]] = await Promise.all([
+      d.select({ id: conversions.id })
+        .from(conversions)
+        .where(and(eq(conversions.userId, sessionUser.id), ne(conversions.status, 'failed'))),
+      d.select({ count: profiles.conversionCount }).from(profiles).where(eq(profiles.id, sessionUser.id)).limit(1),
+    ])
+    return res.json({ count: Math.max(rows.length, profile?.count ?? 0) })
   } catch (err) {
     console.error('[conversions/count]', err)
     return res.status(500).json({ error: 'Failed to fetch conversion count' })

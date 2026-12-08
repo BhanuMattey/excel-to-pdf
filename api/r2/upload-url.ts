@@ -56,6 +56,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(200).json({ key, uploadUrl, url, expiresAt })
   } catch (err) {
     console.error('[api/r2/upload-url]', err)
-    res.status(500).json({ error: 'Failed to create upload URL' })
+    const notConfigured = err instanceof Error && err.message.startsWith('File storage is not configured')
+    res.status(notConfigured ? 503 : 500).json({ error: notConfigured ? 'File storage is not configured' : 'Failed to create upload URL' })
   }
 }
