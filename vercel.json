@@ -35,6 +35,10 @@
       "destination": "/api/public?resource=contact"
     },
     {
+      "source": "/api/revenuecat",
+      "destination": "/api/public?resource=revenuecat"
+    },
+    {
       "source": "/api/neon-auth/:path*",
       "destination": "/api/neon-auth?path=:path*"
     },

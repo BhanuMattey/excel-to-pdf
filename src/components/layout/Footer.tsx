@@ -11,6 +11,7 @@ const Footer = ({ credits }: { credits?: React.ReactNode }) => (
         <Link to="/contact">Contact</Link>
         <Link to="/terms">Terms</Link>
         <Link to="/privacy">Privacy</Link>
+        <Link to="/delete-account">Delete account</Link>
       </nav>
       <span>&copy; {new Date().getFullYear()} ExcelfromPDF</span>
     </div>

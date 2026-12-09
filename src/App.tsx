@@ -39,6 +39,7 @@ const PricingPage = lazy(() => import('./pages/PricingPage'))
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
+const DeleteAccountPage = lazy(() => import('./pages/DeleteAccountPage'))
 const ContactPage = lazy(() => import('./pages/ContactPage'))
 const BlogPage = lazy(() => import('./pages/BlogPage'))
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'))
@@ -75,6 +76,7 @@ function App() {
           <Route path="/reset-password" element={withProviders(<ResetPasswordPage />)} />
           <Route path="/privacy" element={withProviders(<PrivacyPage />)} />
           <Route path="/terms" element={withProviders(<TermsPage />)} />
+          <Route path="/delete-account" element={withProviders(<DeleteAccountPage />)} />
           <Route path="/contact" element={withProviders(<ContactPage />)} />
           <Route path="/auto-correct" element={withProviders(<AutoCorrectPage />)} />
           <Route path="/auto-deskew" element={withProviders(<AutoDeskewPage />)} />

@@ -163,6 +163,8 @@ const DashboardPage = () => {
   const displayName = user?.name || user?.email?.split('@')[0] || 'User'
   const renewalDate = planProfile?.renewalDate ? formatDate(planProfile.renewalDate) : null
   const isCancelled = planProfile?.subscriptionStatus === 'cancelled'
+  // Pro bought in the FlowDocs Android app is billed and cancelled through Google Play.
+  const isPlayPlan = !!planProfile?.planId?.startsWith('play_')
 
   const loadPayments = useCallback(async () => {
     if (!user?.id || !user?.email) return
@@ -440,6 +442,9 @@ const DashboardPage = () => {
                           Subscription cancelled — your Pro access continues until {renewalDate}.
                         </div>
                       )}
+                      {isPro && isPlayPlan && (
+                        <p className="text-xs text-gray-500">Billed through Google Play from the FlowDocs app. Manage or cancel it in the Play Store.</p>
+                      )}
                       {!isPro && (
                         <p className="text-xs text-gray-500">Upgrade to unlock unlimited conversions and priority support.</p>
                       )}
@@ -461,7 +466,7 @@ const DashboardPage = () => {
                           Cancel Subscription
                         </button>
                       )}
-                      {isPro && !planProfile?.subscriptionId && (
+                      {isPro && !planProfile?.subscriptionId && !isPlayPlan && (
                         <Link
                           to="/pricing"
                           className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
