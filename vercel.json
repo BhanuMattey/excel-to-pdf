@@ -32,6 +32,14 @@
     }
   ],
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/((?!api(?:/|$)).*)",
+      "has": [{ "type": "host", "value": "www.excelfrompdf.com" }],
+      "destination": "https://excelfrompdf.com/$1",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/blog",
