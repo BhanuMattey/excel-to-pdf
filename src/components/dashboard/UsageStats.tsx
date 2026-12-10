@@ -44,7 +44,7 @@ const UsageStats = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-2xl bg-gray-950 shadow-xl shadow-gray-950/10"
+        className="relative overflow-hidden rounded-2xl bg-gray-950"
       >
         <div className="absolute inset-0 hidden" />
         <div className="pointer-events-none absolute -top-16 -right-12 h-48 w-48 rounded-full bg-brand-green-600/30 blur-3xl animate-blob" />
@@ -53,7 +53,7 @@ const UsageStats = () => {
 
         <div className="relative flex flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:items-center">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-lg ring-1 ring-white/15" style={{ background: '#16a34a' }}>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-lg ring-1 ring-white/15" style={{ background: 'var(--accent)' }}>
               <Sparkles className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -123,7 +123,7 @@ const UsageStats = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className="group card transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-gray-950/5"
+            className="group card transition-colors duration-200"
           >
             <div className="flex items-center">
               <div
@@ -181,7 +181,7 @@ const UsageStats = () => {
           </p>
           <Link
             to="/pricing"
-            className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg bg-brand-green-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+            className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg bg-brand-green-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors duration-200"
           >
             <Sparkles className="w-3 h-3" /> Upgrade
           </Link>

@@ -68,7 +68,7 @@ const SignupForm = () => {
       className="w-full"
     >
       <div className="mb-8">
-        <h2 className="t-lead" style={{ fontSize: '2rem', fontWeight: 600, letterSpacing: '-0.03em', marginBottom: 8 }}>Create your account</h2>
+        <h2 className="t-title" style={{ marginBottom: 8 }}>Create your account</h2>
         <p className="text-sm text-gray-500">Save conversion history and get started for free.</p>
       </div>
 
@@ -93,7 +93,7 @@ const SignupForm = () => {
               autoComplete="name"
             />
           </div>
-          {errors.fullName && <p className="mt-1 text-xs text-red-500">{errors.fullName}</p>}
+          {errors.fullName && <p className="mt-1 text-xs text-red-700">{errors.fullName}</p>}
         </div>
 
         <div>
@@ -110,7 +110,7 @@ const SignupForm = () => {
               autoComplete="email"
             />
           </div>
-          {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
+          {errors.email && <p className="mt-1 text-xs text-red-700">{errors.email}</p>}
         </div>
 
         <div>
@@ -129,12 +129,13 @@ const SignupForm = () => {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-          {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password}</p>}
+          {errors.password && <p className="mt-1 text-xs text-red-700">{errors.password}</p>}
         </div>
 
         <div>
@@ -151,7 +152,7 @@ const SignupForm = () => {
               autoComplete="new-password"
             />
           </div>
-          {errors.confirmPassword && <p className="mt-1 text-xs text-red-500">{errors.confirmPassword}</p>}
+          {errors.confirmPassword && <p className="mt-1 text-xs text-red-700">{errors.confirmPassword}</p>}
         </div>
 
         <button

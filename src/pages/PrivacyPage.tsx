@@ -1,13 +1,8 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { ShieldCheck, Eye, Trash2, Database, Cookie, Link2, UserCheck, Mail } from 'lucide-react'
-import { Navbar, Footer } from '../components/layout'
-import SEO from '../components/SEO'
+import LegalDocument, { type LegalSection } from '../components/shared/LegalDocument'
 
-const sections = [
+const sections: LegalSection[] = [
   {
     id: 'information',
-    icon: Eye,
     title: 'Information We Collect',
     content: [
       'We collect information you provide directly to us, such as when you create an account, upload files, or contact us for support.',
@@ -21,7 +16,6 @@ const sections = [
   },
   {
     id: 'usage',
-    icon: Database,
     title: 'How We Use Your Information',
     content: [
       'Provide, maintain, and improve our conversion services.',
@@ -34,7 +28,6 @@ const sections = [
   },
   {
     id: 'security',
-    icon: ShieldCheck,
     title: 'File Security & Deletion',
     content: [
       'All uploaded files are encrypted using 256-bit SSL during transfer and at rest.',
@@ -46,7 +39,6 @@ const sections = [
   },
   {
     id: 'retention',
-    icon: Trash2,
     title: 'Data Retention',
     content: [
       'Account information is retained for as long as your account is active.',
@@ -57,7 +49,6 @@ const sections = [
   },
   {
     id: 'cookies',
-    icon: Cookie,
     title: 'Cookies & Tracking',
     content: [
       'We use cookies and similar technologies to keep you logged in and remember your preferences.',
@@ -69,7 +60,6 @@ const sections = [
   },
   {
     id: 'third-party',
-    icon: Link2,
     title: 'Third-Party Services',
     content: [
       'Neon / Postgres for secure database storage.',
@@ -82,7 +72,6 @@ const sections = [
   },
   {
     id: 'rights',
-    icon: UserCheck,
     title: 'Your Rights',
     content: [
       'Access: request a copy of the personal data we hold about you.',
@@ -95,7 +84,6 @@ const sections = [
   },
   {
     id: 'contact',
-    icon: Mail,
     title: 'Contact Us',
     content: [
       'If you have questions about this Privacy Policy or our data practices, reach out to us.',
@@ -105,111 +93,18 @@ const sections = [
   },
 ]
 
-const PrivacyPage = () => {
-  const [active, setActive] = useState(sections[0].id)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        }
-      },
-      { rootMargin: '-30% 0px -60% 0px' }
-    )
-    sections.forEach((s) => {
-      const el = document.getElementById(s.id)
-      if (el) observer.observe(el)
-    })
-    return () => observer.disconnect()
-  }, [])
-
-  return (
-    <div className="min-h-screen flex flex-col">
-      <SEO
-        title="Privacy Policy — ExcelFromPDF"
-        description="How ExcelFromPDF handles your uploaded files and personal data. Files are permanently deleted within 24 hours."
-        canonical="/privacy"
-      />
-      <Navbar />
-
-      <main className="flex-grow pb-20">
-        {/* Hero */}
-        <div className="pt-10 pb-12 sm:pt-20 sm:pb-16">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-              <h1 className="t-display mb-6">Privacy Policy</h1>
-              <p className="text-gray-500 text-sm">Last updated: December 6, 2026</p>
-              <p className="mt-4 text-base leading-7 text-gray-600 max-w-2xl">
-                At ExcelfromPDF, we take your privacy seriously. This policy describes how we collect, use, and protect your
-                personal information when you use our service.
-              </p>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-          <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-16">
-            {/* Sticky TOC */}
-            <aside className="hidden lg:block">
-              <div className="sticky top-24 space-y-1">
-                {sections.map((s) => (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    onClick={() => setActive(s.id)}
-                    className={`block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                      active === s.id
-                        ? 'bg-brand-green-700 text-white'
-                        : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
-                    }`}
-                  >
-                    {s.title}
-                  </a>
-                ))}
-              </div>
-            </aside>
-
-            {/* Sections */}
-            <div className="space-y-10">
-              {sections.map((section, index) => {
-                const Icon = section.icon
-                return (
-                  <motion.section
-                    key={section.id}
-                    id={section.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.04 }}
-                    className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm scroll-mt-28"
-                  >
-                    <div className="flex items-center gap-3 mb-4">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-50">
-                        <Icon className="h-4 w-4 text-gray-800" />
-                      </span>
-                      <h2 className="text-lg font-semibold text-gray-950">{section.title}</h2>
-                    </div>
-                    <ul className="space-y-2.5">
-                      {section.content.map((line) => (
-                        <li key={line} className="flex items-start gap-2.5 text-sm leading-6 text-gray-600">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-300" />
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.section>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
-  )
-}
+const PrivacyPage = () => (
+  <LegalDocument
+    seo={{
+      title: "Privacy Policy — ExcelFromPDF",
+      description: "How ExcelFromPDF handles your uploaded files and personal data. Files are permanently deleted within 24 hours.",
+      canonical: "/privacy",
+    }}
+    title="Privacy Policy"
+    updated="December 6, 2026"
+    intro="At ExcelfromPDF, we take your privacy seriously. This policy describes how we collect, use, and protect your personal information when you use our service."
+    sections={sections}
+  />
+)
 
 export default PrivacyPage

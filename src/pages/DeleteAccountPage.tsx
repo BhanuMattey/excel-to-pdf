@@ -69,7 +69,7 @@ const DeleteAccountPage = () => {
           </p>
 
           <section className="mt-10 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-950 mb-4">How to request deletion</h2>
+            <h2 className="font-display text-xl font-semibold text-gray-950 mb-4">How to request deletion</h2>
             <ol className="list-decimal pl-5 space-y-2 text-sm leading-6 text-gray-600">
               <li>In the FlowDocs app: open <em>Account</em> → <em>Request account deletion</em>, type DELETE and submit.</li>
               <li>Or use the form below, or email <a className="text-brand-green-700 underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from your account email.</li>
@@ -78,7 +78,7 @@ const DeleteAccountPage = () => {
           </section>
 
           <section className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-950 mb-4">What is deleted and what is kept</h2>
+            <h2 className="font-display text-xl font-semibold text-gray-950 mb-4">What is deleted and what is kept</h2>
             <ul className="space-y-2.5 text-sm leading-6 text-gray-600">
               <li><strong>Deleted:</strong> your account (name, email, sign-in details), profile and plan details, conversion history, and any converted files still stored in our cloud.</li>
               <li><strong>Already short-lived:</strong> uploaded and converted files are deleted automatically within 24 hours; hashed IP records for free conversions are deleted after 30 days.</li>
@@ -93,7 +93,7 @@ const DeleteAccountPage = () => {
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50">
                 <Trash2 className="h-4 w-4 text-red-600" />
               </span>
-              <h2 className="text-lg font-semibold text-gray-950">Request deletion</h2>
+              <h2 className="font-display text-xl font-semibold text-gray-950">Request deletion</h2>
             </div>
 
             {sent ? (

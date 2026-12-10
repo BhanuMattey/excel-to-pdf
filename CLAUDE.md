@@ -263,3 +263,12 @@ Follow the unslop rules above for layout, type, spacing and craft, but keep this
 | `--accent` | `#17603f` | the one accent: actions, focus, selection |
 | `--field` / `--field-2` | `#10261d` / `#183427` | deep green workspace field |
 | `--lime` | `#d4f490` | accent on the dark field only |
+
+Type and geometry as applied to the site (keep these):
+
+- Display: `Source Serif 4` (self-hosted, `/fonts/source-serif-4-wght.woff2`) through `--font-display`, the `.t-display`, `.t-head`, `.t-title` roles and Tailwind `font-display`. Use it for page and section titles that are part of the reading flow.
+- Body and controls: keep `General Sans` (`--font`), not Inter. Dashboard panel labels, buttons and metadata stay in the sans.
+- Radius: `--radius` 8px for surfaces, `--radius-sm` 4px for buttons and fields; `999px` only for round controls. Tailwind `rounded-xl/2xl/3xl` resolve to 8px.
+- Motion: `--duration` 180ms with `--ease-out`; no `transition-all`, no hover lift.
+- Muted text: Tailwind `gray-500` is `#5e5a53` (AA on `--bg` and `--surface`); `gray-400` is for icons and dark surfaces only, never for text on the light ground.
+- Accessibility check: the unslop audit is static and reports global `:focus-visible`, `<label htmlFor>` and token-based colours as missing. Confirm with axe-core in a real browser; zero axe violations is the bar.

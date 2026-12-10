@@ -40,7 +40,7 @@ const ForgotPasswordPage = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
+    <main className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="rounded-3xl p-8 sm:p-10" style={{ background: 'var(--paper)' }}>
           <motion.div
@@ -59,11 +59,11 @@ const ForgotPasswordPage = () => {
                   <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-green-50 mb-4">
                     <CheckCircle className="w-7 h-7 text-green-600" />
                   </div>
-                  <h1 className="mb-2" style={{ fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Check your email</h1>
+                  <h1 className="t-title mb-2">Check your email</h1>
                   <p className="text-sm text-gray-500 leading-relaxed">
                     We've sent a password reset link to <strong>{email}</strong>. Check your inbox and follow the link to reset your password.
                   </p>
-                  <p className="mt-3 text-xs text-gray-400">
+                  <p className="mt-3 text-xs text-gray-500">
                     Didn't receive it? Check your spam folder or{' '}
                     <button
                       onClick={() => setSent(false)}
@@ -76,7 +76,7 @@ const ForgotPasswordPage = () => {
                 </>
               ) : (
                 <>
-                  <h1 className="mb-1" style={{ fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Forgot your password?</h1>
+                  <h1 className="t-title mb-1">Forgot your password?</h1>
                   <p className="text-sm text-gray-500">Enter your email and we'll send you a reset link.</p>
                 </>
               )}
@@ -138,7 +138,7 @@ const ForgotPasswordPage = () => {
           </motion.div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

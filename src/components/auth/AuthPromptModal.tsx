@@ -52,7 +52,7 @@ const AuthPromptModal = ({
               )}
             </div>
 
-            <h2 className="mb-3 text-2xl font-bold text-gray-900">
+            <h2 className="t-title mb-3 text-gray-900">
               {isProPrompt ? 'You have used all your free conversions' : 'Unlock 2 More Free Conversions!'}
             </h2>
 
@@ -104,7 +104,7 @@ const AuthPromptModal = ({
               {isProPrompt ? (
                 <Link
                   to="/pricing"
-                  className="block w-full rounded-xl bg-emerald-700 px-6 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-emerald-800 hover:shadow-xl"
+                  className="block w-full rounded-xl bg-emerald-700 px-6 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-emerald-800"
                 >
                   Get Pro Subscription
                 </Link>
@@ -112,7 +112,7 @@ const AuthPromptModal = ({
                 <>
                   <Link
                     to="/signup"
-                    className="block w-full rounded-xl bg-primary-600 px-6 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-primary-700 hover:shadow-xl"
+                    className="block w-full rounded-xl bg-primary-600 px-6 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-primary-700"
                   >
                     Sign Up Free
                   </Link>

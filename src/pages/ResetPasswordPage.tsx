@@ -65,7 +65,7 @@ const ResetPasswordPage = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
+    <main className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="rounded-3xl p-8 sm:p-10" style={{ background: 'var(--paper)' }}>
           <motion.div
@@ -84,15 +84,15 @@ const ResetPasswordPage = () => {
                   <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-green-50 mb-4">
                     <CheckCircle className="w-7 h-7 text-green-600" />
                   </div>
-                  <h1 className="mb-2" style={{ fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Password reset!</h1>
+                  <h1 className="t-title mb-2">Password reset!</h1>
                   <p className="text-sm text-gray-500">Your password has been updated. Redirecting you to sign inâ€¦</p>
                 </>
               ) : !token ? (
                 <>
                   <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-red-50 mb-4">
-                    <AlertCircle className="w-7 h-7 text-red-500" />
+                    <AlertCircle className="w-7 h-7 text-red-700" />
                   </div>
-                  <h1 className="mb-2" style={{ fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Invalid link</h1>
+                  <h1 className="t-title mb-2">Invalid link</h1>
                   <p className="text-sm text-gray-500 mb-4">
                     This password reset link is invalid or has expired.
                   </p>
@@ -102,7 +102,7 @@ const ResetPasswordPage = () => {
                 </>
               ) : (
                 <>
-                  <h1 className="mb-1" style={{ fontSize: "2rem", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Set new password</h1>
+                  <h1 className="t-title mb-1">Set new password</h1>
                   <p className="text-sm text-gray-500">Choose a strong password for your account.</p>
                 </>
               )}
@@ -141,7 +141,7 @@ const ResetPasswordPage = () => {
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
-                  {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password}</p>}
+                  {errors.password && <p className="mt-1 text-xs text-red-700">{errors.password}</p>}
                 </div>
 
                 <div>
@@ -160,7 +160,7 @@ const ResetPasswordPage = () => {
                       autoComplete="new-password"
                     />
                   </div>
-                  {errors.confirm && <p className="mt-1 text-xs text-red-500">{errors.confirm}</p>}
+                  {errors.confirm && <p className="mt-1 text-xs text-red-700">{errors.confirm}</p>}
                 </div>
 
                 <button
@@ -191,7 +191,7 @@ const ResetPasswordPage = () => {
           </motion.div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

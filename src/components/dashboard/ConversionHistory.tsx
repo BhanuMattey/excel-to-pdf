@@ -234,7 +234,7 @@ const ConversionHistory = () => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'completed': return <CheckCircle className="w-4 h-4 text-green-500 shrink-0" />
-      case 'failed':    return <XCircle className="w-4 h-4 text-red-500 shrink-0" />
+      case 'failed':    return <XCircle className="w-4 h-4 text-red-700 shrink-0" />
       default:          return <Clock className="w-4 h-4 text-amber-500 shrink-0" />
     }
   }
@@ -302,7 +302,7 @@ const ConversionHistory = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search files…"
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-2 pl-9 pr-9 text-sm text-gray-900 placeholder:text-gray-400 transition-all duration-200 focus:border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-green-600"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-2 pl-9 pr-9 text-sm text-gray-900 placeholder:text-gray-400 transition-colors duration-200 focus:border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-green-600"
           />
           {search && (
             <button
@@ -325,14 +325,14 @@ const ConversionHistory = () => {
                 key={option.key}
                 type="button"
                 onClick={() => setStatusFilter(option.key)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ${
                   active
                     ? 'border-brand-green-200 bg-brand-green-50 text-brand-green-800 shadow-sm'
                     : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700'
                 }`}
               >
                 {option.label}
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${active ? 'bg-brand-green-100 text-brand-green-800' : 'bg-gray-100 text-gray-500'}`}>
+                <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${active ? 'bg-brand-green-100 text-brand-green-800' : 'bg-gray-100 text-gray-500'}`}>
                   {count}
                 </span>
               </button>
@@ -351,7 +351,7 @@ const ConversionHistory = () => {
             type="button"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-all duration-200 hover:border-gray-300 hover:text-gray-700 disabled:opacity-50"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors duration-200 hover:border-gray-300 hover:text-gray-700 disabled:opacity-50"
             aria-label="Refresh history"
             title="Refresh"
           >
@@ -405,12 +405,12 @@ const ConversionHistory = () => {
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
                     {conv.expires_at ? (
-                      <span className={`inline-flex items-center gap-1 text-xs font-medium ${expired ? 'text-gray-400' : 'text-amber-600'}`}>
+                      <span className={`inline-flex items-center gap-1 text-xs font-medium ${expired ? 'text-gray-500' : 'text-amber-800'}`}>
                         <Timer className="w-3 h-3" />
                         {label}
                       </span>
                     ) : (
-                      <span className="text-xs text-gray-400">No expiry</span>
+                      <span className="text-xs text-gray-500">No expiry</span>
                     )}
 
                     {conv.status === 'completed' ? (
@@ -418,7 +418,7 @@ const ConversionHistory = () => {
                         <button
                           onClick={() => handleDownload(conv)}
                           disabled={downloadingId === conv.id}
-                          className="inline-flex items-center gap-1 rounded-lg border border-brand-green-100 bg-brand-green-50 px-3 py-1.5 text-xs font-bold text-brand-green-700 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-brand-green-100 bg-brand-green-50 px-3 py-1.5 text-xs font-bold text-brand-green-700 transition-colors duration-200 disabled:opacity-50"
                         >
                           {downloadingId === conv.id
                             ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -426,13 +426,13 @@ const ConversionHistory = () => {
                           {downloadingId === conv.id ? 'Preparing' : 'Download'}
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs text-gray-400">
+                        <span className="inline-flex items-center gap-1 text-xs text-gray-500">
                           <XCircle className="w-3.5 h-3.5" />
                           {conv.r2_key || conv.output_url ? 'File expired' : 'No file stored'}
                         </span>
                       )
                     ) : (
-                      <span className="text-xs text-gray-400">Not ready</span>
+                      <span className="text-xs text-gray-500">Not ready</span>
                     )}
                   </div>
                 </motion.div>
@@ -446,12 +446,12 @@ const ConversionHistory = () => {
               <table className="min-w-full divide-y divide-gray-100">
                 <thead className="sticky top-0 z-10 bg-gray-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-widest">File</th>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-widest">Size</th>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-widest">Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-widest">Status</th>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-widest">File expiry</th>
-                    <th className="px-4 py-3 text-right text-xs font-bold text-gray-400 uppercase tracking-widest">Download</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">File</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Size</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Date</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">Status</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-widest">File expiry</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-widest">Download</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50 bg-white">
@@ -495,12 +495,12 @@ const ConversionHistory = () => {
                         {/* Expiry */}
                         <td className="px-4 py-3.5 whitespace-nowrap">
                           {conv.expires_at ? (
-                            <span className={`inline-flex items-center gap-1 text-xs font-medium ${expired ? 'text-gray-400' : 'text-amber-600'}`}>
+                            <span className={`inline-flex items-center gap-1 text-xs font-medium ${expired ? 'text-gray-500' : 'text-amber-800'}`}>
                               <Timer className="w-3 h-3" />
                               {label}
                             </span>
                           ) : (
-                            <span className="text-xs text-gray-400">—</span>
+                            <span className="text-xs text-gray-500">—</span>
                           )}
                         </td>
 
@@ -511,7 +511,7 @@ const ConversionHistory = () => {
                               <button
                                 onClick={() => handleDownload(conv)}
                                 disabled={downloadingId === conv.id}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-green-100 bg-brand-green-50 px-3 py-1.5 text-xs font-bold text-brand-green-700 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm disabled:opacity-50 disabled:hover:translate-y-0"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-green-100 bg-brand-green-50 px-3 py-1.5 text-xs font-bold text-brand-green-700 transition-colors duration-200 disabled:opacity-50 disabled:hover:translate-y-0"
                               >
                                 {downloadingId === conv.id
                                   ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -519,18 +519,18 @@ const ConversionHistory = () => {
                                 {downloadingId === conv.id ? 'Preparing…' : 'Download'}
                               </button>
                             ) : !conv.r2_key && !conv.output_url ? (
-                              <span className="inline-flex items-center gap-1 text-xs text-gray-400">
+                              <span className="inline-flex items-center gap-1 text-xs text-gray-500">
                                 <XCircle className="w-3.5 h-3.5" />
                                 No file stored
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-xs text-gray-400">
+                              <span className="inline-flex items-center gap-1 text-xs text-gray-500">
                                 <XCircle className="w-3.5 h-3.5" />
                                 File expired
                               </span>
                             )
                           ) : (
-                            <span className="text-xs text-gray-400">—</span>
+                            <span className="text-xs text-gray-500">—</span>
                           )}
                         </td>
                       </motion.tr>
@@ -544,10 +544,10 @@ const ConversionHistory = () => {
       )}
 
       <div className="mt-4 flex flex-col gap-1 px-1 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-500">
           Converted files are stored for 24 hours and then permanently deleted. The history record always remains.
         </p>
-        <p className="shrink-0 text-xs font-medium text-gray-400">
+        <p className="shrink-0 text-xs font-medium text-gray-500 tabular-nums">
           Showing {filtered.length} of {conversions.length}
         </p>
       </div>

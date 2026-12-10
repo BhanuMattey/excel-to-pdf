@@ -65,7 +65,7 @@ const LoginForm = () => {
       className="w-full"
     >
       <div className="mb-8">
-        <h2 className="t-lead" style={{ fontSize: '2rem', fontWeight: 600, letterSpacing: '-0.03em', marginBottom: 8 }}>Welcome back</h2>
+        <h2 className="t-title" style={{ marginBottom: 8 }}>Welcome back</h2>
         <p className="text-sm text-gray-500">Sign in to your account to continue.</p>
       </div>
 
@@ -92,7 +92,7 @@ const LoginForm = () => {
               autoComplete="email"
             />
           </div>
-          {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
+          {errors.email && <p className="mt-1 text-xs text-red-700">{errors.email}</p>}
         </div>
 
         <div>
@@ -124,7 +124,7 @@ const LoginForm = () => {
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-          {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password}</p>}
+          {errors.password && <p className="mt-1 text-xs text-red-700">{errors.password}</p>}
         </div>
 
         <button

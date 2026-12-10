@@ -28,17 +28,26 @@ export default {
         // Warm neutrals that sit on the paper ground instead of Tailwind's cool greys.
         gray: {
           50: '#ebeae6', 100: '#e2e0da', 200: '#d6d3cc', 300: '#c6c0b4', 400: '#9c978d',
-          500: '#6f6b63', 600: '#55534d', 700: '#3b3935', 800: '#252422', 900: '#161614', 950: '#0c0e0d',
+          // 500 is the muted text step: 5.3:1 on the page ground, 4.7:1 on raised surfaces.
+          500: '#5e5a53', 600: '#55534d', 700: '#3b3935', 800: '#252422', 900: '#161614', 950: '#0c0e0d',
         },
         lime: { 300: '#d4f490', 400: '#c2e874' },
       },
       fontFamily: {
         sans: ['"General Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Source Serif 4"', 'Georgia', '"Times New Roman"', 'serif'],
       },
+      // Editorial geometry: nearly square. Pills and avatars keep rounded-full.
       borderRadius: {
-        xl: '14px', '2xl': '18px', '3xl': '20px',
+        sm: '2px', DEFAULT: '4px', md: '4px', lg: '4px', xl: '8px', '2xl': '8px', '3xl': '8px',
       },
       boxShadow: {
+        sm: '0 1px 0 rgba(12, 14, 13, 0.08)',
+        DEFAULT: '0 1px 0 rgba(12, 14, 13, 0.08)',
+        md: '0 8px 24px rgba(12, 14, 13, 0.08)',
+        lg: '0 8px 24px rgba(12, 14, 13, 0.08)',
+        xl: '0 20px 48px rgba(12, 14, 13, 0.12)',
+        '2xl': '0 20px 48px rgba(12, 14, 13, 0.12)',
         'soft': '0 2px 15px -3px rgba(12, 14, 13, 0.07), 0 10px 20px -2px rgba(12, 14, 13, 0.04)',
         'card': '0 1px 2px rgba(12, 14, 13, 0.04)',
         'upload': '0 0 0 3px rgba(23, 96, 63, 0.14)',

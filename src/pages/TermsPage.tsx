@@ -1,13 +1,8 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { FileText, UserCog, Ban, CreditCard, Copyright, Lock, AlertTriangle, RefreshCw, Mail, CheckCircle } from 'lucide-react'
-import { Navbar, Footer } from '../components/layout'
-import SEO from '../components/SEO'
+import LegalDocument, { type LegalSection } from '../components/shared/LegalDocument'
 
-const sections = [
+const sections: LegalSection[] = [
   {
     id: 'acceptance',
-    icon: CheckCircle,
     title: 'Acceptance of Terms',
     content: [
       'By accessing or using ExcelfromPDF ("Service"), you agree to be bound by these Terms of Service ("Terms").',
@@ -17,7 +12,6 @@ const sections = [
   },
   {
     id: 'service',
-    icon: FileText,
     title: 'Description of Service',
     content: [
       'ExcelfromPDF provides a platform for converting PDF documents to Excel spreadsheets.',
@@ -29,7 +23,6 @@ const sections = [
   },
   {
     id: 'accounts',
-    icon: UserCog,
     title: 'User Accounts',
     content: [
       'To access certain features, you must create an account.',
@@ -42,7 +35,6 @@ const sections = [
   },
   {
     id: 'acceptable-use',
-    icon: Ban,
     title: 'Acceptable Use',
     content: [
       'You agree not to upload malicious files, malware, or harmful content.',
@@ -55,7 +47,6 @@ const sections = [
   },
   {
     id: 'payments',
-    icon: CreditCard,
     title: 'Subscription & Payments',
     content: [
       'Paid plans are billed monthly or annually in advance.',
@@ -68,7 +59,6 @@ const sections = [
   },
   {
     id: 'ip',
-    icon: Copyright,
     title: 'Intellectual Property',
     content: [
       'The Service and its original content, features, and functionality are owned by ExcelfromPDF.',
@@ -79,7 +69,6 @@ const sections = [
   },
   {
     id: 'privacy',
-    icon: Lock,
     title: 'Privacy & Data',
     content: [
       'Your use of the Service is governed by our Privacy Policy.',
@@ -90,7 +79,6 @@ const sections = [
   },
   {
     id: 'liability',
-    icon: AlertTriangle,
     title: 'Limitation of Liability',
     content: [
       'The Service is provided "as is" without warranties of any kind, express or implied.',
@@ -101,7 +89,6 @@ const sections = [
   },
   {
     id: 'changes',
-    icon: RefreshCw,
     title: 'Changes to Terms',
     content: [
       'We may modify these Terms at any time to reflect changes in our services or legal requirements.',
@@ -112,7 +99,6 @@ const sections = [
   },
   {
     id: 'contact',
-    icon: Mail,
     title: 'Contact',
     content: [
       'For questions about these Terms, contact us at support@excelfrompdf.com.',
@@ -121,111 +107,18 @@ const sections = [
   },
 ]
 
-const TermsPage = () => {
-  const [active, setActive] = useState(sections[0].id)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        }
-      },
-      { rootMargin: '-30% 0px -60% 0px' }
-    )
-    sections.forEach((s) => {
-      const el = document.getElementById(s.id)
-      if (el) observer.observe(el)
-    })
-    return () => observer.disconnect()
-  }, [])
-
-  return (
-    <div className="min-h-screen flex flex-col">
-      <SEO
-        title="Terms of Service — ExcelFromPDF"
-        description="Terms and conditions for using ExcelFromPDF's PDF to Excel conversion service."
-        canonical="/terms"
-      />
-      <Navbar />
-
-      <main className="flex-grow pb-20">
-        {/* Hero */}
-        <div className="pt-10 pb-12 sm:pt-20 sm:pb-16">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-              <h1 className="t-display mb-6">Terms of Service</h1>
-              <p className="text-gray-500 text-sm">Last updated: January 1, 2026</p>
-              <p className="mt-4 text-base leading-7 text-gray-600 max-w-2xl">
-                Please read these Terms carefully before using ExcelfromPDF. These terms govern your access to and use of our
-                service and form a binding agreement between you and ExcelfromPDF.
-              </p>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-          <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-16">
-            {/* Sticky TOC */}
-            <aside className="hidden lg:block">
-              <div className="sticky top-24 space-y-1">
-                {sections.map((s) => (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    onClick={() => setActive(s.id)}
-                    className={`block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                      active === s.id
-                        ? 'bg-brand-green-700 text-white'
-                        : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
-                    }`}
-                  >
-                    {s.title}
-                  </a>
-                ))}
-              </div>
-            </aside>
-
-            {/* Sections */}
-            <div className="space-y-10">
-              {sections.map((section, index) => {
-                const Icon = section.icon
-                return (
-                  <motion.section
-                    key={section.id}
-                    id={section.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.04 }}
-                    className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm scroll-mt-28"
-                  >
-                    <div className="flex items-center gap-3 mb-4">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-50">
-                        <Icon className="h-4 w-4 text-gray-800" />
-                      </span>
-                      <h2 className="text-lg font-semibold text-gray-950">{section.title}</h2>
-                    </div>
-                    <ul className="space-y-2.5">
-                      {section.content.map((line) => (
-                        <li key={line} className="flex items-start gap-2.5 text-sm leading-6 text-gray-600">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-300" />
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.section>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
-  )
-}
+const TermsPage = () => (
+  <LegalDocument
+    seo={{
+      title: "Terms of Service — ExcelFromPDF",
+      description: "Terms and conditions for using ExcelFromPDF's PDF to Excel conversion service.",
+      canonical: "/terms",
+    }}
+    title="Terms of Service"
+    updated="January 1, 2026"
+    intro="Please read these Terms carefully before using ExcelfromPDF. These terms govern your access to and use of our service and form a binding agreement between you and ExcelfromPDF."
+    sections={sections}
+  />
+)
 
 export default TermsPage

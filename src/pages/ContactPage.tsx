@@ -93,13 +93,13 @@ const ContactPage = () => {
                 const Icon = info.icon
                 return (
                   <div key={info.title} className="flex items-start gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm" style={{ background: '#166534' }}>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm" style={{ background: 'var(--accent)' }}>
                       <Icon className="h-5 w-5 text-white" />
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-gray-950">{info.title}</p>
                       <p className="text-sm text-gray-700 mt-0.5">{info.content}</p>
-                      <p className="text-xs text-gray-400 mt-0.5">{info.description}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{info.description}</p>
                     </div>
                   </div>
                 )

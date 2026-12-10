@@ -75,22 +75,22 @@ function printInvoice(payment: PaymentRecord, userName: string, userEmail: strin
   <title>Invoice ${invoiceNo} — ExcelfromPDF</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937; background: #fff; padding: 40px; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0c0e0d; background: #fff; padding: 40px; }
     .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
-    .brand { font-size: 22px; font-weight: 800; color: #166534; }
-    .brand span { display: block; font-size: 11px; font-weight: 400; color: #6b7280; margin-top: 2px; }
-    .inv-meta { text-align: right; font-size: 13px; color: #6b7280; }
-    .inv-meta strong { display: block; font-size: 18px; font-weight: 700; color: #1f2937; }
-    .divider { border: none; border-top: 1px solid #e5e7eb; margin: 24px 0; }
+    .brand { font-size: 22px; font-weight: 700; color: #17603f; }
+    .brand span { display: block; font-size: 11px; font-weight: 400; color: #55534d; margin-top: 2px; }
+    .inv-meta { text-align: right; font-size: 13px; color: #55534d; }
+    .inv-meta strong { display: block; font-size: 18px; font-weight: 700; color: #0c0e0d; }
+    .divider { border: none; border-top: 1px solid #d6d3cc; margin: 24px 0; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
-    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; margin-bottom: 8px; }
-    .section-value { font-size: 14px; color: #374151; line-height: 1.7; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #9ca3af; padding: 8px 12px; border-bottom: 2px solid #e5e7eb; }
-    td { padding: 14px 12px; font-size: 14px; color: #374151; border-bottom: 1px solid #f3f4f6; }
-    .total-row td { font-weight: 700; font-size: 16px; color: #166534; border-bottom: none; border-top: 2px solid #e5e7eb; }
-    .badge { display: inline-block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
-    .footer { margin-top: 48px; text-align: center; font-size: 12px; color: #9ca3af; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #5e5a53; margin-bottom: 8px; }
+    .section-value { font-size: 14px; color: #3b3935; line-height: 1.7; }
+    table { width: 100%; font-variant-numeric: tabular-nums; border-collapse: collapse; margin-top: 8px; }
+    th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5e5a53; padding: 8px 12px; border-bottom: 2px solid #d6d3cc; }
+    td { padding: 14px 12px; font-size: 14px; color: #3b3935; border-bottom: 1px solid #ebeae6; }
+    .total-row td { font-weight: 700; font-size: 16px; color: #17603f; border-bottom: none; border-top: 2px solid #d6d3cc; }
+    .badge { display: inline-block; background: #eef5ef; color: #17603f; border: 1px solid #b9d8c0; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+    .footer { margin-top: 48px; text-align: center; font-size: 12px; color: #5e5a53; }
     @media print { body { padding: 20px; } }
   </style>
 </head>
@@ -217,28 +217,25 @@ const DashboardPage = () => {
 
           {/* Header banner */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-            <div className="relative overflow-hidden rounded-3xl bg-gray-950 px-5 py-6 text-white shadow-xl shadow-gray-950/10 sm:px-8 sm:py-7">
-              <div className="absolute inset-0 hidden" />
-              <div className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full bg-brand-green-600/25 blur-3xl animate-blob" />
-              <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-brand-teal-600/25 blur-3xl animate-blob-slow" />
+            <div className="relative overflow-hidden rounded-3xl bg-gray-950 px-5 py-6 text-white sm:px-8 sm:py-7">
 
               <div className="relative flex flex-wrap items-center gap-4">
                 <div
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg font-bold shadow-lg ring-2 ring-white/20 sm:h-14 sm:w-14 sm:text-xl"
-                  style={{ background: '#16a34a' }}
+                  style={{ background: 'var(--accent)' }}
                 >
                   {displayName.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-gray-400">Welcome back</p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="truncate text-xl font-bold sm:text-2xl">{displayName}</h1>
+                    <h1 className="truncate font-display text-2xl font-semibold tracking-tight sm:text-3xl">{displayName}</h1>
                     {isPro ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-600 px-2.5 py-1 text-[11px] font-bold shadow-sm">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-600 px-2.5 py-1 text-xs font-bold shadow-sm">
                         <Sparkles className="h-3 w-3" /> Pro
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-bold text-gray-300">
+                      <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-bold text-gray-300">
                         Free plan
                       </span>
                     )}
@@ -248,7 +245,7 @@ const DashboardPage = () => {
                 {!isPro && (
                   <Link
                     to="/pricing"
-                    className="hidden items-center gap-2 rounded-xl bg-brand-green-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-green-900/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:inline-flex"
+                    className="hidden items-center gap-2 rounded-xl bg-brand-green-600 px-4 py-2.5 text-xs font-bold text-white transition-colors duration-200 sm:inline-flex"
                   >
                     <Zap className="h-3.5 w-3.5" /> Upgrade to Pro
                   </Link>
@@ -268,17 +265,17 @@ const DashboardPage = () => {
               className="hidden md:flex flex-col gap-3 w-56 shrink-0 md:sticky md:top-20 md:self-start"
             >
               <nav className="rounded-2xl bg-white border border-gray-100 shadow-sm p-2">
-                <p className="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">Workspace</p>
+                <p className="px-3 pb-1.5 pt-2 text-xs font-semibold uppercase tracking-widest text-gray-500">Workspace</p>
                 <button
                   onClick={() => switchTab('dashboard')}
-                  className={`group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                  className={`group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200 ${
                     activeTab === 'dashboard'
                       ? 'bg-brand-green-50 text-brand-green-800 shadow-sm'
                       : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
                   <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
                       activeTab === 'dashboard' ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200'
                     }`}
                     style={activeTab === 'dashboard' ? { background: '#17603f' } : undefined}
@@ -289,14 +286,14 @@ const DashboardPage = () => {
                 </button>
                 <button
                   onClick={() => switchTab('profile')}
-                  className={`group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                  className={`group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200 ${
                     activeTab === 'profile'
                       ? 'bg-brand-green-50 text-brand-green-800 shadow-sm'
                       : 'text-gray-600 hover:bg-gray-50'
                   }`}
                 >
                   <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
                       activeTab === 'profile' ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200'
                     }`}
                     style={activeTab === 'profile' ? { background: '#17603f' } : undefined}
@@ -307,7 +304,7 @@ const DashboardPage = () => {
                 </button>
                 <Link
                   to="/pricing"
-                  className="group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all duration-200"
+                  className="group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors duration-200"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-colors group-hover:bg-gray-200">
                     <BadgeCheck className="w-3.5 h-3.5" />
@@ -317,9 +314,9 @@ const DashboardPage = () => {
                 <div className="my-1.5 border-t border-gray-100" />
                 <button
                   onClick={handleSignOut}
-                  className="group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 transition-all duration-200"
+                  className="group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 transition-colors duration-200"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-500 transition-colors group-hover:bg-red-100">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-700 transition-colors group-hover:bg-red-100">
                     <LogOut className="w-3.5 h-3.5" />
                   </span>
                   Sign Out
@@ -331,7 +328,7 @@ const DashboardPage = () => {
                 <div className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full bg-brand-green-200/50 blur-2xl" />
                 <div className="relative">
                   <div className="mb-1.5 flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg text-white shadow-sm" style={{ background: '#166534' }}>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg text-white shadow-sm" style={{ background: 'var(--accent)' }}>
                       <Shield className="w-3.5 h-3.5" />
                     </span>
                     <p className="text-xs font-bold text-brand-green-800">Your data is safe</p>
@@ -345,7 +342,7 @@ const DashboardPage = () => {
             <div className="md:hidden grid grid-cols-2 gap-2 w-full">
               <button
                 onClick={() => switchTab('dashboard')}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition-all duration-200 ${
+                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition-colors duration-200 ${
                   activeTab === 'dashboard'
                     ? 'border-brand-green-200 bg-brand-green-50 text-brand-green-800 shadow-sm'
                     : 'bg-white border-gray-200 text-gray-600'
@@ -355,7 +352,7 @@ const DashboardPage = () => {
               </button>
               <button
                 onClick={() => switchTab('profile')}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition-all duration-200 ${
+                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition-colors duration-200 ${
                   activeTab === 'profile'
                     ? 'border-brand-green-200 bg-brand-green-50 text-brand-green-800 shadow-sm'
                     : 'bg-white border-gray-200 text-gray-600'
@@ -375,9 +372,9 @@ const DashboardPage = () => {
                     <UsageStats />
                   </motion.div>
 
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-6">
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-300 sm:p-6">
                     <div className="mb-5 flex items-center gap-3 sm:mb-6">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: '#166534' }}>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: 'var(--accent)' }}>
                         <Upload className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
@@ -388,7 +385,7 @@ const DashboardPage = () => {
                     <UploadBox />
                   </motion.div>
 
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-6">
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-300 sm:p-6">
                     <div className="mb-5 flex items-center gap-3 sm:mb-6">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: '#0e7490' }}>
                         <History className="w-5 h-5" />
@@ -411,7 +408,7 @@ const DashboardPage = () => {
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                     <div className="h-1 bg-brand-green-600" />
                     <div className="border-b border-gray-100 p-5">
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-400">Current Plan</p>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-500">Current Plan</p>
                       <div className="flex items-center gap-3">
                         <span
                           className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-sm ${isPro ? 'text-white' : 'bg-gray-100 text-gray-400'}`}
@@ -434,7 +431,7 @@ const DashboardPage = () => {
                       {isPro && planProfile?.subscriptionId && (
                         <div className="flex items-center gap-2">
                           <CreditCard className="w-4 h-4 text-gray-400" />
-                          <span className="truncate text-xs text-gray-400">{planProfile.subscriptionId}</span>
+                          <span className="truncate text-xs text-gray-500 tabular-nums">{planProfile.subscriptionId}</span>
                         </div>
                       )}
                       {isPro && isCancelled && (
@@ -453,7 +450,7 @@ const DashboardPage = () => {
                       {!isPro && (
                         <Link
                           to="/pricing"
-                          className="flex items-center justify-center gap-2 rounded-xl bg-brand-green-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-green-700/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+                          className="flex items-center justify-center gap-2 rounded-xl bg-brand-green-700 px-4 py-2.5 text-sm font-bold text-white transition-colors duration-200"
                         >
                           <Zap className="w-4 h-4" /> Upgrade to Pro
                         </Link>
@@ -522,7 +519,7 @@ const DashboardPage = () => {
                               </div>
                               <div className="min-w-0">
                                 <p className="truncate text-sm font-semibold text-gray-900">{planLabel(p.plan_id)}</p>
-                                <p className="text-xs text-gray-400">{formatDate(p.created_at)} · {p.payment_type === 'subscription' ? 'Subscription' : 'One-time'}</p>
+                                <p className="text-xs text-gray-500 tabular-nums">{formatDate(p.created_at)} · {p.payment_type === 'subscription' ? 'Subscription' : 'One-time'}</p>
                               </div>
                             </div>
                             <div className="flex flex-wrap items-center gap-2 sm:gap-3 sm:shrink-0">
@@ -535,7 +532,7 @@ const DashboardPage = () => {
                               </span>
                               <button
                                 onClick={() => printInvoice(p, displayName, user?.email ?? '')}
-                                className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition-all duration-200 hover:-translate-y-0.5 hover:bg-gray-50 hover:shadow-sm"
+                                className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition-colors duration-200 hover:bg-gray-50"
                               >
                                 <Download className="w-3.5 h-3.5" />
                                 Invoice
@@ -551,7 +548,7 @@ const DashboardPage = () => {
                   <div className="md:hidden">
                     <button
                       onClick={handleSignOut}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-500"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
                     >
                       <LogOut className="w-4 h-4" /> Sign Out
                     </button>
@@ -573,7 +570,7 @@ const DashboardPage = () => {
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50">
-                <XCircle className="w-5 h-5 text-red-500" />
+                <XCircle className="w-5 h-5 text-red-700" />
               </div>
               <h3 className="text-base font-bold text-gray-900">Cancel subscription?</h3>
             </div>
