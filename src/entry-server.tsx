@@ -11,6 +11,7 @@ import { setBlogSeed } from './lib/blogSeed'
 import App from './App'
 
 export { handleBlogRequest } from './server/blog'
+export { bankStatementPaths } from './content/bankPaths'
 
 export interface RenderResult { html: string; head: string }
 

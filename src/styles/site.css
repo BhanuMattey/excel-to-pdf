@@ -433,6 +433,9 @@ p { text-wrap: pretty; }
 .tool-guide-faq dl { margin: 24px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 48px; }
 .tool-guide-faq dt { font-weight: 600; font-size: var(--step-body); line-height: 1.35; }
 .tool-guide-faq dd { margin: 6px 0 0; font-size: var(--step-body); line-height: 1.55; color: var(--muted); max-width: 60ch; }
+.tool-guide-source { margin: 20px 0 0; max-width: 60ch; font-size: var(--step-small); line-height: 1.55; color: var(--muted); }
+.tool-guide-related { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+.tool-guide-related ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 32px; font-size: var(--step-body); }
 
 .other-tools ul { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 32px; }
 
@@ -500,6 +503,7 @@ p { text-wrap: pretty; }
   .other-tools ul { grid-template-columns: 1fr; }
   .tool-guide-about, .tool-guide-steps { grid-column: 1 / -1; }
   .tool-guide-faq dl { grid-template-columns: 1fr; }
+  .tool-guide-related ul { grid-template-columns: 1fr; }
   .auth-split { grid-template-columns: 1fr; padding: 8px; }
   .auth-aside { position: relative; top: 0; height: auto; min-height: 0; gap: 32px; }
 }

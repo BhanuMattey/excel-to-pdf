@@ -2,6 +2,9 @@
 // shown in results, a short how-to and the questions people actually ask.
 // Keep every claim true to what the tool does; limits must match uploadLimits.
 
+import { ACCOUNT, FREE_OFFICE, FREE_PDF, KEPT } from './facts'
+import { bankGuides } from './bankStatements'
+
 export interface ToolGuide {
   /** <title>, without the brand suffix. Lead with the phrase people search for. */
   seoTitle: string
@@ -11,43 +14,20 @@ export interface ToolGuide {
   appName: string
   /** One or two plain paragraphs: what the tool does and when to use it. */
   summary: string[]
+  /** Heading above the summary. Defaults to "About this tool". */
+  aboutTitle?: string
   /** Heading for the how-to list, phrased the way it is searched. */
   howToTitle: string
   steps: string[]
   faqs: [string, string][]
+  /** Official pages the steps come from, shown under them. */
+  sources?: { label: string; url: string }[]
+  /** Links to related pages, shown after the questions. */
+  related?: { title: string; links: { label: string; path: string }[] }
 }
 
-const FREE_PDF = 'Free accounts can convert files of up to 5 pages and 5 MB; Pro raises that to 15 pages and 50 MB a file.'
-const FREE_OFFICE = 'Free files can be up to 5 MB; Pro raises that to 50 MB a file.'
-const KEPT = 'Your files are used only to make the conversion and are deleted from our servers within 24 hours.'
-const ACCOUNT = 'No. You can convert three files without an account and five with a free one. No card is needed.'
 
 export const toolGuides: Record<string, ToolGuide> = {
-  '/bank-statement-to-excel': {
-    seoTitle: 'Bank Statement PDF to Excel Converter Online, Free',
-    metaDescription: 'Convert bank statement PDFs to Excel online for free. Every transaction becomes a row, with amounts and balances as numbers you can sum. Scans work too.',
-    appName: 'Bank Statement to Excel Converter',
-    summary: [
-      'Upload a PDF bank statement and get back an Excel workbook with one row for each transaction. The statement\'s own columns, such as date, description, debit, credit and balance, stay as separate columns, and amounts come out as numeric cells. You can total a month\'s spending, sort by amount or filter by payee straight away.',
-      'It reads statements downloaded from net banking as well as scanned or photographed paper statements, which go through OCR first. Use it for bookkeeping, tax returns, loan and visa applications, or reconciling your accounts.',
-    ],
-    howToTitle: 'How to convert a bank statement PDF to Excel',
-    steps: [
-      'Download the statement as a PDF from your bank\'s website or app. If it asks for a password when you open it, save an unlocked copy first (see the questions below).',
-      'Choose "All pages on one sheet" so every transaction lands in one list, then drop the PDF into the box above.',
-      'Download the .xlsx file and check its closing balance against the statement.',
-    ],
-    faqs: [
-      ['Is it free?', `Yes. ${FREE_PDF}`],
-      ['Which banks does it work with?', 'It does not use bank-specific templates. It finds the table from where each column sits on the page, so a statement from SBI, HDFC, ICICI, Axis, Chase, Barclays or any other bank is read the same way, as long as its transactions are laid out in columns.'],
-      ['My statement is password-protected. What do I do?', 'Unlock it first, because the converter cannot read a locked PDF. Open the statement in Chrome or Edge, type the password, then choose Print and "Save as PDF". The saved copy has no password; upload that one.'],
-      ['Does it work with scanned statements?', 'Yes. Scanned and photographed pages are read with OCR before the table is rebuilt, and Pro uses the more accurate OCR. Compare figures from a scan with the statement, since a faint or smudged digit can be misread.'],
-      ['Will debits, credits and balances be numbers?', 'Yes. Amounts and balances are written as numeric cells, not text, so SUM, sorting and pivot tables work without any cleanup.'],
-      ['My statement is longer than the page limit.', 'Free files can be up to 5 pages and Pro files up to 15. Split a longer statement into parts within the limit and upload the parts together.'],
-      ['Is it safe to upload a bank statement?', `Files travel over an encrypted HTTPS connection. ${KEPT}`],
-      ['Do I need an account?', ACCOUNT],
-    ],
-  },
   '/excel-to-pdf': {
     seoTitle: 'Excel to PDF Converter Online, Free (XLSX, XLS, XLSM)',
     metaDescription: 'Convert Excel workbooks (.xlsx, .xls, .xlsm) to PDF online for free. Clean printable pages, no install, no signup needed. Files deleted within 24 hours.',
@@ -178,4 +158,5 @@ export const toolGuides: Record<string, ToolGuide> = {
       ['Are my workbooks kept?', KEPT],
     ],
   },
+  ...bankGuides,
 }

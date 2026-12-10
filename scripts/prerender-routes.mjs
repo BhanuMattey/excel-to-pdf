@@ -14,7 +14,6 @@ const today = new Date().toISOString().slice(0, 10)
 // Public, indexable pages. lastmod: change the date when the page's content changes.
 const STATIC_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly', lastmod: '2026-12-10' },
-  { path: '/bank-statement-to-excel', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
   { path: '/excel-to-pdf', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
   { path: '/pdf-to-word', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
   { path: '/word-to-pdf', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
@@ -29,7 +28,11 @@ const STATIC_ROUTES = [
   { path: '/delete-account', priority: '0.2', changefreq: 'yearly', lastmod: '2026-12-09' },
 ]
 
-const { render, handleBlogRequest } = await import(pathToFileURL(ssrEntry).href)
+const { render, handleBlogRequest, bankStatementPaths } = await import(pathToFileURL(ssrEntry).href)
+// Bank statement pages (src/content/bankPaths.ts). Bump lastmod when their copy changes.
+STATIC_ROUTES.splice(1, 0, ...bankStatementPaths.map((path, i) => (
+  { path, priority: i === 0 ? '0.9' : '0.8', changefreq: 'monthly', lastmod: '2026-12-10' }
+)))
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 const shellPattern = /<!-- app-shell:start -->[\s\S]*?<!-- app-shell:end -->/
 if (!shellPattern.test(template)) throw new Error('index.html is missing the app-shell markers')
