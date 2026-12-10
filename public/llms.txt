@@ -13,6 +13,7 @@ Key facts:
 ## Tools
 
 - [PDF to Excel](https://excelfrompdf.com/): convert PDF tables to editable .xlsx, including scanned PDFs (OCR)
+- [Bank statement to Excel](https://excelfrompdf.com/bank-statement-to-excel): convert PDF bank statements, digital or scanned, into an Excel sheet with one row per transaction
 - [Excel to PDF](https://excelfrompdf.com/excel-to-pdf): convert .xlsx, .xls and .xlsm workbooks to printable PDF
 - [PDF to Word](https://excelfrompdf.com/pdf-to-word): convert PDF to an editable .docx document
 - [Word to PDF](https://excelfrompdf.com/word-to-pdf): convert .docx, .doc, .rtf and .odt to PDF

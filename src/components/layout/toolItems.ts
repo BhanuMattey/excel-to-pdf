@@ -5,6 +5,7 @@ import {
   FileText,
   FileInput,
   FileType,
+  Landmark,
   ScanLine,
   SplitSquareHorizontal,
 } from 'lucide-react'
@@ -20,6 +21,16 @@ export const toolItems = [
     group: 'Convert' as ToolGroup,
     path: '/',
     icon: FileText,
+    tone: 'green',
+  },
+  {
+    id: 'bank-statement-to-excel',
+    title: 'Bank Statement to Excel',
+    description: 'Every transaction as a row you can sort and sum',
+    formats: '.pdf → .xlsx',
+    group: 'Convert' as ToolGroup,
+    path: '/bank-statement-to-excel',
+    icon: Landmark,
     tone: 'green',
   },
   {

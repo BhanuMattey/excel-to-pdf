@@ -14,6 +14,7 @@ const today = new Date().toISOString().slice(0, 10)
 // Public, indexable pages. lastmod: change the date when the page's content changes.
 const STATIC_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'weekly', lastmod: '2026-12-10' },
+  { path: '/bank-statement-to-excel', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
   { path: '/excel-to-pdf', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
   { path: '/pdf-to-word', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
   { path: '/word-to-pdf', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },

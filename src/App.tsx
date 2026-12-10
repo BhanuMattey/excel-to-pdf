@@ -63,12 +63,13 @@ const SplitExcelPage = lazyPage(() => import('./pages/SplitExcelPage'))
 const ExcelToPdfPage = lazyPage(() => import('./pages/ExcelToPdfPage'))
 const PdfToWordPage = lazyPage(() => import('./pages/PdfToWordPage'))
 const WordToPdfPage = lazyPage(() => import('./pages/WordToPdfPage'))
+const BankStatementPage = lazyPage(() => import('./pages/BankStatementPage'))
 
 const routePages: Record<string, { preload: () => Promise<unknown> }> = {
   '/blog': BlogPage, '/pricing': PricingPage, '/privacy': PrivacyPage, '/terms': TermsPage,
   '/delete-account': DeleteAccountPage, '/contact': ContactPage, '/auto-correct': AutoCorrectPage,
   '/auto-deskew': AutoDeskewPage, '/excel-to-pdf': ExcelToPdfPage, '/pdf-to-word': PdfToWordPage,
-  '/word-to-pdf': WordToPdfPage, '/split-excel': SplitExcelPage,
+  '/word-to-pdf': WordToPdfPage, '/split-excel': SplitExcelPage, '/bank-statement-to-excel': BankStatementPage,
 }
 
 /** Loads the code a prerendered route needs, so the first client render matches it. */
@@ -106,6 +107,7 @@ function App() {
           <Route path="/contact" element={withProviders(<ContactPage />)} />
           <Route path="/auto-correct" element={withProviders(<AutoCorrectPage />)} />
           <Route path="/auto-deskew" element={withProviders(<AutoDeskewPage />)} />
+          <Route path="/bank-statement-to-excel" element={withProviders(<BankStatementPage />)} />
           <Route path="/excel-to-pdf" element={withProviders(<ExcelToPdfPage />)} />
           <Route path="/pdf-to-word" element={withProviders(<PdfToWordPage />)} />
           <Route path="/word-to-pdf" element={withProviders(<WordToPdfPage />)} />
