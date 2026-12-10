@@ -1,24 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import {
-  BadgeCheck,
-  Calendar,
-  CreditCard,
-  Download,
-  FileText,
-  History,
-  LayoutDashboard,
-  Loader2,
-  LogOut,
-  RefreshCw,
-  Shield,
-  Sparkles,
-  Upload,
-  User,
-  XCircle,
-  Zap,
-} from 'lucide-react'
+import { Download, Loader2 } from 'lucide-react'
 import { Navbar, Footer } from '../components/layout'
 import { UsageStats, ConversionHistory } from '../components/dashboard'
 import { UploadBox } from '../components/upload'
@@ -209,391 +191,218 @@ const DashboardPage = () => {
     navigate(tab === 'profile' ? '/dashboard#profile' : '/dashboard', { replace: true })
   }
 
+  const planName = isPro ? planLabel(planProfile?.planId ?? null) : 'Free'
+
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="page-shell">
       <Navbar />
-      <main className="flex-grow pb-10 sm:pb-12">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-
-          {/* Header banner */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-            <div className="relative overflow-hidden rounded-3xl bg-gray-950 px-5 py-6 text-white sm:px-8 sm:py-7">
-
-              <div className="relative flex flex-wrap items-center gap-4">
-                <div
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg font-bold shadow-lg ring-2 ring-white/20 sm:h-14 sm:w-14 sm:text-xl"
-                  style={{ background: 'var(--accent)' }}
-                >
-                  {displayName.charAt(0).toUpperCase()}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-gray-400">Welcome back</p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="truncate font-display text-2xl font-semibold tracking-tight sm:text-3xl">{displayName}</h1>
-                    {isPro ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-600 px-2.5 py-1 text-xs font-bold shadow-sm">
-                        <Sparkles className="h-3 w-3" /> Pro
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-bold text-gray-300">
-                        Free plan
-                      </span>
-                    )}
-                  </div>
-                  <p className="truncate text-sm text-gray-400">{user?.email}</p>
-                </div>
-                {!isPro && (
-                  <Link
-                    to="/pricing"
-                    className="hidden items-center gap-2 rounded-xl bg-brand-green-600 px-4 py-2.5 text-xs font-bold text-white transition-colors duration-200 sm:inline-flex"
-                  >
-                    <Zap className="h-3.5 w-3.5" /> Upgrade to Pro
-                  </Link>
-                )}
-              </div>
+      <main className="flex-grow">
+        <div className="dash">
+          <header className="dash-head">
+            <div>
+              <p className="dash-kicker">Dashboard</p>
+              <h1 className="t-title">{displayName}</h1>
+              <p className="dash-meta">
+                {user?.email} · <strong>{isPro ? 'Pro' : 'Free'}</strong> plan
+              </p>
             </div>
-          </motion.div>
+            {!isPro && (
+              <Link to="/pricing" className="btn btn-accent btn-small">
+                Upgrade to Pro <span className="btn-arrow" aria-hidden="true">→</span>
+              </Link>
+            )}
+          </header>
 
-          {/* Tab layout */}
-          <div className="flex flex-col gap-4 md:flex-row md:gap-6">
+          <div className="dash-body">
+            <aside className="dash-nav" aria-label="Dashboard sections">
+              <ul>
+                <li>
+                  <button type="button" className="dash-nav-item" aria-current={activeTab === 'dashboard' ? 'page' : undefined} onClick={() => switchTab('dashboard')}>
+                    Convert and history
+                  </button>
+                </li>
+                <li>
+                  <button type="button" className="dash-nav-item" aria-current={activeTab === 'profile' ? 'page' : undefined} onClick={() => switchTab('profile')}>
+                    Plan and billing
+                  </button>
+                </li>
+                <li>
+                  <Link to="/pricing" className="dash-nav-item">Pricing</Link>
+                </li>
+              </ul>
+              <hr className="dash-nav-sep" />
+              <button type="button" className="dash-nav-item" onClick={handleSignOut}>Sign out</button>
+              <p className="dash-note">Files are sent over HTTPS and deleted from our servers 24 hours after conversion.</p>
+            </aside>
 
-            {/* Sidebar */}
-            <motion.aside
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.05 }}
-              className="hidden md:flex flex-col gap-3 w-56 shrink-0 md:sticky md:top-20 md:self-start"
-            >
-              <nav className="rounded-2xl bg-white border border-gray-100 shadow-sm p-2">
-                <p className="px-3 pb-1.5 pt-2 text-xs font-semibold uppercase tracking-widest text-gray-500">Workspace</p>
-                <button
-                  onClick={() => switchTab('dashboard')}
-                  className={`group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200 ${
-                    activeTab === 'dashboard'
-                      ? 'bg-brand-green-50 text-brand-green-800 shadow-sm'
-                      : 'text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
-                      activeTab === 'dashboard' ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200'
-                    }`}
-                    style={activeTab === 'dashboard' ? { background: '#17603f' } : undefined}
-                  >
-                    <LayoutDashboard className="w-3.5 h-3.5" />
-                  </span>
-                  Dashboard
-                </button>
-                <button
-                  onClick={() => switchTab('profile')}
-                  className={`group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200 ${
-                    activeTab === 'profile'
-                      ? 'bg-brand-green-50 text-brand-green-800 shadow-sm'
-                      : 'text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
-                      activeTab === 'profile' ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200'
-                    }`}
-                    style={activeTab === 'profile' ? { background: '#17603f' } : undefined}
-                  >
-                    <User className="w-3.5 h-3.5" />
-                  </span>
-                  Profile &amp; Billing
-                </button>
-                <Link
-                  to="/pricing"
-                  className="group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors duration-200"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-colors group-hover:bg-gray-200">
-                    <BadgeCheck className="w-3.5 h-3.5" />
-                  </span>
-                  Plans &amp; Pricing
-                </Link>
-                <div className="my-1.5 border-t border-gray-100" />
-                <button
-                  onClick={handleSignOut}
-                  className="group w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 transition-colors duration-200"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-700 transition-colors group-hover:bg-red-100">
-                    <LogOut className="w-3.5 h-3.5" />
-                  </span>
-                  Sign Out
-                </button>
-              </nav>
-
-              {/* Trust card */}
-              <div className="relative overflow-hidden rounded-2xl border border-brand-green-100 bg-brand-green-50 p-4">
-                <div className="pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full bg-brand-green-200/50 blur-2xl" />
-                <div className="relative">
-                  <div className="mb-1.5 flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg text-white shadow-sm" style={{ background: 'var(--accent)' }}>
-                      <Shield className="w-3.5 h-3.5" />
-                    </span>
-                    <p className="text-xs font-bold text-brand-green-800">Your data is safe</p>
-                  </div>
-                  <p className="text-xs leading-relaxed text-brand-green-700">Files are encrypted in transit and deleted within 24 hours.</p>
-                </div>
-              </div>
-            </motion.aside>
-
-            {/* Mobile tab bar */}
-            <div className="md:hidden grid grid-cols-2 gap-2 w-full">
-              <button
-                onClick={() => switchTab('dashboard')}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition-colors duration-200 ${
-                  activeTab === 'dashboard'
-                    ? 'border-brand-green-200 bg-brand-green-50 text-brand-green-800 shadow-sm'
-                    : 'bg-white border-gray-200 text-gray-600'
-                }`}
-              >
-                <LayoutDashboard className="w-4 h-4" /> Dashboard
-              </button>
-              <button
-                onClick={() => switchTab('profile')}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition-colors duration-200 ${
-                  activeTab === 'profile'
-                    ? 'border-brand-green-200 bg-brand-green-50 text-brand-green-800 shadow-sm'
-                    : 'bg-white border-gray-200 text-gray-600'
-                }`}
-              >
-                <User className="w-4 h-4" /> Profile
-              </button>
+            <div className="dash-tabs" role="navigation" aria-label="Dashboard sections">
+              <button type="button" aria-current={activeTab === 'dashboard' ? 'page' : undefined} onClick={() => switchTab('dashboard')}>Convert</button>
+              <button type="button" aria-current={activeTab === 'profile' ? 'page' : undefined} onClick={() => switchTab('profile')}>Plan and billing</button>
             </div>
 
-            {/* Main content */}
-            <div className="flex-1 min-w-0">
-
-              {/* ── DASHBOARD TAB ────────────────────────────────────── */}
+            <div className="dash-main">
               {activeTab === 'dashboard' && (
-                <div className="space-y-6">
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                    <UsageStats />
-                  </motion.div>
+                <>
+                  <UsageStats />
 
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-300 sm:p-6">
-                    <div className="mb-5 flex items-center gap-3 sm:mb-6">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: 'var(--accent)' }}>
-                        <Upload className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <h2 className="text-lg font-semibold text-gray-900">Convert a PDF</h2>
-                        <p className="text-sm text-gray-500">Upload a PDF file to convert it to Excel</p>
+                  <section aria-labelledby="convert-title">
+                    <div className="dash-section-head">
+                      <div>
+                        <h2 id="convert-title" className="dash-h2">Convert a PDF</h2>
+                        <p className="dash-sub">Drop a PDF and download an Excel workbook.</p>
                       </div>
                     </div>
                     <UploadBox />
-                  </motion.div>
+                  </section>
 
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-300 sm:p-6">
-                    <div className="mb-5 flex items-center gap-3 sm:mb-6">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: '#0e7490' }}>
-                        <History className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <h2 className="text-lg font-semibold text-gray-900">Conversion History</h2>
-                        <p className="text-sm text-gray-500">Your recent files — downloads stay live for 24 hours</p>
+                  <section aria-labelledby="history-title">
+                    <div className="dash-section-head">
+                      <div>
+                        <h2 id="history-title" className="dash-h2">Your conversions</h2>
+                        <p className="dash-sub">Downloads stay available for 24 hours.</p>
                       </div>
                     </div>
                     <ConversionHistory />
-                  </motion.div>
-                </div>
+                  </section>
+                </>
               )}
 
-              {/* ── PROFILE TAB ──────────────────────────────────────── */}
               {activeTab === 'profile' && (
-                <div className="space-y-6">
-
-                  {/* Plan card */}
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-                    <div className="h-1 bg-brand-green-600" />
-                    <div className="border-b border-gray-100 p-5">
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-500">Current Plan</p>
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-sm ${isPro ? 'text-white' : 'bg-gray-100 text-gray-400'}`}
-                          style={isPro ? { background: '#17603f' } : undefined}
-                        >
-                          {isPro ? <Zap className="w-5 h-5" /> : <User className="w-5 h-5" />}
-                        </span>
-                        <span className="text-lg font-bold text-gray-900">
-                          {isPro ? planLabel(planProfile?.planId ?? null) : 'Free'}
-                        </span>
-                      </div>
+                <>
+                  <section aria-labelledby="plan-title">
+                    <div className="dash-section-head">
+                      <h2 id="plan-title" className="dash-h2">Your plan</h2>
                     </div>
-                    <div className="space-y-3 p-5 text-sm text-gray-600">
+                    <dl className="dash-facts">
+                      <dt>Plan</dt>
+                      <dd>{planName}</dd>
                       {isPro && renewalDate && (
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-gray-400" />
-                          <span>{isCancelled ? 'Access until' : 'Renews on'}: <strong>{renewalDate}</strong></span>
-                        </div>
+                        <>
+                          <dt>{isCancelled ? 'Pro until' : 'Renews on'}</dt>
+                          <dd className="num">{renewalDate}</dd>
+                        </>
                       )}
                       {isPro && planProfile?.subscriptionId && (
-                        <div className="flex items-center gap-2">
-                          <CreditCard className="w-4 h-4 text-gray-400" />
-                          <span className="truncate text-xs text-gray-500 tabular-nums">{planProfile.subscriptionId}</span>
-                        </div>
+                        <>
+                          <dt>Subscription</dt>
+                          <dd className="num">{planProfile.subscriptionId}</dd>
+                        </>
                       )}
-                      {isPro && isCancelled && (
-                        <div className="rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-xs text-amber-700">
-                          Subscription cancelled — your Pro access continues until {renewalDate}.
-                        </div>
-                      )}
-                      {isPro && isPlayPlan && (
-                        <p className="text-xs text-gray-500">Billed through Google Play from the FlowDocs app. Manage or cancel it in the Play Store.</p>
-                      )}
+                      <dt>Billed through</dt>
+                      <dd>{!isPro ? 'Nothing to pay' : isPlayPlan ? 'Google Play, from the FlowDocs app' : 'Razorpay'}</dd>
+                    </dl>
+
+                    {isPro && isCancelled && (
+                      <p className="dash-callout">The subscription is cancelled. Pro stays on until {renewalDate ?? 'the end of the period you paid for'}.</p>
+                    )}
+                    {isPro && isPlayPlan && (
+                      <p className="dash-sub">Change or cancel it in the Play Store.</p>
+                    )}
+
+                    <div className="dash-actions">
                       {!isPro && (
-                        <p className="text-xs text-gray-500">Upgrade to unlock unlimited conversions and priority support.</p>
-                      )}
-                    </div>
-                    <div className="flex flex-col gap-2 p-5 pt-0 sm:flex-row">
-                      {!isPro && (
-                        <Link
-                          to="/pricing"
-                          className="flex items-center justify-center gap-2 rounded-xl bg-brand-green-700 px-4 py-2.5 text-sm font-bold text-white transition-colors duration-200"
-                        >
-                          <Zap className="w-4 h-4" /> Upgrade to Pro
+                        <Link to="/pricing" className="btn btn-accent btn-small">
+                          Upgrade to Pro <span className="btn-arrow" aria-hidden="true">→</span>
                         </Link>
                       )}
                       {isPro && !isCancelled && planProfile?.subscriptionId && (
-                        <button
-                          onClick={() => setShowCancelConfirm(true)}
-                          className="rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-100 transition-colors"
-                        >
-                          Cancel Subscription
+                        <button type="button" onClick={() => setShowCancelConfirm(true)} className="dash-action is-danger">
+                          Cancel subscription
                         </button>
                       )}
                       {isPro && !planProfile?.subscriptionId && !isPlayPlan && (
-                        <Link
-                          to="/pricing"
-                          className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
-                        >
-                          <RefreshCw className="w-4 h-4" /> Renew Plan
-                        </Link>
+                        <Link to="/pricing" className="dash-action">Renew the plan</Link>
                       )}
                     </div>
-                  </motion.div>
+                  </section>
 
-                  {/* Billing history */}
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-                    <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-5 sm:px-6">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm" style={{ background: '#0e7490' }}>
-                          <CreditCard className="w-4 h-4" />
-                        </span>
-                        <h2 className="text-base font-bold text-gray-900">Billing History</h2>
-                      </div>
-                      <span className="rounded-full bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-500">
-                        {payments.length} invoice{payments.length !== 1 ? 's' : ''}
-                      </span>
+                  <section aria-labelledby="billing-title">
+                    <div className="dash-section-head">
+                      <h2 id="billing-title" className="dash-h2">Invoices</h2>
+                      <p className="dash-sub tabular-nums">
+                        {payments.length} {payments.length === 1 ? 'payment' : 'payments'}
+                      </p>
                     </div>
 
                     {loadingPayments ? (
-                      <div className="flex items-center justify-center py-16">
-                        <Loader2 className="w-8 h-8 text-brand-green-600 animate-spin" />
-                      </div>
+                      <p className="dash-empty dash-muted" aria-busy="true">
+                        <Loader2 className="mr-2 inline h-4 w-4 animate-spin align-[-2px]" aria-hidden="true" />
+                        Loading invoices
+                      </p>
                     ) : payments.length === 0 ? (
-                      <div className="px-6 py-16 text-center">
-                        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-50">
-                          <CreditCard className="h-6 w-6 text-gray-300" />
-                        </div>
-                        <h3 className="mb-1 text-sm font-semibold text-gray-900">No payments yet</h3>
-                        <p className="mb-4 text-xs text-gray-500">Your billing history will appear here after your first payment.</p>
-                        <Link to="/pricing" className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-green-700 hover:underline">
-                          <Zap className="w-3.5 h-3.5" /> Upgrade to Pro
-                        </Link>
+                      <div className="dash-empty">
+                        <h3>No payments yet</h3>
+                        <p>After your first payment, each invoice is listed here to print or save as PDF.</p>
+                        {!isPro && <Link to="/pricing" className="dash-textlink">See Pro</Link>}
                       </div>
                     ) : (
-                      <div className="divide-y divide-gray-50">
-                        {payments.map((p, i) => (
-                          <motion.div
-                            key={p.id}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: i * 0.04 }}
-                            className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-gray-50/70 sm:flex-row sm:items-center sm:justify-between sm:px-6"
-                          >
-                            <div className="flex min-w-0 items-center gap-3">
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-green-50 ring-1 ring-brand-green-100">
-                                <FileText className="w-4 h-4 text-brand-green-700" />
-                              </div>
-                              <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold text-gray-900">{planLabel(p.plan_id)}</p>
-                                <p className="text-xs text-gray-500 tabular-nums">{formatDate(p.created_at)} · {p.payment_type === 'subscription' ? 'Subscription' : 'One-time'}</p>
-                              </div>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2 sm:gap-3 sm:shrink-0">
-                              <span className="text-sm font-bold text-gray-900">
-                                {formatCurrency(p.display_amount, p.amount, p.currency)}
-                              </span>
-                              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green-100 bg-brand-green-50 px-2.5 py-0.5 text-xs font-semibold text-brand-green-700">
-                                <span className="h-1.5 w-1.5 rounded-full bg-brand-green-600" />
-                                Paid
-                              </span>
-                              <button
-                                onClick={() => printInvoice(p, displayName, user?.email ?? '')}
-                                className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition-colors duration-200 hover:bg-gray-50"
-                              >
-                                <Download className="w-3.5 h-3.5" />
-                                Invoice
-                              </button>
-                            </div>
-                          </motion.div>
-                        ))}
+                      <div className="dash-table-wrap">
+                        <table className="dash-table">
+                          <caption className="sr-only">Payments, newest first</caption>
+                          <thead>
+                            <tr>
+                              <th scope="col">Date</th>
+                              <th scope="col">Plan</th>
+                              <th scope="col" className="is-right">Amount</th>
+                              <th scope="col" className="hide-sm">Status</th>
+                              <th scope="col">Invoice</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {payments.map((p) => (
+                              <tr key={p.id}>
+                                <td className="num">{formatDate(p.created_at)}</td>
+                                <td>
+                                  {planLabel(p.plan_id)}
+                                  <span className="dash-file-meta">{p.payment_type === 'subscription' ? 'Subscription' : 'One-time'}</span>
+                                </td>
+                                <td className="num is-right">{formatCurrency(p.display_amount, p.amount, p.currency)}</td>
+                                <td className="hide-sm"><span className="dash-status" data-status="completed">Paid</span></td>
+                                <td>
+                                  <button
+                                    type="button"
+                                    onClick={() => printInvoice(p, displayName, user?.email ?? '')}
+                                    className="dash-action"
+                                    aria-label={`Invoice for ${formatDate(p.created_at)}`}
+                                  >
+                                    <Download className="h-3.5 w-3.5" aria-hidden="true" /> Invoice
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
                     )}
-                  </motion.div>
+                  </section>
 
-                  {/* Mobile: sign out */}
                   <div className="md:hidden">
-                    <button
-                      onClick={handleSignOut}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
-                    >
-                      <LogOut className="w-4 h-4" /> Sign Out
-                    </button>
+                    <button type="button" onClick={handleSignOut} className="dash-action">Sign out</button>
                   </div>
-                </div>
+                </>
               )}
             </div>
           </div>
         </div>
       </main>
 
-      {/* Cancel confirmation modal */}
       {showCancelConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 sm:p-6"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50">
-                <XCircle className="w-5 h-5 text-red-700" />
-              </div>
-              <h3 className="text-base font-bold text-gray-900">Cancel subscription?</h3>
-            </div>
-            <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-              Your subscription will be cancelled at the end of the current billing period. You'll keep Pro access until{' '}
-              <strong>{renewalDate ?? 'the end of the period'}</strong>.
+        <div className="dash-dialog-backdrop">
+          <div className="dash-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cancel-title" aria-describedby="cancel-desc">
+            <h2 id="cancel-title">Cancel the subscription?</h2>
+            <p id="cancel-desc">
+              It stops renewing. You keep Pro until {renewalDate ?? 'the end of the period you paid for'}.
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <button
-                onClick={() => setShowCancelConfirm(false)}
-                className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                Keep subscription
+            <div className="dash-actions">
+              <button type="button" onClick={() => setShowCancelConfirm(false)} className="dash-action" autoFocus>
+                Keep Pro
               </button>
-              <button
-                onClick={handleCancelSubscription}
-                disabled={cancelling}
-                className="flex-1 rounded-xl bg-red-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-600 disabled:opacity-60 transition-colors"
-              >
-                {cancelling ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'Yes, cancel'}
+              <button type="button" onClick={handleCancelSubscription} disabled={cancelling} className="dash-action is-danger">
+                {cancelling ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
+                {cancelling ? 'Cancelling' : 'Cancel subscription'}
               </button>
             </div>
-          </motion.div>
+          </div>
         </div>
       )}
 

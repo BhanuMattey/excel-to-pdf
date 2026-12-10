@@ -87,7 +87,7 @@ const ToolShell = ({ title, description, facts, footLeft = 'Files deleted after 
         {guide && <ToolGuideSection guide={guide} />}
 
         <section className="other-tools" aria-labelledby="other-tools-title">
-          <h2 id="other-tools-title" className="t-head">Other tools</h2>
+          <h2 id="other-tools-title" className="t-title">Other tools</h2>
           <ul ref={listRef} className="sheet-items" style={{ maxWidth: 'none' }}>
             {others.map((tool) => (
               <li key={tool.id}>

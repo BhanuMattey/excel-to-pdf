@@ -7,7 +7,7 @@ import type { ToolGuide } from '../../content/toolGuides'
 const ToolGuideSection = ({ guide }: { guide: ToolGuide }) => (
   <section className="tool-guide" aria-labelledby="tool-guide-title">
     <div className="tool-guide-about">
-      <h2 id="tool-guide-title" className="t-head">{guide.aboutTitle ?? 'About this tool'}</h2>
+      <h2 id="tool-guide-title" className="t-title">{guide.aboutTitle ?? 'About this tool'}</h2>
       {guide.summary.map((p) => <p key={p} className="t-body">{p}</p>)}
     </div>
     <div className="tool-guide-steps">

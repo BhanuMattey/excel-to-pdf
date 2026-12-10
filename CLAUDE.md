@@ -272,3 +272,5 @@ Type and geometry as applied to the site (keep these):
 - Motion: `--duration` 180ms with `--ease-out`; no `transition-all`, no hover lift.
 - Muted text: Tailwind `gray-500` is `#5e5a53` (AA on `--bg` and `--surface`); `gray-400` is for icons and dark surfaces only, never for text on the light ground.
 - Accessibility check: the unslop audit is static and reports global `:focus-visible`, `<label htmlFor>` and token-based colours as missing. Confirm with axe-core in a real browser; zero axe violations is the bar.
+- Working pages (dashboard, contact): no icon tiles, coloured icon badges, welcome banners or cards inside cards. Use the `.dash-*` and `.contact*` classes in `src/styles/site.css`: figures in a ruled `<dl>`, sections under a serif `.dash-h2`, tables with an ink rule under the header, status as a word with a dot.
+- The audit also reports hover, active and disabled states as missing when they live in those CSS classes rather than in Tailwind utilities on the element; that is expected.
