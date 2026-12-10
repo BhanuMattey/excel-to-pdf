@@ -1,7 +1,8 @@
 import { createClient } from '@neondatabase/neon-js'
 import { BetterAuthReactAdapter } from '@neondatabase/neon-js/auth/react'
+import { authBaseUrl } from './auth-url'
 
-const neonAuthUrl = import.meta.env.VITE_NEON_AUTH_URL
+const neonAuthUrl = authBaseUrl()
 const neonDataApiUrl = import.meta.env.VITE_NEON_DATA_API_URL
 
 if (!neonAuthUrl) {

@@ -1,4 +1,5 @@
 import { authClient } from './auth-client'
+import { authBaseUrl } from './auth-url'
 
 // The token this site's API routes accept (Authorization: Bearer). Neon Auth
 // issues a short-lived JWT; the auth library keeps it in memory and fetches a
@@ -47,7 +48,7 @@ export async function getAuthToken(): Promise<string | null> {
  * rejected before the library thought it had expired (e.g. a wrong clock).
  */
 export async function refreshAuthToken(): Promise<string | null> {
-  const base = String(import.meta.env.VITE_NEON_AUTH_URL || '').replace(/\/$/, '')
+  const base = authBaseUrl()
   if (!base) return null
   try {
     const res = await fetch(`${base}/get-session`, { credentials: 'include', cache: 'no-store' })
