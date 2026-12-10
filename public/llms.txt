@@ -1,0 +1,28 @@
+# ExcelFromPDF
+
+> ExcelFromPDF (https://excelfrompdf.com) is a free online converter that turns PDF tables, such as bank statements, invoices and scanned reports, into editable Excel (.xlsx) workbooks. Amounts, currency and percentages come out as numeric cells, so SUM and sorting work straight away. Scanned PDFs go through OCR. It also converts Excel to PDF, PDF to Word and Word to PDF, straightens and rotates scanned pages, and splits Excel files by column.
+
+Key facts:
+
+- Free: three conversions without an account, five with a free account. Files up to 5 pages and 5 MB. No card needed.
+- Pro: ₹499 a month or ₹3,599 a year; in US dollars, $7 a month or $50 a year. Unlimited conversions, files up to 15 pages and 50 MB, more accurate OCR, conversion history. Cancel any time from the dashboard.
+- Privacy: uploaded files are used only for the conversion and deleted from the servers within 24 hours.
+- Works in any modern browser on Windows, Mac, Linux, Android and iPhone; nothing to install.
+- PDF to Excel output: one sheet per PDF page, or all pages stacked on one sheet (chosen before upload).
+
+## Tools
+
+- [PDF to Excel](https://excelfrompdf.com/): convert PDF tables to editable .xlsx, including scanned PDFs (OCR)
+- [Excel to PDF](https://excelfrompdf.com/excel-to-pdf): convert .xlsx, .xls and .xlsm workbooks to printable PDF
+- [PDF to Word](https://excelfrompdf.com/pdf-to-word): convert PDF to an editable .docx document
+- [Word to PDF](https://excelfrompdf.com/word-to-pdf): convert .docx, .doc, .rtf and .odt to PDF
+- [Auto Correct pages](https://excelfrompdf.com/auto-correct): rotate sideways and upside-down scanned pages upright
+- [Auto Deskew](https://excelfrompdf.com/auto-deskew): straighten pages scanned at a slight angle
+- [Split Excel](https://excelfrompdf.com/split-excel): split one sheet into separate workbooks, one per value in a chosen column
+
+## More
+
+- [Pricing](https://excelfrompdf.com/pricing): Free and Pro plans compared
+- [Blog](https://excelfrompdf.com/blog): guides to PDF and spreadsheet work
+- [Privacy policy](https://excelfrompdf.com/privacy)
+- [Contact](https://excelfrompdf.com/contact)

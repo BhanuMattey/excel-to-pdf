@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender-routes.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test:blog": "tsx --test tests/blog.test.tsx",

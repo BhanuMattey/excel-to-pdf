@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { toolGuides } from '../content/toolGuides'
+import { breadcrumbs, faqPage, howTo, webApplication } from '../lib/schema'
 import SEO from '../components/SEO'
 import ToolShell from '../components/shared/ToolShell'
 import ProgressBar from '../components/upload/ProgressBar'
@@ -29,6 +31,7 @@ interface SplitResult {
 }
 
 const SplitExcelPage = () => {
+  const guide = toolGuides['/split-excel']
   const [files, setFiles] = useState<FileConfig[]>([])
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -216,17 +219,15 @@ const SplitExcelPage = () => {
   return (
     <>
       <SEO
-        title="Split Excel File Online Free — ExcelFromPDF"
-        description="Split large Excel files by sheet or row count. Download individual sheets as separate .xlsx files. Free, no signup needed."
+        title={guide.seoTitle}
+        description={guide.metaDescription}
         canonical="/split-excel"
-        schema={{
-          '@type': 'SoftwareApplication',
-          name: 'Split Excel File',
-          applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Any',
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          description: 'Split large Excel files by sheet or row count.',
-        }}
+        schema={[
+          webApplication({ name: guide.appName, path: '/split-excel', description: guide.metaDescription }),
+          howTo('/split-excel', guide.howToTitle, guide.steps),
+          faqPage('/split-excel', guide.faqs),
+          breadcrumbs([['Home', '/'], ['Split Excel', '/split-excel']]),
+        ]}
       />
       <ToolShell
         title="Split Excel by any column."

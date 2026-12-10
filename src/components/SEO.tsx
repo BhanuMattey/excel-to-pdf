@@ -1,7 +1,7 @@
 import { Helmet } from '../lib/helmet'
 
-const SITE_NAME = 'ExcelFromPDF'
-const SITE_URL = 'https://excelfrompdf.com'
+export const SITE_NAME = 'ExcelFromPDF'
+export const SITE_URL = 'https://excelfrompdf.com'
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`
 
 interface SEOProps {
@@ -10,7 +10,8 @@ interface SEOProps {
   canonical?: string
   ogImage?: string
   ogType?: 'website' | 'article'
-  schema?: object
+  /** One schema.org object, or several that are emitted together as an @graph. */
+  schema?: object | object[]
   noindex?: boolean
 }
 
@@ -42,6 +43,7 @@ export default function SEO({
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:site_name" content={SITE_NAME} />
+      <meta property="og:locale" content="en_US" />
 
       {/* Twitter Card */}
       <meta name="twitter:card" content="summary_large_image" />
@@ -52,7 +54,9 @@ export default function SEO({
       {/* JSON-LD Structured Data */}
       {schema && (
         <script type="application/ld+json">
-          {JSON.stringify({ '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c')}
+          {JSON.stringify(Array.isArray(schema)
+            ? { '@context': 'https://schema.org', '@graph': schema }
+            : { '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c')}
         </script>
       )}
     </Helmet>

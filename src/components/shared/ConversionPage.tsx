@@ -3,7 +3,10 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useDropzone } from 'react-dropzone'
 import { ArrowUpFromLine, Check, FileUp, Download, FileText, Loader2, RotateCcw, X } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useLocation } from 'react-router-dom'
 import SEO from '../SEO'
+import { toolGuides } from '../../content/toolGuides'
+import { breadcrumbs, faqPage, howTo, webApplication } from '../../lib/schema'
 import ToolShell from './ToolShell'
 import ProgressBar from '../upload/ProgressBar'
 import { downloadBlob, PlanLimitError } from '../../services/api'
@@ -63,6 +66,8 @@ const ConversionPage = ({
   accept,
   maxSizeMB = 5,
 }: ConversionPageProps) => {
+  const { pathname } = useLocation()
+  const guide = toolGuides[pathname]
   const [files, setFiles] = useState<File[]>([])
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -200,18 +205,21 @@ const ConversionPage = ({
 
   return (
     <>
-      <SEO
-        title={`${title} Online Free — ExcelFromPDF`}
-        description={description}
-        schema={{
-          '@type': 'SoftwareApplication',
-          name: title,
-          applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Any',
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          description,
-        }}
-      />
+      {guide ? (
+        <SEO
+          title={guide.seoTitle}
+          description={guide.metaDescription}
+          canonical={pathname}
+          schema={[
+            webApplication({ name: guide.appName, path: pathname, description: guide.metaDescription }),
+            howTo(pathname, guide.howToTitle, guide.steps),
+            faqPage(pathname, guide.faqs),
+            breadcrumbs([['Home', '/'], [title, pathname]]),
+          ]}
+        />
+      ) : (
+        <SEO title={`${title} Online Free`} description={description} canonical={pathname} />
+      )}
       <ToolShell title={title} description={description} facts={facts} footRight={`${ACCEPTS[fileType].split(',')[0]} in, .${outputLabel} out`}>
         <div {...getRootProps({ className: `dropzone${isDragActive ? ' is-drag' : ''}${processing ? ' is-busy' : ''}`, onClick: () => { if (!processing) open() } })}>
           <input {...getInputProps()} aria-label={`${fileLabel} files`} />

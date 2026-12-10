@@ -31,26 +31,52 @@ function DeferredAnalytics() {
   )
 }
 
-const AppProviders = lazy(() => import('./AppProviders'))
-const LoginPage = lazy(() => import('./pages/LoginPage'))
-const SignupPage = lazy(() => import('./pages/SignupPage'))
-const ProtectedDashboardRoute = lazy(() => import('./pages/ProtectedDashboardRoute'))
-const PricingPage = lazy(() => import('./pages/PricingPage'))
-const CheckoutPage = lazy(() => import('./pages/CheckoutPage'))
-const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
-const TermsPage = lazy(() => import('./pages/TermsPage'))
-const DeleteAccountPage = lazy(() => import('./pages/DeleteAccountPage'))
-const ContactPage = lazy(() => import('./pages/ContactPage'))
-const BlogPage = lazy(() => import('./pages/BlogPage'))
-const BlogPostPage = lazy(() => import('./pages/BlogPostPage'))
-const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
-const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
-const AutoCorrectPage = lazy(() => import('./pages/AutoCorrectPage'))
-const AutoDeskewPage = lazy(() => import('./pages/AutoDeskewPage'))
-const SplitExcelPage = lazy(() => import('./pages/SplitExcelPage'))
-const ExcelToPdfPage = lazy(() => import('./pages/ExcelToPdfPage'))
-const PdfToWordPage = lazy(() => import('./pages/PdfToWordPage'))
-const WordToPdfPage = lazy(() => import('./pages/WordToPdfPage'))
+// A lazy page that can also be loaded ahead of rendering. main.tsx preloads
+// the current route when the page was prerendered, so React replaces the
+// prerendered HTML with the same page instead of flashing the spinner.
+type PageModule = { default: React.ComponentType<any> }
+function lazyPage(load: () => Promise<PageModule>) {
+  let loaded: React.ComponentType<any> | null = null
+  const preload = () => load().then((m) => { loaded = m.default; return m })
+  const Lazy = lazy(preload)
+  const Page = (props: any) => (loaded ? React.createElement(loaded, props) : <Lazy {...props} />)
+  return Object.assign(Page, { preload })
+}
+
+const AppProviders = lazyPage(() => import('./AppProviders'))
+const LoginPage = lazyPage(() => import('./pages/LoginPage'))
+const SignupPage = lazyPage(() => import('./pages/SignupPage'))
+const ProtectedDashboardRoute = lazyPage(() => import('./pages/ProtectedDashboardRoute'))
+const PricingPage = lazyPage(() => import('./pages/PricingPage'))
+const CheckoutPage = lazyPage(() => import('./pages/CheckoutPage'))
+const PrivacyPage = lazyPage(() => import('./pages/PrivacyPage'))
+const TermsPage = lazyPage(() => import('./pages/TermsPage'))
+const DeleteAccountPage = lazyPage(() => import('./pages/DeleteAccountPage'))
+const ContactPage = lazyPage(() => import('./pages/ContactPage'))
+const BlogPage = lazyPage(() => import('./pages/BlogPage'))
+const BlogPostPage = lazyPage(() => import('./pages/BlogPostPage'))
+const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'))
+const ResetPasswordPage = lazyPage(() => import('./pages/ResetPasswordPage'))
+const AutoCorrectPage = lazyPage(() => import('./pages/AutoCorrectPage'))
+const AutoDeskewPage = lazyPage(() => import('./pages/AutoDeskewPage'))
+const SplitExcelPage = lazyPage(() => import('./pages/SplitExcelPage'))
+const ExcelToPdfPage = lazyPage(() => import('./pages/ExcelToPdfPage'))
+const PdfToWordPage = lazyPage(() => import('./pages/PdfToWordPage'))
+const WordToPdfPage = lazyPage(() => import('./pages/WordToPdfPage'))
+
+const routePages: Record<string, { preload: () => Promise<unknown> }> = {
+  '/blog': BlogPage, '/pricing': PricingPage, '/privacy': PrivacyPage, '/terms': TermsPage,
+  '/delete-account': DeleteAccountPage, '/contact': ContactPage, '/auto-correct': AutoCorrectPage,
+  '/auto-deskew': AutoDeskewPage, '/excel-to-pdf': ExcelToPdfPage, '/pdf-to-word': PdfToWordPage,
+  '/word-to-pdf': WordToPdfPage, '/split-excel': SplitExcelPage,
+}
+
+/** Loads the code a prerendered route needs, so the first client render matches it. */
+export function preloadRoute(pathname: string): Promise<unknown> {
+  const page = pathname.startsWith('/blog/') ? BlogPostPage : routePages[pathname]
+  if (!page) return Promise.resolve()
+  return Promise.all([page.preload(), pathname.startsWith('/blog') ? null : AppProviders.preload()])
+}
 
 const withProviders = (element: React.ReactNode) => (
   <AppProviders>{element}</AppProviders>

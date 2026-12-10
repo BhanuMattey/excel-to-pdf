@@ -1,4 +1,4 @@
-import React, { lazy, useEffect } from 'react'
+import React, { lazy, Suspense, useEffect } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { PlanProvider, usePlan } from './context/PlanContext'
@@ -14,7 +14,13 @@ function PlanSyncBridge() {
 
 function AuthPromptBridge() {
   const { showAuthPrompt, usagePromptType, closeAuthPrompt } = useAuth()
-  return <AuthPromptModal isOpen={showAuthPrompt} onClose={closeAuthPrompt} type={usagePromptType ?? 'auth'} />
+  // Load the modal only once it is needed, and never let it hold up the page.
+  if (!showAuthPrompt) return null
+  return (
+    <Suspense fallback={null}>
+      <AuthPromptModal isOpen={showAuthPrompt} onClose={closeAuthPrompt} type={usagePromptType ?? 'auth'} />
+    </Suspense>
+  )
 }
 
 const AppProviders = ({ children }: { children: React.ReactNode }) => (

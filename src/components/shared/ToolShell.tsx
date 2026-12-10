@@ -4,6 +4,8 @@ import { motion } from 'framer-motion'
 import { Navbar, Footer } from '../layout'
 import { toolItems } from '../layout/toolItems'
 import { loadGsap, prefersReducedMotion } from '../../lib/motion'
+import { toolGuides } from '../../content/toolGuides'
+import ToolGuideSection from './ToolGuideSection'
 
 interface ToolShellProps {
   title: string
@@ -21,6 +23,7 @@ const ease = [0.16, 1, 0.3, 1] as const
 const ToolShell = ({ title, description, facts, footLeft = 'Files deleted after 24 hours', footRight, children }: ToolShellProps) => {
   const { pathname } = useLocation()
   const others = toolItems.filter((t) => t.path !== pathname)
+  const guide = toolGuides[pathname]
   const listRef = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
@@ -80,6 +83,8 @@ const ToolShell = ({ title, description, facts, footLeft = 'Files deleted after 
             </div>
           </motion.section>
         </div>
+
+        {guide && <ToolGuideSection guide={guide} />}
 
         <section className="other-tools" aria-labelledby="other-tools-title">
           <h2 id="other-tools-title" className="t-head">Other tools</h2>

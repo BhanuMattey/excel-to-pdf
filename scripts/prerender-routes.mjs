@@ -1,0 +1,112 @@
+// Runs after `vite build` and `vite build --ssr src/entry-server.tsx`.
+// Writes a full HTML page for every public route into dist/ (served by Vercel
+// before the SPA rewrite, see cleanUrls in vercel.json) and dist/sitemap.xml.
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const dist = join(root, 'dist')
+const ssrEntry = join(root, 'dist-ssr', 'entry-server.js')
+const SITE_URL = 'https://excelfrompdf.com'
+const today = new Date().toISOString().slice(0, 10)
+
+// Public, indexable pages. lastmod: change the date when the page's content changes.
+const STATIC_ROUTES = [
+  { path: '/', priority: '1.0', changefreq: 'weekly', lastmod: '2026-12-10' },
+  { path: '/excel-to-pdf', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
+  { path: '/pdf-to-word', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
+  { path: '/word-to-pdf', priority: '0.9', changefreq: 'monthly', lastmod: '2026-12-10' },
+  { path: '/split-excel', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-10' },
+  { path: '/auto-correct', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-10' },
+  { path: '/auto-deskew', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-10' },
+  { path: '/pricing', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-10' },
+  { path: '/blog', priority: '0.7', changefreq: 'daily', lastmod: today },
+  { path: '/contact', priority: '0.4', changefreq: 'yearly', lastmod: '2026-06-14' },
+  { path: '/privacy', priority: '0.3', changefreq: 'yearly', lastmod: '2026-06-14' },
+  { path: '/terms', priority: '0.3', changefreq: 'yearly', lastmod: '2026-06-14' },
+  { path: '/delete-account', priority: '0.2', changefreq: 'yearly', lastmod: '2026-12-09' },
+]
+
+const { render, handleBlogRequest } = await import(pathToFileURL(ssrEntry).href)
+const template = readFileSync(join(dist, 'index.html'), 'utf8')
+const shellPattern = /<!-- app-shell:start -->[\s\S]*?<!-- app-shell:end -->/
+if (!shellPattern.test(template)) throw new Error('index.html is missing the app-shell markers')
+
+// Drop the homepage's own head tags; each page brings its own through Helmet.
+const baseHead = template
+  .replace(/\s*<title>[\s\S]*?<\/title>/, '')
+  .replace(/\s*<(meta|link|script)\b[^>]*\bdata-rh="true"[^>]*?(\/>|>(?:[\s\S]*?<\/script>)?)/g, '')
+
+const escapeJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
+
+function page(route, html, head, seed) {
+  const seedScript = Object.keys(seed).length ? `<script>window.__BLOG_SEED__=${escapeJson(seed)}</script>\n    ` : ''
+  return baseHead
+    .replace('</head>', `    ${head}\n  </head>`)
+    .replace(shellPattern, () => `<!-- app-shell:start -->\n    ${seedScript}<div id="root" data-route="${route}">${html}</div>\n    <!-- app-shell:end -->`)
+}
+
+function outFile(route) {
+  return route === '/' ? join(dist, 'index.html') : join(dist, `${route.slice(1)}.html`)
+}
+
+async function write(route, seed = {}) {
+  const { html, head } = await render(route, seed)
+  if (!head.includes('rel="canonical"')) throw new Error(`${route} rendered without a canonical link`)
+  const file = outFile(route)
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, page(route, html, head, seed))
+}
+
+// Blog: every published post, fetched from Sanity. A Sanity outage must not
+// fail the deploy, so blog pages then fall back to client rendering.
+async function blogData() {
+  const seeds = { '/blog': {} }
+  const posts = []
+  try {
+    for (let pageNo = 1; pageNo <= 100; pageNo++) {
+      const res = await handleBlogRequest('GET', `/api/blog?page=${pageNo}`)
+      if (res.status !== 200) throw new Error(`listing page ${pageNo}: ${res.status}`)
+      if (pageNo === 1) seeds['/blog'] = { 'page=1': res.body }
+      posts.push(...res.body.posts)
+      if (!res.body.hasNextPage) break
+    }
+    for (const summary of posts) {
+      const query = new URLSearchParams({ slug: summary.slug }).toString()
+      const res = await handleBlogRequest('GET', `/api/blog?${query}`)
+      if (res.status === 200) seeds[`/blog/${summary.slug}`] = { [query]: res.body }
+    }
+  } catch (error) {
+    console.warn(`[prerender] Blog skipped, it will render in the browser: ${error.message}`)
+    return { seeds: {}, posts: [] }
+  }
+  return { seeds, posts: posts.filter((p) => seeds[`/blog/${p.slug}`]) }
+}
+
+const blog = await blogData()
+for (const { path } of STATIC_ROUTES) {
+  if (path === '/blog' && !blog.seeds['/blog']) continue
+  await write(path, blog.seeds[path] ?? {})
+}
+for (const post of blog.posts) await write(`/blog/${post.slug}`, blog.seeds[`/blog/${post.slug}`])
+
+const urls = [
+  ...STATIC_ROUTES.map((r) => ({ loc: `${SITE_URL}${r.path === '/' ? '/' : r.path}`, ...r })),
+  ...blog.posts.map((p) => ({
+    loc: `${SITE_URL}/blog/${p.slug}`, lastmod: (p.updatedAt || p.publishedAt || today).slice(0, 10), changefreq: 'monthly', priority: '0.6',
+  })),
+]
+writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${u.lastmod}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`).join('\n')}
+</urlset>
+`)
+
+rmSync(join(root, 'dist-ssr'), { recursive: true, force: true })
+console.log(`[prerender] ${STATIC_ROUTES.length} pages, ${blog.posts.length} blog posts, sitemap with ${urls.length} URLs.`)

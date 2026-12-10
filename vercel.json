@@ -19,12 +19,19 @@
       ]
     },
     {
-      "source": "/((?!blog(?:/|$)).*)",
+      "source": "/(dashboard|checkout|login|signup|forgot-password|reset-password|profile)(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex" }
       ]
     }
   ],
+  "cleanUrls": true,
   "rewrites": [
     {
       "source": "/api/blog",

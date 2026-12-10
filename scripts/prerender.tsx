@@ -11,5 +11,5 @@ const template = readFileSync(indexPath, 'utf8')
 const shellPattern = /<!-- app-shell:start -->[\s\S]*?<!-- app-shell:end -->/
 if (!shellPattern.test(template)) throw new Error('Landing shell markers are missing from index.html')
 const shell = renderToString(<HelmetProvider><StaticRouter location="/"><LandingPage /></StaticRouter></HelmetProvider>)
-writeFileSync(indexPath, template.replace(shellPattern, () => `<!-- app-shell:start -->\n    <div id="root">${shell}</div>\n    <!-- app-shell:end -->`))
+writeFileSync(indexPath, template.replace(shellPattern, () => `<!-- app-shell:start -->\n    <div id="root" data-route="/">${shell}</div>\n    <!-- app-shell:end -->`))
 console.log('Landing first paint updated from React components.')

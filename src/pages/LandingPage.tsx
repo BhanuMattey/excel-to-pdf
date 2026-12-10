@@ -8,11 +8,32 @@ import Stage from '../components/home/Stage'
 import Capabilities, { type BlockId, type CapsState } from '../components/home/Capabilities'
 import Showcase from '../components/home/Showcase'
 import ToolSheet from '../components/home/ToolSheet'
-import Answers from '../components/home/Answers'
+import Answers, { ANSWERS } from '../components/home/Answers'
+import { faqPage, organization, webApplication, website } from '../lib/schema'
 import Closing from '../components/home/Closing'
 import PlanFields, { type BillingCycle } from '../components/shared/PlanFields'
 import type { StageView } from '../components/home/stage/data'
 import { useCurrency } from '../hooks/useCurrency'
+
+const HOME_DESCRIPTION = 'Convert PDF to Excel online for free. Bank statements, invoices and scanned tables become editable .xlsx files with real numbers. No signup; deleted in 24 hours.'
+
+const homeSchema = [
+  organization(),
+  website(),
+  webApplication({
+    name: 'ExcelFromPDF PDF to Excel Converter',
+    path: '/',
+    description: HOME_DESCRIPTION,
+    featureList: [
+      'Convert PDF tables to editable Excel (.xlsx)',
+      'OCR for scanned and photographed PDFs',
+      'One sheet per page, or all pages on one sheet',
+      'Amounts, currency and percentages kept as numbers',
+      'Files deleted from the server within 24 hours',
+    ],
+  }),
+  faqPage('/', ANSWERS),
+]
 
 const LandingPage = () => {
   const navigate = useNavigate()
@@ -36,7 +57,7 @@ const LandingPage = () => {
 
   return (
     <main className="landing">
-      <SEO title="Free PDF to Excel Converter Online" description="Convert PDF tables to editable Excel files in seconds. Free, no signup needed. Files are deleted within 24 hours." canonical="/" />
+      <SEO title="Free PDF to Excel Converter Online" description={HOME_DESCRIPTION} canonical="/" schema={homeSchema} />
       <div className="split">
         <div className="split-read">
           <PublicNavbar />
