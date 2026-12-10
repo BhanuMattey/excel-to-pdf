@@ -5,7 +5,9 @@ import { authBaseUrl } from './auth-url'
 const neonAuthUrl = authBaseUrl()
 const neonDataApiUrl = import.meta.env.VITE_NEON_DATA_API_URL
 
-if (!neonAuthUrl) {
+// The prerender step runs this module in Node, where a build without the auth
+// env (such as a preview) must still finish: there the client is simply absent.
+if (!neonAuthUrl && typeof window !== 'undefined') {
   throw new Error('Missing VITE_NEON_AUTH_URL')
 }
 
@@ -15,7 +17,7 @@ const authAdapter = BetterAuthReactAdapter({
   },
 })
 
-export const neon = neonDataApiUrl
+export const neon = neonDataApiUrl && neonAuthUrl
   ? createClient({
     auth: {
       adapter: authAdapter,
