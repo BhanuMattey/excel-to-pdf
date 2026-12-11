@@ -64,10 +64,11 @@ function outFile(route) {
   return route === '/' ? join(dist, 'index.html') : join(dist, `${route.slice(1)}.html`)
 }
 
-async function write(route, seed = {}) {
+async function write(route, seed = {}, file = outFile(route)) {
   const { html, head } = await render(route, seed)
-  if (!head.includes('rel="canonical"')) throw new Error(`${route} rendered without a canonical link`)
-  const file = outFile(route)
+  const notFound = route === '/404'
+  if (!notFound && !head.includes('rel="canonical"')) throw new Error(`${route} rendered without a canonical link`)
+  if (notFound && !head.includes('noindex')) throw new Error('the 404 page rendered without noindex')
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, page(route, html, head, seed))
 }
@@ -103,6 +104,8 @@ for (const { path } of STATIC_ROUTES) {
   await write(path, blog.seeds[path] ?? {})
 }
 for (const post of blog.posts) await write(`/blog/${post.slug}`, blog.seeds[`/blog/${post.slug}`])
+// Vercel serves dist/404.html, with a 404 status, for any address that matches no file or rewrite.
+await write('/404', {}, join(dist, '404.html'))
 
 const urls = [
   ...STATIC_ROUTES.map((r) => ({ loc: `${SITE_URL}${r.path === '/' ? '/' : r.path}`, ...r })),

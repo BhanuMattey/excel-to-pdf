@@ -32,6 +32,7 @@
     }
   ],
   "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/((?!api(?:/|$)).*)",
@@ -58,7 +59,11 @@
       "destination": "/api/neon-auth?path=:path*"
     },
     {
-      "source": "/((?!api(?:/|$)).*)",
+      "source": "/(dashboard|checkout|login|signup|forgot-password|reset-password|profile)",
+      "destination": "/"
+    },
+    {
+      "source": "/blog/:slug",
       "destination": "/"
     }
   ]

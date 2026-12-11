@@ -74,6 +74,7 @@ const JpgToPdfPage = lazyPage(() => import('./pages/JpgToPdfPage'))
 const CsvToExcelPage = lazyPage(() => import('./pages/CsvToExcelPage'))
 const MergeExcelPage = lazyPage(() => import('./pages/MergeExcelPage'))
 const ToolsPage = lazyPage(() => import('./pages/ToolsPage'))
+const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'))
 
 // The tools added in December 2026, by path. Free ones run in the browser.
 const newToolPages: Record<string, ReturnType<typeof lazyPage>> = {
@@ -90,6 +91,7 @@ const routePages: Record<string, { preload: () => Promise<unknown> }> = {
   '/word-to-pdf': WordToPdfPage, '/split-excel': SplitExcelPage,
   ...Object.fromEntries(bankStatementPaths.map((p) => [p, BankStatementPage])),
   ...newToolPages,
+  '/404': NotFoundPage,
 }
 
 /** Loads the code a prerendered route needs, so the first client render matches it. */
@@ -139,6 +141,7 @@ function App() {
           ))}
           <Route path="/dashboard" element={withProviders(<ProtectedDashboardRoute />)} />
           <Route path="/profile" element={<Navigate to="/dashboard#profile" replace />} />
+          <Route path="*" element={withProviders(<NotFoundPage />)} />
         </Routes>
       </Suspense>
       <DeferredAnalytics />
