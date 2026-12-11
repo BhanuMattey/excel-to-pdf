@@ -13,6 +13,7 @@ const Hero = forwardRef<HTMLElement>((_, outerRef) => {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
       tl.set('.hero-reveal', { opacity: 1 })
+        .fromTo('.t-eyebrow', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7 }, 0)
         .fromTo('.h1-line > span', { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.09 }, 0)
         .fromTo('.hero-sub', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.85 }, 0.25)
         .fromTo('.hero-convert', { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.9 }, 0.35)
@@ -28,6 +29,7 @@ const Hero = forwardRef<HTMLElement>((_, outerRef) => {
 
   return (
     <section id="convert" ref={setRefs} className="hero read-pad" aria-labelledby="hero-title">
+      <p className="t-eyebrow hero-reveal">Free to try, no signup needed</p>
       <h1 id="hero-title" className="t-display hero-reveal">
         <span className="h1-line"><span>PDF tables,</span></span>
         <span className="h1-line"><span>back in Excel.</span></span>

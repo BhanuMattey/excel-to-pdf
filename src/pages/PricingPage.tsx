@@ -225,22 +225,29 @@ const PricingPage = () => {
         </section>
 
         <section className="answers" aria-labelledby="pricing-faq-title">
-          <h2 id="pricing-faq-title" className="t-head">Before you choose.</h2>
-          <div className="answers-text">
+          <div className="answers-side">
+            <h2 id="pricing-faq-title" className="t-head">Before you choose.</h2>
+          </div>
+          <div className="answers-list">
             {faqs.map((f) => (
-              <p key={f.question}><strong>{f.question}</strong> {f.answer}</p>
+              <div className="answers-item" key={f.question}>
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </div>
             ))}
           </div>
         </section>
 
-        <section className="closing" aria-labelledby="pricing-closing-title">
-          <h2 id="pricing-closing-title" className="sr-only-text">Choose a plan</h2>
-          <p>Keep converting for free, or move to Pro when PDFs turn up every week.</p>
+        <section className="closing on-field" aria-labelledby="pricing-closing-title">
+          <div>
+            <h2 id="pricing-closing-title" className="t-head">Choose a plan</h2>
+            <p>Keep converting for free, or move to Pro when PDFs turn up every week.</p>
+          </div>
           <div className="closing-actions">
-            <motion.button type="button" whileTap={{ scale: 0.97 }} className="btn btn-accent btn-small" onClick={() => handlePlanSelect('pro', billingCycle)} disabled={isProLoading}>
+            <motion.button type="button" whileTap={{ scale: 0.97 }} className="btn btn-lime" onClick={() => handlePlanSelect('pro', billingCycle)} disabled={isProLoading}>
               {isProLoading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null} Upgrade to Pro
             </motion.button>
-            <button type="button" className="text-link" style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit' }} onClick={() => navigate(user ? '/dashboard' : '/signup')}>
+            <button type="button" className="closing-link" style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit', fontWeight: 600 }} onClick={() => navigate(user ? '/dashboard' : '/signup')}>
               Continue on Free
             </button>
           </div>

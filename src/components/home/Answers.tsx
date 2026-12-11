@@ -1,4 +1,5 @@
 import React, { useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { useReveal } from './useReveal'
 
 export const ANSWERS: [string, string][] = [
@@ -17,17 +18,16 @@ const Answers = () => {
   useReveal(ref)
   return (
     <section ref={ref} className="answers" aria-labelledby="answers-title" id="faq">
-      <div className="answers-side">
-        <h2 id="answers-title" className="t-head" data-reveal>Questions, answered.</h2>
-        <figure className="answers-figure" data-reveal>
-          <img src="/images/ledger.webp" width={900} height={1413} loading="lazy" decoding="async"
-            alt="The cloth cover of a bound accounts ledger with a paper label reading Ledger" />
-          <figcaption>Accounts ledger, Embassy Cake Shop, 1935–38. Museums Victoria.</figcaption>
-        </figure>
+      <div className="answers-side" data-reveal>
+        <h2 id="answers-title" className="t-head">Questions, answered.</h2>
+        <p className="t-body t-muted">Something else? <Link to="/contact" className="text-link">Write to us</Link> and a person replies within 12 hours.</p>
       </div>
-      <div className="answers-text" data-reveal="rows">
+      <div className="answers-list" data-reveal="rows">
         {ANSWERS.map(([q, a]) => (
-          <p key={q}><strong>{q}</strong> {a}</p>
+          <div className="answers-item" key={q}>
+            <h3>{q}</h3>
+            <p>{a}</p>
+          </div>
         ))}
       </div>
     </section>

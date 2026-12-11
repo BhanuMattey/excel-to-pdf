@@ -4,9 +4,9 @@ description: "Enforce the Swiss Editorial design system (with the ExcelFromPDF b
 ---
 
 <!-- unslop:start -->
-# unslop · Swiss Editorial
+# unslop · Stripe Atmospheric
 
-High-contrast editorial typography on warm paper, with exposed twelve-column grids, crisp rules, and a disciplined signal-red accent.
+Refined slate neutrals and crisp white elevation over a cool atmospheric canvas, with high-trust cobalt actions and micro-shadow depth.
 
 These rules are mandatory whenever you create, refactor, or review frontend code. Preserve product behavior and content while enforcing this visual system. Do not substitute a generic component-library theme for these tokens.
 
@@ -23,20 +23,20 @@ These rules are mandatory whenever you create, refactor, or review frontend code
 
 | Semantic token | Value |
 | --- | --- |
-| background | `#f3f0e8` |
-| surface | `#faf8f2` |
-| surface-elevated | `#fffdf8` |
-| text | `#1c1b18` |
-| text-muted | `#68635b` |
-| border | `#c8c1b4` |
-| accent | `#a83228` |
-| accent-text | `#fffaf2` |
-| interactive | `#e2dccf` |
-| success | `#18794e` |
-| warning | `#9a6700` |
-| danger | `#a83228` |
-| info | `#315b78` |
-| focus | `#a83228` |
+| background | `#f6f9fc` |
+| surface | `#fbfdff` |
+| surface-elevated | `#ffffff` |
+| text | `#0a2540` |
+| text-muted | `#425466` |
+| border | `#d9e2ec` |
+| accent | `#635bff` |
+| accent-text | `#ffffff` |
+| interactive | `#e8eef5` |
+| success | `#0e805f` |
+| warning | `#9c6200` |
+| danger | `#c92a4a` |
+| info | `#0570de` |
+| focus | `#635bff` |
 
 - Page color scheme: **light**.
 - Never invent raw hex, RGB, HSL, or opacity values when a semantic token exists.
@@ -46,21 +46,21 @@ These rules are mandatory whenever you create, refactor, or review frontend code
 
 ## 3. Typography contract
 
-Display stack: `Source Serif 4, Georgia, Times New Roman, serif`
-Body stack: `Inter, Helvetica Neue, Arial, sans-serif`
-Monospace stack: `IBM Plex Mono, SFMono-Regular, Consolas, monospace`
-Display tracking: `-0.035em`; body tracking: `0`.
+Display stack: `Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif`
+Body stack: `Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif`
+Monospace stack: `SFMono-Regular, Consolas, Liberation Mono, monospace`
+Display tracking: `-0.04em`; body tracking: `-0.008em`.
 
 | Scale step | Size |
 | --- | --- |
 | xs | `0.75rem` |
 | sm | `0.875rem` |
-| base | `1.0625rem` |
+| base | `1rem` |
 | lg | `1.125rem` |
 | xl | `1.25rem` |
 | 2xl | `1.5rem` |
 | 3xl | `clamp(1.75rem, 2.4vw, 2.25rem)` |
-| 4xl | `clamp(2.25rem, 5vw, 4rem)` |
+| 4xl | `clamp(2.25rem, 5vw, 3.5rem)` |
 
 Available weights: regular 400, medium 500, semibold 600, bold 700.
 - Display headings require tight tracking, deliberate line-height, balanced wrapping, and a constrained measure.
@@ -72,7 +72,7 @@ Available weights: regular 400, medium 500, semibold 600, bold 700.
 
 - Base spacing grid: **4px**.
 - Allowed spacing stops: **0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64px**.
-- Content maximum: **1320px**; grid: **12 columns**; gap: **24px**; inline inset: **32px**.
+- Content maximum: **1240px**; grid: **12 columns**; gap: **24px**; inline inset: **32px**.
 - Default border width: **1px**.
 - No same-element spacing or radius utility conflicts. Responsive changes must use explicit responsive variants.
 - Group related controls with smaller gaps and separate regions with larger gaps; do not distribute everything evenly by default.
@@ -80,86 +80,86 @@ Available weights: regular 400, medium 500, semibold 600, bold 700.
 
 | Radius token | Value |
 | --- | --- |
-| sm | `0px` |
-| md | `2px` |
-| lg | `4px` |
-| xl | `8px` |
+| sm | `6px` |
+| md | `8px` |
+| lg | `12px` |
+| xl | `16px` |
 | full | `9999px` |
 
 ## 5. Elevation and material
 
 | Elevation token | Value |
 | --- | --- |
-| sm | `0 1px 0 rgba(28,27,24,0.08)` |
-| md | `0 8px 24px rgba(28,27,24,0.08)` |
-| lg | `0 20px 48px rgba(28,27,24,0.12)` |
+| sm | `0 1px 1px rgba(10,37,64,0.04), 0 2px 4px rgba(10,37,64,0.04)` |
+| md | `0 4px 12px rgba(10,37,64,0.08), 0 1px 2px rgba(10,37,64,0.06)` |
+| lg | `0 16px 40px rgba(10,37,64,0.12), 0 2px 6px rgba(10,37,64,0.06)` |
 
 - Anchor elevated surfaces with the border token. Never add raw `shadow-xl`/`shadow-2xl` without an intentional border and layered elevation decision.
 - Do not stack multiple elevated cards inside one another. Prefer whitespace and hairline separators for ordinary grouping.
 
 ## 6. Motion contract
 
-- Duration: `180ms`; easing: `cubic-bezier(0.22, 1, 0.36, 1)`.
+- Duration: `180ms`; easing: `cubic-bezier(0.2,0.8,0.2,1)`.
 - Spring: mass 0.8, stiffness 320, damping 28.
 - Animate only properties that communicate causality. Prefer transform and opacity; avoid layout thrashing.
 - Under `prefers-reduced-motion: reduce`, remove spatial and ambient motion and preserve immediate state feedback.
 
 ## 7. Preset-specific laws
 
-1. Lead with editorial hierarchy: display serif for narrative and grotesk or mono for controls and metadata.
-2. Expose the twelve-column grid through aligned rules rather than decorative containers.
-3. Keep article measure between 58ch and 72ch; captions may be narrower but never full viewport width.
-4. Use warm paper, ink, and one signal-red action color; do not add gradient illustration.
-5. Separate stories with 1px rules and generous white space instead of floating every section in a card.
-6. Set display lines at 0.95–1.05 and body copy at 1.55–1.7.
-7. Use asymmetric spans such as 7/5 or 8/4 to avoid generic centered hero compositions.
-8. Align folios, timestamps, and numeric indexes with tabular figures.
-9. Keep corners nearly square; rounding must never soften the editorial grid.
-10. Motion is limited to restrained underline, reveal, and selection feedback within 180ms.
+1. Use the cool canvas for atmosphere and opaque white surfaces for reading and transactional work.
+2. Layer two small shadows rather than one diffuse oversized shadow.
+3. Cobalt identifies actions and links; slate carries layout and typography.
+4. Keep forms in aligned single columns with persistent labels and explicit error text.
+5. Use 8px and 12px radii for controls and cards; avoid bubble-like large sections.
+6. Data visualizations must retain semantic meaning without relying on hue alone.
+7. Use an asymmetric product composition with one dominant workflow, not three interchangeable cards.
+8. Display financial values in tabular figures with currency and sign semantics.
+9. Keep body measure below 72ch and heading line-height between 1.0 and 1.15.
+10. Transitions target color, opacity, and transform only, with reduced-motion alternatives.
 
 ## 8. CSS token source of truth
 
-Use these variables directly or map them once into Tailwind, CSS Modules, styled-components, or the host design system. Do not create a second competing token scale. For Tailwind v4 @theme plus :root and .dark variables, run `npx -y unslop-mcp export-tokens --preset swiss-editorial --out tokens.css`.
+Use these variables directly or map them once into Tailwind, CSS Modules, styled-components, or the host design system. Do not create a second competing token scale. For Tailwind v4 @theme plus :root and .dark variables, run `npx -y unslop-mcp export-tokens --preset stripe-atmospheric --out tokens.css`.
 
 ```css
 :root {
   color-scheme: light;
-  --unslop-color-background: #f3f0e8;
-  --unslop-color-surface: #faf8f2;
-  --unslop-color-surface-elevated: #fffdf8;
-  --unslop-color-text: #1c1b18;
-  --unslop-color-text-muted: #68635b;
-  --unslop-color-border: #c8c1b4;
-  --unslop-color-accent: #a83228;
-  --unslop-color-accent-text: #fffaf2;
-  --unslop-color-interactive: #e2dccf;
-  --unslop-color-success: #18794e;
-  --unslop-color-warning: #9a6700;
-  --unslop-color-danger: #a83228;
-  --unslop-color-info: #315b78;
-  --unslop-color-focus: #a83228;
-  --unslop-font-sans: Inter, Helvetica Neue, Arial, sans-serif;
-  --unslop-font-display: Source Serif 4, Georgia, Times New Roman, serif;
-  --unslop-font-body: Inter, Helvetica Neue, Arial, sans-serif;
-  --unslop-font-mono: IBM Plex Mono, SFMono-Regular, Consolas, monospace;
+  --unslop-color-background: #f6f9fc;
+  --unslop-color-surface: #fbfdff;
+  --unslop-color-surface-elevated: #ffffff;
+  --unslop-color-text: #0a2540;
+  --unslop-color-text-muted: #425466;
+  --unslop-color-border: #d9e2ec;
+  --unslop-color-accent: #635bff;
+  --unslop-color-accent-text: #ffffff;
+  --unslop-color-interactive: #e8eef5;
+  --unslop-color-success: #0e805f;
+  --unslop-color-warning: #9c6200;
+  --unslop-color-danger: #c92a4a;
+  --unslop-color-info: #0570de;
+  --unslop-color-focus: #635bff;
+  --unslop-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+  --unslop-font-display: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+  --unslop-font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+  --unslop-font-mono: SFMono-Regular, Consolas, Liberation Mono, monospace;
   --unslop-text-xs: 0.75rem;
   --unslop-text-sm: 0.875rem;
-  --unslop-text-base: 1.0625rem;
+  --unslop-text-base: 1rem;
   --unslop-text-lg: 1.125rem;
   --unslop-text-xl: 1.25rem;
   --unslop-text-2xl: 1.5rem;
   --unslop-text-3xl: clamp(1.75rem, 2.4vw, 2.25rem);
-  --unslop-text-4xl: clamp(2.25rem, 5vw, 4rem);
-  --unslop-tracking-display: -0.035em;
-  --unslop-tracking-body: 0;
-  --unslop-radius-sm: 0px;
-  --unslop-radius-md: 2px;
-  --unslop-radius-lg: 4px;
-  --unslop-radius-xl: 8px;
+  --unslop-text-4xl: clamp(2.25rem, 5vw, 3.5rem);
+  --unslop-tracking-display: -0.04em;
+  --unslop-tracking-body: -0.008em;
+  --unslop-radius-sm: 6px;
+  --unslop-radius-md: 8px;
+  --unslop-radius-lg: 12px;
+  --unslop-radius-xl: 16px;
   --unslop-radius-full: 9999px;
-  --unslop-shadow-sm: 0 1px 0 rgba(28,27,24,0.08);
-  --unslop-shadow-md: 0 8px 24px rgba(28,27,24,0.08);
-  --unslop-shadow-lg: 0 20px 48px rgba(28,27,24,0.12);
+  --unslop-shadow-sm: 0 1px 1px rgba(10,37,64,0.04), 0 2px 4px rgba(10,37,64,0.04);
+  --unslop-shadow-md: 0 4px 12px rgba(10,37,64,0.08), 0 1px 2px rgba(10,37,64,0.06);
+  --unslop-shadow-lg: 0 16px 40px rgba(10,37,64,0.12), 0 2px 6px rgba(10,37,64,0.06);
   --unslop-space-0: 0px;
   --unslop-space-4: 4px;
   --unslop-space-8: 8px;
@@ -172,8 +172,8 @@ Use these variables directly or map them once into Tailwind, CSS Modules, styled
   --unslop-space-48: 48px;
   --unslop-space-64: 64px;
   --unslop-duration: 180ms;
-  --unslop-easing: cubic-bezier(0.22, 1, 0.36, 1);
-  --unslop-content-max: 1320px;
+  --unslop-easing: cubic-bezier(0.2,0.8,0.2,1);
+  --unslop-content-max: 1240px;
   --unslop-border-width: 1px;
   --unslop-grid-gap: 24px;
   --unslop-content-inset: 32px;

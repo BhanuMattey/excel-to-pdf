@@ -89,12 +89,7 @@ const LandingPage = () => {
         <Answers />
         <Closing />
       </div>
-      <Footer credits={<>
-        Pictures: <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Typists_(3334094680).jpg">Typists</a> by Lewis W. Hine, George Eastman House, no known copyright restrictions, via Wikimedia Commons;{' '}
-        <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Comptometer_adding_machine_-_Ridai_Museum_of_Modern_Science,_Tokyo_-_DSC07532.JPG">Comptometer adding machine</a> by Daderot, CC0, via Wikimedia Commons;{' '}
-        <a className="text-link" href="https://collections.museumsvictoria.com.au/items/1346936">Accounts Ledger, The Embassy Cake Shop, 1935–1938</a>, Museums Victoria,{' '}
-        <a className="text-link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-      </>} />
+      <Footer />
     </main>
   )
 }

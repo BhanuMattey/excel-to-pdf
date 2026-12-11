@@ -7,7 +7,7 @@
 .blog-intro h1 { margin: 0; font-family: var(--font-display); font-size: clamp(3.25rem, 7vw, 6.25rem); font-weight: 600; line-height: 1; letter-spacing: var(--tracking-display); }
 .blog-intro h1 span { color: var(--accent); }
 .blog-intro-text { max-width: 570px; margin: 28px 0 0; font-size: var(--step-lead); color: var(--muted); }
-.blog-toolbar { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-block: 24px; border-block: 1px solid #c2c4bb; }
+.blog-toolbar { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-block: 24px; border-block: 1px solid var(--border); }
 .blog-filter { display: flex; align-items: center; gap: 16px; }
 .blog-filter label { font-size: .875rem; color: var(--muted); }
 .blog-filter select { appearance: none; padding: 12px 42px 12px 16px; min-height: 48px; max-width: 250px; border: none; border-radius: var(--radius-sm); font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230c0e0d' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
@@ -86,10 +86,10 @@
 .blog-prose figcaption { color: var(--muted); font-size: .875rem; text-align: center; margin-top: 8px; }
 .blog-table-wrap { overflow-x: auto; margin-block: 32px; }
 .blog-prose table { border-collapse: collapse; min-width: 100%; font-size: 1rem; }
-.blog-prose th, .blog-prose td { border: 1px solid #bfc2b8; text-align: left; padding: 12px 16px; min-width: 100px; }
+.blog-prose th, .blog-prose td { border: 1px solid var(--border); text-align: left; padding: 12px 16px; min-width: 100px; }
 .blog-prose th { background: var(--paper); }
 .blog-prose td p, .blog-prose th p { margin: 0; }
-.blog-prose hr { border: 0; border-top: 1px solid #bfc2b8; margin-block: 40px; }
+.blog-prose hr { border: 0; border-top: 1px solid var(--border); margin-block: 40px; }
 .blog-author { padding: 28px; border-radius: var(--radius); background: var(--paper); margin-top: 48px; }
 .blog-author .blog-eyebrow { margin-bottom: 10px; color: var(--muted); }
 .blog-author h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; margin: 0; }

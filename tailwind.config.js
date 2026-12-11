@@ -25,31 +25,32 @@ export default {
           50: '#eef5ef', 100: '#dcebdf', 200: '#b9d8c0', 300: '#8dbf99', 400: '#5da06f',
           500: '#2f7f4f', 600: '#17603f', 700: '#134f34', 800: '#0f3f2a', 900: '#0b2e1f',
         },
-        // Warm neutrals that sit on the paper ground instead of Tailwind's cool greys.
+        // Cool green-tinted neutrals that match the canvas (--bg #f4f7f6) and white cards.
         gray: {
-          50: '#ebeae6', 100: '#e2e0da', 200: '#d6d3cc', 300: '#c6c0b4', 400: '#9c978d',
-          // 500 is the muted text step: 5.3:1 on the page ground, 4.7:1 on raised surfaces.
-          500: '#5e5a53', 600: '#55534d', 700: '#3b3935', 800: '#252422', 900: '#161614', 950: '#0c0e0d',
+          50: '#f4f7f6', 100: '#e8eeec', 200: '#dbe3e0', 300: '#c3cfca', 400: '#8a9893',
+          // 500 is the muted text step, AA on the canvas, on white and on gray-100.
+          500: '#55635e', 600: '#4a5853', 700: '#34413c', 800: '#1f2a26', 900: '#141e1a', 950: '#0f1c17',
         },
         lime: { 300: '#d4f490', 400: '#c2e874' },
       },
       fontFamily: {
         sans: ['"General Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['"Source Serif 4"', 'Georgia', '"Times New Roman"', 'serif'],
+        display: ['"General Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
-      // Editorial geometry: nearly square. Pills and avatars keep rounded-full.
+      // Soft geometry: 8px controls, 12px cards, 16px panels. Pills and avatars keep rounded-full.
       borderRadius: {
-        sm: '2px', DEFAULT: '4px', md: '4px', lg: '4px', xl: '8px', '2xl': '8px', '3xl': '8px',
+        sm: '6px', DEFAULT: '8px', md: '8px', lg: '8px', xl: '12px', '2xl': '16px', '3xl': '16px',
       },
+      // Two small layered shadows, never one large diffuse one.
       boxShadow: {
-        sm: '0 1px 0 rgba(12, 14, 13, 0.08)',
-        DEFAULT: '0 1px 0 rgba(12, 14, 13, 0.08)',
-        md: '0 8px 24px rgba(12, 14, 13, 0.08)',
-        lg: '0 8px 24px rgba(12, 14, 13, 0.08)',
-        xl: '0 20px 48px rgba(12, 14, 13, 0.12)',
-        '2xl': '0 20px 48px rgba(12, 14, 13, 0.12)',
-        'soft': '0 2px 15px -3px rgba(12, 14, 13, 0.07), 0 10px 20px -2px rgba(12, 14, 13, 0.04)',
-        'card': '0 1px 2px rgba(12, 14, 13, 0.04)',
+        sm: '0 1px 1px rgba(15, 28, 23, 0.04), 0 2px 4px rgba(15, 28, 23, 0.04)',
+        DEFAULT: '0 1px 1px rgba(15, 28, 23, 0.04), 0 2px 4px rgba(15, 28, 23, 0.04)',
+        md: '0 4px 12px rgba(15, 28, 23, 0.08), 0 1px 2px rgba(15, 28, 23, 0.06)',
+        lg: '0 4px 12px rgba(15, 28, 23, 0.08), 0 1px 2px rgba(15, 28, 23, 0.06)',
+        xl: '0 16px 40px rgba(15, 28, 23, 0.12), 0 2px 6px rgba(15, 28, 23, 0.06)',
+        '2xl': '0 16px 40px rgba(15, 28, 23, 0.12), 0 2px 6px rgba(15, 28, 23, 0.06)',
+        'soft': '0 4px 12px rgba(15, 28, 23, 0.08), 0 1px 2px rgba(15, 28, 23, 0.06)',
+        'card': '0 1px 1px rgba(15, 28, 23, 0.04), 0 2px 4px rgba(15, 28, 23, 0.04)',
         'upload': '0 0 0 3px rgba(23, 96, 63, 0.14)',
       },
     },

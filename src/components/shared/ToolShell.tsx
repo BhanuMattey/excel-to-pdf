@@ -19,7 +19,7 @@ interface ToolShellProps {
 const ease = [0.16, 1, 0.3, 1] as const
 
 // The frame every tool page shares: what the tool does on the left, the
-// workspace on a deep green field on the right, the other tools below.
+// workspace in a white card on the right, the other tools below.
 const ToolShell = ({ title, description, facts, footLeft = 'Files deleted after 24 hours', footRight, children }: ToolShellProps) => {
   const { pathname } = useLocation()
   const others = toolItems.filter((t) => t.path !== pathname)
@@ -70,7 +70,7 @@ const ToolShell = ({ title, description, facts, footLeft = 'Files deleted after 
           </motion.section>
 
           <motion.section
-            className="tool-work on-field"
+            className="tool-work"
             aria-label="Workspace"
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
