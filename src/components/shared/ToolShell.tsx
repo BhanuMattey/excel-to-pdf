@@ -13,6 +13,8 @@ interface ToolShellProps {
   facts: [string, string][]
   footLeft?: string
   footRight?: string
+  /** Free tools run in the browser; Pro tools use the conversion servers. */
+  tier?: 'free' | 'pro'
   children: React.ReactNode
 }
 
@@ -20,7 +22,9 @@ const ease = [0.16, 1, 0.3, 1] as const
 
 // The frame every tool page shares: what the tool does on the left, the
 // workspace in a white card on the right, the other tools below.
-const ToolShell = ({ title, description, facts, footLeft = 'Files deleted after 24 hours', footRight, children }: ToolShellProps) => {
+const TIER_LABEL = { free: 'Free tool, no signup', pro: 'Pro tool, free to try' } as const
+
+const ToolShell = ({ title, description, facts, footLeft = 'Files deleted after 24 hours', footRight, tier = 'pro', children }: ToolShellProps) => {
   const { pathname } = useLocation()
   const others = toolItems.filter((t) => t.path !== pathname)
   const guide = toolGuides[pathname]
@@ -56,6 +60,9 @@ const ToolShell = ({ title, description, facts, footLeft = 'Files deleted after 
             animate="show"
             variants={{ show: { transition: { staggerChildren: 0.08 } } }}
           >
+            <motion.p className={`t-eyebrow tier-${tier}`} variants={{ hide: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } }}>
+              {TIER_LABEL[tier]}
+            </motion.p>
             <motion.h1 id="tool-title" className="t-head" variants={{ hide: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease } } }}>
               {title}
             </motion.h1>

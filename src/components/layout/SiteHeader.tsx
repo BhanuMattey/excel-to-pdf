@@ -15,24 +15,29 @@ const ease = [0.16, 1, 0.3, 1] as const
 
 const ToolRows = ({ onPick, current }: { onPick: () => void; current: string }) => (
   <>
-    {toolGroups.map((group) => (
-      <div className="tools-menu-group" key={group}>
-        <p>{group}</p>
-        {toolItems.filter((t) => t.group === group).map((tool) => (
-          <Link
-            key={tool.id}
-            to={tool.path}
-            onClick={onPick}
-            className={`tool-row${current === tool.path ? ' is-current' : ''}`}
-            aria-current={current === tool.path ? 'page' : undefined}
-          >
-            <strong>{tool.title}</strong>
-            <span className="tool-formats">{tool.formats}</span>
-            <span className="tool-desc">{tool.description}</span>
-          </Link>
-        ))}
-      </div>
-    ))}
+    <div className="tools-menu-groups">
+      {toolGroups.map((group) => (
+        <div className="tools-menu-group" key={group}>
+          <p>{group}</p>
+          {toolItems.filter((t) => t.group === group).map((tool) => (
+            <Link
+              key={tool.id}
+              to={tool.path}
+              onClick={onPick}
+              className={`tool-row${current === tool.path ? ' is-current' : ''}`}
+              aria-current={current === tool.path ? 'page' : undefined}
+            >
+              <strong>{tool.title}</strong>
+              {tool.tier === 'free' && <span className="tier-tag">Free</span>}
+            </Link>
+          ))}
+        </div>
+      ))}
+    </div>
+    <p className="tools-menu-foot">
+      <span className="tier-tag">Free</span> tools run in your browser with no limit. The rest are free to try and unlimited on Pro.{' '}
+      <Link to="/pricing" onClick={onPick} className="text-link">See pricing</Link>
+    </p>
   </>
 )
 
@@ -84,7 +89,7 @@ const SiteHeader = ({ signedIn, onSignOut, sticky = false }: SiteHeaderProps) =>
         <nav className="site-header-links" aria-label="Main">
           <div
             ref={toolsRef}
-            style={{ position: 'relative' }}
+            className="tools-anchor"
             onMouseEnter={() => {
               if (!openRef.current) hoverOpenedAt.current = Date.now()
               openRef.current = true
@@ -109,9 +114,9 @@ const SiteHeader = ({ signedIn, onSignOut, sticky = false }: SiteHeaderProps) =>
                 <motion.div
                   id="tools-menu"
                   className="tools-menu"
-                  initial={{ opacity: 0, y: -8, x: '-50%', scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, x: '-50%', scale: 1 }}
-                  exit={{ opacity: 0, y: -6, x: '-50%', scale: 0.98, transition: { duration: 0.15 } }}
+                  initial={{ opacity: 0, y: -8, scale: 0.99 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.99, transition: { duration: 0.15 } }}
                   transition={{ duration: 0.35, ease }}
                   style={{ transformOrigin: 'top center' }}
                 >

@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import BrowserTool, { bytesOf } from '../components/shared/BrowserTool'
+import { XLSX_BLOB } from '../tools/browserFiles'
+import type { MergeMode } from '../tools/sheetTools'
+
+const MergeExcelPage = () => {
+  const [mode, setMode] = useState<MergeMode>('stack')
+  const [sharedHeader, setSharedHeader] = useState(true)
+
+  return (
+    <BrowserTool
+      title="Merge Excel Files"
+      description="Combine workbooks into one: stack the rows of monthly files into a single table, or keep each sheet side by side. Nothing is uploaded."
+      accept={{
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+        'application/vnd.ms-excel': ['.xls'],
+        'application/vnd.ms-excel.sheet.macroEnabled.12': ['.xlsm'],
+        'text/csv': ['.csv'],
+      }}
+      fileLabel="Excel"
+      formats=".xlsx in, .xlsx out"
+      facts={[
+        ['Accepts', 'Two or more .xlsx, .xls, .xlsm or .csv files'],
+        ['Returns', 'One .xlsx workbook'],
+        ['Limit', 'None: free, no account, as often as you like'],
+        ['Privacy', 'Files never leave this device'],
+      ]}
+      minFiles={2}
+      orderable
+      actionLabel="Merge files"
+      busyLabel="Merging"
+      process={async (files) => {
+        const { mergeWorkbooks } = await import('../tools/sheetTools')
+        const inputs = await Promise.all(files.map(async (f) => ({ name: f.name, data: await bytesOf(f) })))
+        return [{ blob: XLSX_BLOB(mergeWorkbooks(inputs, mode, sharedHeader)), name: 'merged.xlsx' }]
+      }}
+    >
+      {() => (
+        <>
+          <fieldset className="layout-choice">
+            <legend>How to merge</legend>
+            <div className="layout-options">
+              <label><input type="radio" name="merge-mode" checked={mode === 'stack'} onChange={() => setMode('stack')} /> <span>Stack rows into one sheet</span></label>
+              <label><input type="radio" name="merge-mode" checked={mode === 'sheets'} onChange={() => setMode('sheets')} /> <span>Keep every sheet</span></label>
+            </div>
+          </fieldset>
+          {mode === 'stack' ? (
+            <label className="layout-choice" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--step-small)' }}>
+              <input type="checkbox" checked={sharedHeader} onChange={(e) => setSharedHeader(e.target.checked)} style={{ width: 17, height: 17, accentColor: 'var(--accent)' }} />
+              The files share a header row (keep it once and add a Source file column)
+            </label>
+          ) : null}
+          <p className="opt-hint" style={{ margin: 0 }}>
+            {mode === 'stack' ? 'Uses the first sheet of each file, in the order listed above.' : 'Each sheet is named after the file it came from.'}
+          </p>
+        </>
+      )}
+    </BrowserTool>
+  )
+}
+
+export default MergeExcelPage

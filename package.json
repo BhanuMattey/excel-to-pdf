@@ -22,7 +22,8 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "predev": "tsx scripts/prerender.tsx",
-    "prebuild": "tsx scripts/prerender.tsx"
+    "prebuild": "tsx scripts/prerender.tsx",
+    "test:tools": "tsx --test tests/tools.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1057.0",

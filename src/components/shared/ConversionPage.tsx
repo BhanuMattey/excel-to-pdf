@@ -24,23 +24,27 @@ interface ConversionPageProps {
   color?: 'purple' | 'green' | 'blue'
   serviceCall: (files: File[], onProgress: (pct: number) => void) => Promise<{ jobId: string; blob: Blob }[]>
   getOutputName: (name: string) => string
-  fileType?: 'pdf' | 'excel' | 'word'
+  fileType?: 'pdf' | 'excel' | 'word' | 'image'
   accept?: Record<string, string[]>
   maxSizeMB?: number
+  /** Replaces the default facts list beside the title. */
+  facts?: [string, string][]
 }
 
 const ACCEPTS = {
   pdf: '.pdf',
   excel: '.xlsx, .xls, .xlsm',
   word: '.docx, .doc, .rtf, .odt',
+  image: '.jpg, .png, .webp',
 } as const
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-const FILE_LABELS = { pdf: 'PDF', excel: 'Excel', word: 'Word' } as const
+const FILE_LABELS = { pdf: 'PDF', excel: 'Excel', word: 'Word', image: 'image' } as const
 
-const DEFAULT_ACCEPT: Record<'pdf' | 'excel' | 'word', Record<string, string[]>> = {
+const DEFAULT_ACCEPT: Record<'pdf' | 'excel' | 'word' | 'image', Record<string, string[]>> = {
   pdf: { 'application/pdf': ['.pdf'] },
+  image: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] },
   excel: {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
     'application/vnd.ms-excel': ['.xls'],
@@ -65,6 +69,7 @@ const ConversionPage = ({
   fileType = 'pdf',
   accept,
   maxSizeMB = 5,
+  facts: factsOverride,
 }: ConversionPageProps) => {
   const { pathname } = useLocation()
   const guide = toolGuides[pathname]
@@ -194,8 +199,8 @@ const ConversionPage = ({
   }
 
   const totalSize = files.reduce((sum, f) => sum + f.size, 0)
-  const outputLabel = getOutputName(`file.${fileType === 'excel' ? 'xlsx' : fileType === 'word' ? 'docx' : 'pdf'}`).split('.').pop()
-  const facts: [string, string][] = [
+  const outputLabel = getOutputName(`file.${fileType === 'excel' ? 'xlsx' : fileType === 'word' ? 'docx' : fileType === 'image' ? 'jpg' : 'pdf'}`).split('.').pop()
+  const facts: [string, string][] = factsOverride ?? [
     ['Accepts', ACCEPTS[fileType]],
     ['Returns', `.${outputLabel}`],
     ['Free', fileType === 'pdf' ? `Up to 5 pages and ${maxSizeMB} MB a file` : `Up to ${maxSizeMB} MB a file`],

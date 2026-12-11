@@ -4,6 +4,7 @@
 
 import { ACCOUNT, FREE_OFFICE, FREE_PDF, KEPT } from './facts'
 import { bankGuides } from './bankStatements'
+import { moreToolGuides } from './moreToolGuides'
 
 export interface ToolGuide {
   /** <title>, without the brand suffix. Lead with the phrase people search for. */
@@ -159,4 +160,5 @@ export const toolGuides: Record<string, ToolGuide> = {
     ],
   },
   ...bankGuides,
+  ...moreToolGuides,
 }

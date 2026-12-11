@@ -65,6 +65,21 @@ const ExcelToPdfPage = lazyPage(() => import('./pages/ExcelToPdfPage'))
 const PdfToWordPage = lazyPage(() => import('./pages/PdfToWordPage'))
 const WordToPdfPage = lazyPage(() => import('./pages/WordToPdfPage'))
 const BankStatementPage = lazyPage(() => import('./pages/BankStatementPage'))
+const InvoiceToExcelPage = lazyPage(() => import('./pages/InvoiceToExcelPage'))
+const ImageToExcelPage = lazyPage(() => import('./pages/ImageToExcelPage'))
+const PdfToCsvPage = lazyPage(() => import('./pages/PdfToCsvPage'))
+const MergePdfPage = lazyPage(() => import('./pages/MergePdfPage'))
+const SplitPdfPage = lazyPage(() => import('./pages/SplitPdfPage'))
+const JpgToPdfPage = lazyPage(() => import('./pages/JpgToPdfPage'))
+const CsvToExcelPage = lazyPage(() => import('./pages/CsvToExcelPage'))
+const MergeExcelPage = lazyPage(() => import('./pages/MergeExcelPage'))
+
+// The tools added in December 2026, by path. Free ones run in the browser.
+const newToolPages: Record<string, ReturnType<typeof lazyPage>> = {
+  '/invoice-to-excel': InvoiceToExcelPage, '/image-to-excel': ImageToExcelPage, '/pdf-to-csv': PdfToCsvPage,
+  '/merge-pdf': MergePdfPage, '/split-pdf': SplitPdfPage, '/jpg-to-pdf': JpgToPdfPage,
+  '/csv-to-excel': CsvToExcelPage, '/merge-excel': MergeExcelPage,
+}
 
 const routePages: Record<string, { preload: () => Promise<unknown> }> = {
   '/blog': BlogPage, '/pricing': PricingPage, '/privacy': PrivacyPage, '/terms': TermsPage,
@@ -72,6 +87,7 @@ const routePages: Record<string, { preload: () => Promise<unknown> }> = {
   '/auto-deskew': AutoDeskewPage, '/excel-to-pdf': ExcelToPdfPage, '/pdf-to-word': PdfToWordPage,
   '/word-to-pdf': WordToPdfPage, '/split-excel': SplitExcelPage,
   ...Object.fromEntries(bankStatementPaths.map((p) => [p, BankStatementPage])),
+  ...newToolPages,
 }
 
 /** Loads the code a prerendered route needs, so the first client render matches it. */
@@ -116,6 +132,9 @@ function App() {
           <Route path="/pdf-to-word" element={withProviders(<PdfToWordPage />)} />
           <Route path="/word-to-pdf" element={withProviders(<WordToPdfPage />)} />
           <Route path="/split-excel" element={withProviders(<SplitExcelPage />)} />
+          {Object.entries(newToolPages).map(([p, Page]) => (
+            <Route key={p} path={p} element={withProviders(<Page />)} />
+          ))}
           <Route path="/dashboard" element={withProviders(<ProtectedDashboardRoute />)} />
           <Route path="/profile" element={<Navigate to="/dashboard#profile" replace />} />
         </Routes>

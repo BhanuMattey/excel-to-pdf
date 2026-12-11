@@ -26,7 +26,7 @@ export const website = () => ({
   inLanguage: 'en',
 })
 
-export const webApplication = (opts: { name: string; path: string; description: string; featureList?: string[] }) => ({
+export const webApplication = (opts: { name: string; path: string; description: string; featureList?: string[]; freeOnly?: boolean }) => ({
   '@type': 'WebApplication',
   '@id': `${SITE_URL}${opts.path}#app`,
   name: opts.name,
@@ -38,7 +38,7 @@ export const webApplication = (opts: { name: string; path: string; description: 
   isAccessibleForFree: true,
   publisher: { '@id': ORG_ID },
   ...(opts.featureList ? { featureList: opts.featureList } : {}),
-  offers: [
+  offers: opts.freeOnly ? [{ '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'INR' }] : [
     { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'INR' },
     { '@type': 'Offer', name: 'Pro, monthly', price: String(PRICES.INR.monthly), priceCurrency: 'INR' },
     { '@type': 'Offer', name: 'Pro, monthly', price: String(PRICES.USD.monthly), priceCurrency: 'USD' },
