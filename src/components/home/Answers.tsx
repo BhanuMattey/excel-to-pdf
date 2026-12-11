@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useReveal } from './useReveal'
 
@@ -14,22 +14,37 @@ export const ANSWERS: [string, string][] = [
   ['How do I pay, and can I stop?', 'Pro is paid through Razorpay, monthly or yearly. Cancel from your dashboard whenever you like; Pro stays on until the end of the period you paid for.'],
 ]
 
+// Questions on the left, the chosen answer large on the right. On a phone the
+// answer opens under its question instead.
 const Answers = () => {
   const ref = useRef<HTMLElement>(null)
+  const [open, setOpen] = useState(0)
   useReveal(ref)
   return (
     <section ref={ref} className="answers" aria-labelledby="answers-title" id="faq">
       <div className="answers-side" data-reveal>
         <h2 id="answers-title" className="t-head">Questions, answered.</h2>
-        <p className="t-body t-muted">Something else? <Link to="/contact" className="text-link">Write to us</Link> and a person replies within 12 hours.</p>
+        <p className="t-body">Something else? <Link to="/contact" className="text-link">Write to us</Link> and a person replies within 12 hours.</p>
       </div>
-      <div className="answers-list" data-reveal="rows">
-        {ANSWERS.map(([q, a]) => (
-          <div className="answers-item" key={q}>
-            <h3>{q}</h3>
-            <p>{a}</p>
-          </div>
+      <ul className="faq-questions" data-reveal="rows">
+        {ANSWERS.map(([q, a], i) => (
+          <li key={q}>
+            <button
+              type="button"
+              className="faq-q"
+              aria-expanded={open === i}
+              aria-controls={`faq-answer-${i}`}
+              onClick={() => setOpen(i)}
+              onFocus={() => setOpen(i)}
+            >
+              {q}
+            </button>
+            <p id={`faq-answer-${i}`} className="faq-inline" hidden={open !== i}>{a}</p>
+          </li>
         ))}
+      </ul>
+      <div className="faq-pane" aria-hidden="true">
+        <p key={open} className="faq-pane-text">{ANSWERS[open][1]}</p>
       </div>
     </section>
   )

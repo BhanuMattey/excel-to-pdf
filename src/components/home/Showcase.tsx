@@ -117,7 +117,7 @@ const Plate = ({ k }: { k: SampleKey }) => {
         data-ui
         variants={{ hide: { opacity: 0, y: -24, rotate: -5 }, show: { opacity: 1, y: 0, rotate: -2.2, transition: { duration: 0.8, ease } }, leave: { opacity: 0, y: -16, transition: { duration: 0.2 } } }}
       >
-        <h4>{s.pdf.title}</h4>
+        <p className="frag-title">{s.pdf.title}</p>
         <div className="frag-meta">{s.pdf.meta}</div>
         <table>
           <thead><tr>{s.pdf.head.map((h, i) => <th key={h} className={s.pdf.num[i] ? 'num' : undefined}>{h}</th>)}</tr></thead>

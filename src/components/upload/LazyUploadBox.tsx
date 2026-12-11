@@ -16,7 +16,7 @@ const LazyUploadBox = () => {
   const load = useCallback(() => setReady(true), [])
 
   const placeholder = (interactive: boolean) => (
-    <div className="converter">
+    <div className="converter" data-ui>
       <div
         className="dropzone"
         onClick={interactive ? () => { setOpenOnLoad(true); load() } : undefined}

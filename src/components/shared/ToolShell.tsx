@@ -60,14 +60,14 @@ const ToolShell = ({ title, description, facts, footLeft = 'Files deleted after 
             animate="show"
             variants={{ show: { transition: { staggerChildren: 0.08 } } }}
           >
-            <motion.p className={`t-eyebrow tier-${tier}`} variants={{ hide: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } }}>
-              {TIER_LABEL[tier]}
-            </motion.p>
             <motion.h1 id="tool-title" className="t-head" variants={{ hide: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease } } }}>
               {title}
             </motion.h1>
             <motion.p className="tool-desc" variants={{ hide: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } } }}>
               {description}
+            </motion.p>
+            <motion.p className="tool-tier" variants={{ hide: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } } }}>
+              <span className={`tier-tag${tier === 'pro' ? ' is-pro' : ''}`}>{tier === 'free' ? 'Free' : 'Pro'}</span> {TIER_LABEL[tier]}
             </motion.p>
             <motion.ul className="tool-facts" variants={{ hide: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } } }}>
               {facts.map(([k, v]) => (

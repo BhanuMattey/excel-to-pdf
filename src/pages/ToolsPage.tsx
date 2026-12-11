@@ -51,7 +51,7 @@ const ToolsPage = () => {
           </p>
         </section>
         <section className="tools-section" style={{ marginTop: 0 }} aria-label="Tools">
-          <ToolDirectory groupHeading="h2" initialFilter={initial} />
+          <ToolDirectory initialFilter={initial} />
         </section>
       </main>
       <Footer />

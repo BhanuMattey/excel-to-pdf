@@ -16,15 +16,14 @@ const NotFoundPage = () => (
     <Navbar />
     <main>
       <section className="page-title" aria-labelledby="not-found-title">
-        <p className="t-eyebrow">404</p>
         <h1 id="not-found-title" className="t-display" style={{ maxWidth: '14ch' }}>This page is not here.</h1>
         <p>
-          The link may be old or mistyped. Start a conversion from the <Link to="/" className="text-link">home page</Link>,
+          Error 404: the link may be old or mistyped. Start a conversion from the <Link to="/" className="text-link">home page</Link>,
           or open one of the tools below.
         </p>
       </section>
       <section className="tools-section" style={{ marginTop: 0 }} aria-label="Tools">
-        <ToolDirectory groupHeading="h2" />
+        <ToolDirectory />
       </section>
     </main>
     <Footer />

@@ -27,7 +27,7 @@ const captionFor = (view: StageView): [string, string] => {
 const Poster = () => (
   <div className="stage-poster" aria-hidden="true">
     <div className="frag-pdf" data-ui style={{ position: 'relative', left: 0, top: 0, width: 'min(78%, 440px)', transform: 'rotateX(16deg) rotateY(-10deg) rotateZ(-2deg)' }}>
-      <h4>Statement</h4>
+      <p className="frag-title">Statement</p>
       <div className="frag-meta">Harbor Supplies Ltd. · November 2026</div>
       <table>
         <thead><tr>{COLS.map((c) => <th key={c.key} className={c.align === 'right' ? 'num' : undefined}>{c.label}</th>)}</tr></thead>

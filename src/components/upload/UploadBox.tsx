@@ -101,7 +101,7 @@ const UploadBox = ({ openOnMount = false, sheetMode: sheetModeProp, onSheetMode 
     : `Free: up to 5 pages and ${formatFileSize(maxSize)} per file. Pro: up to 15 pages and 50 MB.`
 
   return (
-    <div className="converter">
+    <div className="converter" data-ui>
       <div
         {...getRootProps({
           className: `dropzone${isDragActive ? ' is-drag' : ''}${isIdle ? '' : ' is-busy'}`,

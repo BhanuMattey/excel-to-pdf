@@ -3,10 +3,7 @@ import ToolDirectory from '../shared/ToolDirectory'
 import { freeTools, toolItems } from '../layout/toolItems'
 import { useReveal } from './useReveal'
 
-const COUNT_WORDS: Record<number, string> = { 5: 'Five', 16: 'Sixteen' }
-const say = (n: number) => COUNT_WORDS[n] ?? String(n)
-
-// Every tool in one ledger, with what runs in the browser and what runs on our servers side by side.
+// Every tool as a row in one worksheet, with what runs in the browser and what runs on our servers.
 const ToolSheet = () => {
   const ref = useRef<HTMLElement>(null)
   useReveal(ref)
@@ -18,11 +15,11 @@ const ToolSheet = () => {
         intro={
           <div data-reveal>
             <h2 id="tools-title" className="t-head">
-              {say(toolItems.length)} tools. {say(freeTools.length)} never leave your browser.
+              Every tool, one sheet.
             </h2>
             <p className="t-body">
-              The tools that read tables with OCR or convert Office files run on our servers and are free to try.
-              The simple ones run on your own device, free for good.
+              {toolItems.length} tools for PDFs and spreadsheets. {freeTools.length} run in your browser and are free for good;
+              the {toolItems.length - freeTools.length} that read tables with OCR or convert Office files run on our servers.
             </p>
           </div>
         }
