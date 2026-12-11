@@ -53,7 +53,7 @@ const sections: LegalSection[] = [
     content: [
       'We use cookies and similar technologies to keep you logged in and remember your preferences.',
       "Your browser's local storage keeps a count of your recent free conversions so the site can show how many you have left. You can clear it at any time; the limits themselves are enforced on our servers.",
-      'Analytics cookies help us understand how people use the service so we can improve it.',
+      'We use Google Analytics 4 to count visits and see which pages and tools are used, so we can improve them. It sets its own cookies (named _ga) and receives your browser and device type, approximate location and the pages you visit. Google Analytics does not log or store IP addresses, and we never send it your name, email address or files.',
       'We do not use cookies for cross-site advertising or tracking.',
       'You can control cookies through your browser settings at any time.',
     ],
@@ -66,7 +66,7 @@ const sections: LegalSection[] = [
       'Neon Auth for authentication and session management.',
       'Razorpay for payment processing — we never store card details.',
       'Google Play Billing and RevenueCat for subscriptions bought in the FlowDocs Android app — we receive only your subscription status, never card details.',
-      'Analytics tools for aggregate usage insights — no personally identifiable data exported.',
+      'Google Analytics 4 (Google LLC) for aggregate usage statistics. You can opt out with Google\'s browser add-on at tools.google.com/dlpage/gaoptout.',
       'All third-party services operate under their own privacy policies and applicable data protection laws.',
     ],
   },
@@ -101,7 +101,7 @@ const PrivacyPage = () => (
       canonical: "/privacy",
     }}
     title="Privacy Policy"
-    updated="December 6, 2026"
+    updated="December 11, 2026"
     intro="At ExcelfromPDF, we take your privacy seriously. This policy describes how we collect, use, and protect your personal information when you use our service."
     sections={sections}
   />
