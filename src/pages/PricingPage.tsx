@@ -13,7 +13,8 @@ import { PRICES, formatPrice, planIdFor, type BillingCycle } from '../lib/pricin
 import { useCurrency } from '../hooks/useCurrency'
 
 const capabilityRows = [
-  { feature: 'PDF to Excel conversion', free: '5 conversions', pro: 'Unlimited' },
+  { feature: 'Browser tools: Merge PDF, Split PDF, JPG to PDF, CSV to Excel, Merge Excel', free: 'Unlimited, no account', pro: 'Unlimited' },
+  { feature: 'Server tools: PDF to Excel, bank statements, invoices, OCR, Office files', free: '5 conversions (3 a day without an account)', pro: 'Unlimited' },
   { feature: 'Scanned PDF OCR', free: 'Basic', pro: 'Advanced' },
   { feature: 'Pages per file', free: 'Up to 5', pro: 'Up to 15' },
   { feature: 'File size limit', free: '5 MB', pro: '50 MB' },
@@ -30,7 +31,11 @@ const reveal = {
 const faqs = [
   {
     question: 'Can I start without paying?',
-    answer: 'Yes. The Free plan gives you starter conversions so you can test real documents before upgrading.',
+    answer: 'Yes. The browser tools are free for good, and the Free plan gives you five conversions on the server tools so you can test real documents before upgrading.',
+  },
+  {
+    question: 'Which tools are free without a plan?',
+    answer: 'Merge PDF, Split PDF, JPG to PDF, CSV to Excel and Merge Excel run in your browser, so they are free for good with no limit and no account. The plans only apply to the tools that run on our servers.',
   },
   {
     question: 'What changes when I upgrade?',

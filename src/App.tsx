@@ -73,12 +73,14 @@ const SplitPdfPage = lazyPage(() => import('./pages/SplitPdfPage'))
 const JpgToPdfPage = lazyPage(() => import('./pages/JpgToPdfPage'))
 const CsvToExcelPage = lazyPage(() => import('./pages/CsvToExcelPage'))
 const MergeExcelPage = lazyPage(() => import('./pages/MergeExcelPage'))
+const ToolsPage = lazyPage(() => import('./pages/ToolsPage'))
 
 // The tools added in December 2026, by path. Free ones run in the browser.
 const newToolPages: Record<string, ReturnType<typeof lazyPage>> = {
   '/invoice-to-excel': InvoiceToExcelPage, '/image-to-excel': ImageToExcelPage, '/pdf-to-csv': PdfToCsvPage,
   '/merge-pdf': MergePdfPage, '/split-pdf': SplitPdfPage, '/jpg-to-pdf': JpgToPdfPage,
   '/csv-to-excel': CsvToExcelPage, '/merge-excel': MergeExcelPage,
+  '/tools': ToolsPage,
 }
 
 const routePages: Record<string, { preload: () => Promise<unknown> }> = {

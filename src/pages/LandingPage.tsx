@@ -30,6 +30,7 @@ const homeSchema = [
       'One sheet per page, or all pages on one sheet',
       'Amounts, currency and percentages kept as numbers',
       'Files deleted from the server within 24 hours',
+      'Free in-browser tools: merge and split PDFs, JPG to PDF, CSV to Excel, merge Excel files',
     ],
   }),
   faqPage('/', ANSWERS),
@@ -68,12 +69,12 @@ const LandingPage = () => {
       </div>
 
       <div>
-        <Showcase />
         <ToolSheet />
+        <Showcase />
         <section className="plans" aria-labelledby="plans-title" id="pricing">
           <div className="plans-head">
             <h2 id="plans-title" className="t-head">Pricing</h2>
-            <p className="t-body">Start on Free. Move to Pro when converting PDFs becomes part of the week.</p>
+            <p className="t-body">The browser tools are free for good. For the server tools, start on Free and move to Pro when PDFs become part of the week.</p>
           </div>
           <PlanFields
             cycle={cycle}

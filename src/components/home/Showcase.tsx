@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { useReveal } from './useReveal'
+import { toolItems } from '../layout/toolItems'
 
 // Three sample documents and the workbooks they become. Figures add up.
 const SAMPLES = {
@@ -204,7 +205,7 @@ const Showcase = () => {
         </div>
         <div className="showcase-actions" data-reveal>
           <a href="#convert" className="action-cell is-ink">Convert a PDF <ArrowRight size={18} aria-hidden="true" /></a>
-          <a href="#tools" className="action-cell is-tone">All seven tools <ArrowRight size={18} aria-hidden="true" /></a>
+          <a href="#tools" className="action-cell is-tone">All {toolItems.length} tools <ArrowRight size={18} aria-hidden="true" /></a>
         </div>
       </div>
     </section>

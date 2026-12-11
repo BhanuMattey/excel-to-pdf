@@ -1,38 +1,32 @@
 import React, { useRef } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
-import { toolItems } from '../layout/toolItems'
+import ToolDirectory from '../shared/ToolDirectory'
+import { freeTools, toolItems } from '../layout/toolItems'
 import { useReveal } from './useReveal'
 
-// Every tool as a card; the group it belongs to sits above its name.
+const COUNT_WORDS: Record<number, string> = { 5: 'Five', 16: 'Sixteen' }
+const say = (n: number) => COUNT_WORDS[n] ?? String(n)
+
+// Every tool in one ledger, with what runs in the browser and what runs on our servers side by side.
 const ToolSheet = () => {
   const ref = useRef<HTMLElement>(null)
   useReveal(ref)
 
   return (
-    <section ref={ref} id="tools" className="toolgrid" aria-labelledby="tools-title">
-      <div className="section-head" data-reveal>
-        <h2 id="tools-title" className="t-head">Seven tools, one workflow.</h2>
-        <p className="t-body t-muted">Each one works the same way: upload, convert, download. Free files go up to 5 pages and 5 MB; Pro takes 15 pages and 50 MB.</p>
-      </div>
-      <ul className="sheet-items toolgrid-list" data-reveal="rows">
-        {toolItems.map((tool) => {
-          const body = (
-            <>
-              <span className="group">{tool.group}</span>
-              <strong>{tool.title}</strong>
-              <span className="fmt">{tool.formats}</span>
-              <span className="desc">{tool.description}</span>
-              <ArrowRight size={16} className="go" aria-hidden="true" />
-            </>
-          )
-          return (
-            <li key={tool.id}>
-              {tool.path === '/' ? <a href="#convert">{body}</a> : <Link to={tool.path}>{body}</Link>}
-            </li>
-          )
-        })}
-      </ul>
+    <section ref={ref} id="tools" className="tools-section" aria-labelledby="tools-title">
+      <ToolDirectory
+        homeAnchor
+        intro={
+          <div data-reveal>
+            <h2 id="tools-title" className="t-head">
+              {say(toolItems.length)} tools. {say(freeTools.length)} never leave your browser.
+            </h2>
+            <p className="t-body">
+              The tools that read tables with OCR or convert Office files run on our servers and are free to try.
+              The simple ones run on your own device, free for good.
+            </p>
+          </div>
+        }
+      />
     </section>
   )
 }

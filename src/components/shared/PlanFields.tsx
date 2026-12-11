@@ -46,7 +46,7 @@ const PlanFields = ({ cycle, onCycle, currency, onCurrency, onFree, onPro, proLo
           <p className="plan-for">For trying it on the documents you have this week.</p>
           <p className="plan-includes t-body">
             Five conversions with a free account (three without one), files up to 5 pages and 5 MB,
-            standard table extraction and basic OCR for scans.
+            standard table extraction and basic OCR for scans. The five browser tools have no limit at all.
           </p>
         </div>
         <div className="plan-bottom">
@@ -77,7 +77,7 @@ const PlanFields = ({ cycle, onCycle, currency, onCurrency, onFree, onPro, proLo
           <p className="plan-includes t-body">
             <strong>Unlimited conversions</strong>, files up to <strong>15 pages and 50 MB</strong>, advanced OCR for
             scanned documents, merged cells and headers kept, your full conversion history with invoices, and
-            priority email support. Cancel any time from your dashboard.
+            priority email support, on every server tool. Cancel any time from your dashboard.
           </p>
         </div>
         <div className="plan-bottom">

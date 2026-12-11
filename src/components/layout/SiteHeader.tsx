@@ -36,6 +36,7 @@ const ToolRows = ({ onPick, current }: { onPick: () => void; current: string }) 
     </div>
     <p className="tools-menu-foot">
       <span className="tier-tag">Free</span> tools run in your browser with no limit. The rest are free to try and unlimited on Pro.{' '}
+      <Link to="/tools" onClick={onPick} className="text-link">All tools</Link>{' '}
       <Link to="/pricing" onClick={onPick} className="text-link">See pricing</Link>
     </p>
   </>

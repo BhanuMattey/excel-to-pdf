@@ -28,6 +28,7 @@ const STATIC_ROUTES = [
   { path: '/jpg-to-pdf', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-11' },
   { path: '/csv-to-excel', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-11' },
   { path: '/merge-excel', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-11' },
+  { path: '/tools', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-11' },
   { path: '/pricing', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-10' },
   { path: '/blog', priority: '0.7', changefreq: 'daily', lastmod: today },
   { path: '/contact', priority: '0.4', changefreq: 'yearly', lastmod: '2026-06-14' },
