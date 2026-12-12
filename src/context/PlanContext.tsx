@@ -49,16 +49,11 @@ export const PlanProvider = ({ children }: { children: React.ReactNode }) => {
       const data = await profileService.getBillingProfile(userId, email)
       const p = data.profile
 
-      // Pro = either profiles.plan === 'pro' OR there's a paid payment in the payments table
-      const hasPaidPayment = data.hasPaidPayment === true
-      const planFromPayment = data.latestPaidPayment?.plan_id
-      const planFromProfile = p?.plan
-
-      const isPaidUser = hasPaidPayment || planFromProfile === 'pro'
+      // The server decides: a paid period that has ended, a refund or a halted
+      // subscription all come back as 'free'.
+      const isPaidUser = p?.plan === 'pro'
       const plan: Plan = isPaidUser ? 'pro' : 'free'
-
-      // Use planId from profile, or fall back to latest paid payment's plan_id
-      const resolvedPlanId = p?.planId ?? planFromPayment ?? null
+      const resolvedPlanId = p?.planId ?? null
 
       setCurrentPlan(plan)
       setPlanProfile({

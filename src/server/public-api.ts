@@ -1,10 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { handleBlogRequest } from './blog.js'
 import { sendContactEmails } from './contact-email.js'
+import { handleRazorpayWebhook } from './razorpay.js'
 import { handleRevenueCatWebhook } from './revenuecat.js'
 
 // Public read/write endpoints share one function to fit the existing Hobby plan.
-// Vercel rewrites /api/blog, /api/contact and /api/revenuecat here with a fixed resource selector.
+// Vercel rewrites /api/blog, /api/contact, /api/razorpay and /api/revenuecat here with a fixed resource selector.
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.query.resource === 'blog') {
     const result = await handleBlogRequest(req.method, req.url || '/api/blog')
@@ -12,6 +13,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(result.status).json(result.body)
   }
   if (req.query.resource === 'revenuecat') return handleRevenueCatWebhook(req, res)
+  if (req.query.resource === 'razorpay') return handleRazorpayWebhook(req, res)
   if (req.query.resource !== 'contact') return res.status(404).json({ error: 'Not found' })
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 

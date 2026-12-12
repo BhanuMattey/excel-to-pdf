@@ -296,7 +296,10 @@ const DashboardPage = () => {
                       <p className="dash-callout">The subscription is cancelled. Pro stays on until {renewalDate ?? 'the end of the period you paid for'}.</p>
                     )}
                     {isPro && isPlayPlan && (
-                      <p className="dash-sub">Change or cancel it in the Play Store.</p>
+                      <p className="dash-sub">
+                        It was bought in the FlowDocs app, so change or cancel it in the{' '}
+                        <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">Play Store</a>.
+                      </p>
                     )}
 
                     <div className="dash-actions">
@@ -309,9 +312,6 @@ const DashboardPage = () => {
                         <button type="button" onClick={() => setShowCancelConfirm(true)} className="dash-action is-danger">
                           Cancel subscription
                         </button>
-                      )}
-                      {isPro && !planProfile?.subscriptionId && !isPlayPlan && (
-                        <Link to="/pricing" className="dash-action">Renew the plan</Link>
                       )}
                     </div>
                   </section>

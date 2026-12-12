@@ -55,6 +55,10 @@
       "destination": "/api/public?resource=revenuecat"
     },
     {
+      "source": "/api/razorpay",
+      "destination": "/api/public?resource=razorpay"
+    },
+    {
       "source": "/api/neon-auth/:path*",
       "destination": "/api/neon-auth?path=:path*"
     },

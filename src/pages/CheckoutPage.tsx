@@ -14,7 +14,7 @@ const CheckoutPage = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useAuth()
-  const { upgradePlan } = usePlan()
+  const { upgradePlan, isPro } = usePlan()
 
   const planFromState = location.state?.plan || 'pro'
   const billingCycle = location.state?.billingCycle || 'monthly'
@@ -48,6 +48,13 @@ const CheckoutPage = () => {
     if (!user) {
       toast.error('Please login to continue')
       navigate('/login')
+      return
+    }
+
+    // One live plan per account; the server refuses a second one too.
+    if (isPro) {
+      toast('You already have Pro. Your dashboard shows where to manage it.')
+      navigate('/dashboard')
       return
     }
 

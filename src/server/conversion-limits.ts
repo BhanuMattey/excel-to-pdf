@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto'
 import { neon } from '@neondatabase/serverless'
+import { currentProfile, hasPro } from './billing.js'
 
 // ── Limits ──────────────────────────────────────────────────────────────────
 // Pages per file (sheets for Excel jobs), inclusive.
@@ -168,11 +169,9 @@ function ensureQuotaTables(sql: Sql): Promise<void> {
   return quotaTablesReady
 }
 
+/** Pro right now, by the rules in billing.ts (a lapsed web plan is checked with Razorpay first). */
 export async function isProUser(userId: string): Promise<boolean> {
-  const [row] = await db()`
-    SELECT EXISTS (SELECT 1 FROM profiles WHERE id = ${userId} AND plan = 'pro')
-        OR EXISTS (SELECT 1 FROM payments WHERE user_id = ${userId} AND status = 'paid') AS pro`
-  return row?.pro === true
+  return hasPro(await currentProfile(userId))
 }
 
 // ── Free conversions ────────────────────────────────────────────────────────

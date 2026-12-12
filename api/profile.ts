@@ -3,6 +3,7 @@ import { desc, eq } from 'drizzle-orm'
 import { payments, profiles } from '../src/db/schema.js'
 import { createDb } from '../src/server/db.js'
 import { getSessionUser } from './_auth.js'
+import { billingSource, currentProfile, hasPro, PLAY_MANAGE_URL } from '../src/server/billing.js'
 
 function paymentToSnake(row: typeof payments.$inferSelect) {
   return {
@@ -21,9 +22,14 @@ function paymentToSnake(row: typeof payments.$inferSelect) {
 }
 
 function profileToCamel(row: typeof profiles.$inferSelect | null, userId: string) {
+  const source = billingSource(row)
   return {
     id: row?.id ?? userId,
-    plan: row?.plan === 'pro' ? 'pro' : 'free',
+    plan: hasPro(row) ? 'pro' : 'free',
+    // Where Pro is billed, so web and app each send the user to the one place that
+    // can change it, and neither offers a second purchase while it is live.
+    billingSource: source,
+    manageUrl: source === 'play' ? PLAY_MANAGE_URL : source === 'web' ? 'https://excelfrompdf.com/dashboard' : null,
     planId: row?.planId ?? null,
     subscriptionId: row?.subscriptionId ?? null,
     subscriptionStatus: row?.subscriptionStatus ?? null,
@@ -42,7 +48,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const d = createDb()
   try {
-    const [profile] = await d.select().from(profiles).where(eq(profiles.id, userId))
+    const profile = await currentProfile(userId)
     const paymentHistory = await d.select()
       .from(payments)
       .where(eq(payments.userId, userId))
@@ -50,16 +56,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const paidPayments = paymentHistory.filter((payment) => payment.status === 'paid')
     const latestPaidPayment = paidPayments[0] ?? null
-
-    if (latestPaidPayment && profile && profile.plan !== 'pro') {
-      await d.update(profiles).set({
-        plan: 'pro',
-        planId: latestPaidPayment.planId ?? profile.planId,
-        subscriptionId: latestPaidPayment.razorpaySubscriptionId ?? profile.subscriptionId,
-        subscriptionStatus: profile.subscriptionStatus ?? 'active',
-        updatedAt: new Date(),
-      }).where(eq(profiles.id, userId))
-    }
 
     return res.json({
       profile: profileToCamel(profile ?? null, userId),

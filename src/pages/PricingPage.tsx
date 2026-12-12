@@ -61,7 +61,7 @@ const PricingPage = () => {
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { upgradePlan } = usePlan()
+  const { upgradePlan, isPro } = usePlan()
 
   const selectedPlanId = planIdFor(billingCycle, currency)
   const isProLoading = loadingPlan === selectedPlanId
@@ -82,6 +82,13 @@ const PricingPage = () => {
           billingCycle: cycle,
         },
       })
+      return
+    }
+
+    // One live plan per account; the server refuses a second one too.
+    if (isPro) {
+      toast('You already have Pro. Your dashboard shows where to manage it.')
+      navigate('/dashboard')
       return
     }
 

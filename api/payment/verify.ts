@@ -1,12 +1,15 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { createHmac } from 'crypto'
+import { createHmac, timingSafeEqual } from 'crypto'
 import { payments, profiles } from '../../src/db/schema.js'
 import { eq } from 'drizzle-orm'
 import { createDb } from '../../src/server/db.js'
 import { getSessionUser } from '../_auth.js'
 import { parsePlanId } from '../../src/lib/pricing.js'
+import { billingSource, stopRenewal, syncRazorpaySubscription } from '../../src/server/billing.js'
 
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || ''
+const PAID_TWICE = 'You already have Pro through Google Play, so this payment will not renew. Contact support and we will refund it.'
+const PAID_AGAIN = 'You already have Pro, so this payment will not renew. Contact support and we will refund it.'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -29,7 +32,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     : `${body.razorpay_order_id}|${body.razorpay_payment_id}`
 
   const expected = createHmac('sha256', RAZORPAY_KEY_SECRET).update(sigBase).digest('hex')
-  if (expected !== body.razorpay_signature) return res.status(400).json({ detail: 'Invalid payment signature' })
+  const received = Buffer.from(String(body.razorpay_signature ?? ''))
+  if (received.length !== expected.length || !timingSafeEqual(received, Buffer.from(expected))) {
+    return res.status(400).json({ detail: 'Invalid payment signature' })
+  }
 
   const d = createDb()
   try {
@@ -59,13 +65,42 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       updatedAt: new Date(),
     }).where(eq(payments.id, recordId))
 
+    const basePlan = 'pro'
+    const subscriptionId = body.razorpay_subscription_id ?? null
+
+    // A subscription is read back from Razorpay, the same way its webhook does, so the
+    // renewal date is Razorpay's and a clash with another live plan is settled once.
+    if (subscriptionId) {
+      const result = await syncRazorpaySubscription(subscriptionId).catch((err) => {
+        console.error('[payment/verify] sync', err instanceof Error ? err.message : err)
+        return 'sync-failed'
+      })
+      if (result === 'play-plan-kept') return res.status(409).json({ detail: PAID_TWICE })
+      if (result === 'duplicate') return res.status(409).json({ detail: PAID_AGAIN })
+      if (result === 'active' || result === 'pending') {
+        const [synced] = await d.select().from(profiles).where(eq(profiles.id, sessionUser.id))
+        return res.json({ success: true, plan: basePlan, renewal_date: synced?.renewalDate?.toISOString() ?? null })
+      }
+      // Not charged yet in Razorpay's eyes (it can lag the checkout by seconds): grant
+      // a period now; the webhook corrects the date when the charge lands.
+    }
+
     const isYearly = parsed.cycle === 'yearly'
     const renewalDate = new Date()
     if (isYearly) renewalDate.setFullYear(renewalDate.getFullYear() + 1)
     else renewalDate.setMonth(renewalDate.getMonth() + 1)
 
-    const basePlan = 'pro'
     const [existing] = await d.select().from(profiles).where(eq(profiles.id, sessionUser.id))
+    if (billingSource(existing) === 'play') {
+      if (subscriptionId) await stopRenewal(subscriptionId)
+      console.warn(`[payment/verify] ${recordId} paid while Google Play Pro is live; refund it`)
+      return res.status(409).json({ detail: PAID_TWICE })
+    }
+    if (subscriptionId && billingSource(existing) === 'web' && existing?.subscriptionId !== subscriptionId) {
+      await stopRenewal(subscriptionId)
+      console.warn(`[payment/verify] ${recordId} paid while another web plan is live; refund it`)
+      return res.status(409).json({ detail: PAID_AGAIN })
+    }
     const update = {
       plan: basePlan,
       planId,

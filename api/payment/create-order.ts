@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto'
 import { payments } from '../../src/db/schema.js'
 import { createDb } from '../../src/server/db.js'
 import { getSessionUser } from '../_auth.js'
+import { currentProfile, purchaseBlock } from '../../src/server/billing.js'
 import { PRICES, minorUnits, parsePlanId, type BillingCycle, type Currency } from '../../src/lib/pricing.js'
 
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || ''
@@ -60,6 +61,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const displayAmount = PRICES[currency][cycle]
   const amount = minorUnits(displayAmount)
   const name = planName(cycle, currency)
+
+  // One live Pro plan per account, from one place: no second web plan on top of a
+  // live one, and none at all while Pro is billed through Google Play.
+  const blocked = purchaseBlock(await currentProfile(sessionUser.id))
+  if (blocked) return res.status(409).json({ detail: blocked })
 
   const d = createDb()
 

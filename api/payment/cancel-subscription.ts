@@ -3,6 +3,7 @@ import { profiles } from '../../src/db/schema.js'
 import { eq } from 'drizzle-orm'
 import { createDb } from '../../src/server/db.js'
 import { getSessionUser } from '../_auth.js'
+import { isPlayPlan } from '../../src/server/billing.js'
 
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || ''
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || ''
@@ -19,11 +20,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // Verify that the subscription actually belongs to this user before cancelling.
   const d = createDb()
-  const [profile] = await d.select({ subscriptionId: profiles.subscriptionId })
+  const [profile] = await d.select({ subscriptionId: profiles.subscriptionId, planId: profiles.planId })
     .from(profiles)
     .where(eq(profiles.id, sessionUser.id))
     .limit(1)
 
+  // A plan bought in the app is cancelled where it was bought.
+  if (isPlayPlan(profile?.planId)) {
+    return res.status(409).json({ detail: 'This plan is billed through Google Play. Cancel it in the Play Store.' })
+  }
   if (!profile || profile.subscriptionId !== body.subscription_id) {
     return res.status(403).json({ detail: 'Forbidden' })
   }

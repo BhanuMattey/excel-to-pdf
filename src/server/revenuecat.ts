@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm'
 import { neon } from '@neondatabase/serverless'
 import { profiles } from '../db/schema.js'
 import { createDb } from './db.js'
+import { billingSource } from './billing.js'
 
 // Google Play subscriptions bought in the FlowDocs Android app, through RevenueCat.
 // The app identifies RevenueCat customers by the Neon Auth user id, so a webhook
@@ -11,9 +12,9 @@ import { createDb } from './db.js'
 // re-reading the customer from RevenueCat's REST API (v2), which RevenueCat recommends:
 // retries, out-of-order delivery and transfers then all converge on the truth.
 //
-// Plans written here use plan_id 'play_pro_<cycle>' and never touch `payments`,
-// so expiry can return the profile to 'free' (isProUser also honours any paid
-// Razorpay payment, which would otherwise keep a lapsed subscriber Pro forever).
+// Plans written here use plan_id 'play_pro_<cycle>' and never touch `payments`.
+// A Play plan is changed and cancelled only in the Play Store; while a website
+// (Razorpay) plan is live it is never replaced (see billing.ts).
 
 const ENTITLEMENT = 'pro' // the entitlement's lookup_key in RevenueCat
 const ANONYMOUS = '$RCAnonymousID:'
@@ -102,8 +103,6 @@ async function fetchSubscriptions(userId: string) {
   return all
 }
 
-const future = (value?: string | null) => !!value && Date.parse(value) > Date.now()
-
 async function syncProfile(userId: string) {
   // gives_access is RevenueCat's own access decision, so it covers trials and grace periods.
   const subscriptions = (await fetchSubscriptions(userId))
@@ -124,9 +123,12 @@ async function syncProfile(userId: string) {
     return 'inactive'
   }
 
-  // Never overwrite a live Razorpay subscription bought on the website.
-  const razorpayActive = !!existing && !playManaged && existing.plan === 'pro' && !!existing.planId?.startsWith('pro_') && future(existing.renewalDate?.toISOString())
-  if (razorpayActive) return 'website-plan-kept'
+  // Never overwrite a live plan bought on the website. The app should not have sold
+  // this (the profile API reports billingSource 'web'); it has to be refunded in Play.
+  if (billingSource(existing) === 'web') {
+    console.warn(`[revenuecat] ${userId} bought Pro in Google Play while a website plan is live; refund it in Play Console`)
+    return 'website-plan-kept'
+  }
 
   // product_id is RevenueCat's id; the store identifier (e.g. flowdocs_pro:yearly) names the cycle.
   const product = subscription.entitlements?.items
