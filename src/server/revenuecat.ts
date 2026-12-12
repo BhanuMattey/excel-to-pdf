@@ -8,19 +8,27 @@ import { createDb } from './db.js'
 // Google Play subscriptions bought in the FlowDocs Android app, through RevenueCat.
 // The app identifies RevenueCat customers by the Neon Auth user id, so a webhook
 // event names the account whose profile to update. Every event is answered by
-// re-reading the customer from RevenueCat's REST API, which RevenueCat recommends:
+// re-reading the customer from RevenueCat's REST API (v2), which RevenueCat recommends:
 // retries, out-of-order delivery and transfers then all converge on the truth.
 //
 // Plans written here use plan_id 'play_pro_<cycle>' and never touch `payments`,
 // so expiry can return the profile to 'free' (isProUser also honours any paid
 // Razorpay payment, which would otherwise keep a lapsed subscriber Pro forever).
 
-const ENTITLEMENT = 'pro'
+const ENTITLEMENT = 'pro' // the entitlement's lookup_key in RevenueCat
 const ANONYMOUS = '$RCAnonymousID:'
+const API = 'https://api.revenuecat.com/v2'
 
-type Entitlement = { expires_date: string | null; grace_period_expires_date?: string | null; product_identifier: string }
-type Subscription = { unsubscribe_detected_at?: string | null; expires_date?: string | null }
-type Subscriber = { entitlements?: Record<string, Entitlement>; subscriptions?: Record<string, Subscription> }
+type List<T> = { items: T[]; next_page?: string | null }
+type Product = { id: string; store_identifier: string }
+type Entitlement = { lookup_key: string; products?: List<Product> }
+type Subscription = {
+  product_id: string | null
+  gives_access: boolean
+  auto_renewal_status: string
+  current_period_ends_at: number | null // ms since epoch; null when paused indefinitely
+  entitlements?: List<Entitlement>
+}
 type WebhookEvent = {
   type?: string
   app_user_id?: string
@@ -60,23 +68,50 @@ async function existingAccounts(ids: string[]) {
   return rows.map(row => row.id as string)
 }
 
-async function fetchSubscriber(userId: string): Promise<Subscriber> {
-  const response = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}`, {
+/** GET a v2 path (or a next_page URL); null on 404, which v2 returns for a customer RevenueCat has never seen. */
+async function rcGet<T>(pathOrUrl: string): Promise<T | null> {
+  const url = pathOrUrl.startsWith('http') ? pathOrUrl : `${API}${pathOrUrl.startsWith('/v2/') ? pathOrUrl.slice(3) : pathOrUrl}`
+  const response = await fetch(url, {
     headers: { Authorization: `Bearer ${process.env.REVENUECAT_SECRET_KEY}`, Accept: 'application/json' },
     signal: AbortSignal.timeout(10_000),
   })
-  if (!response.ok) throw new Error(`RevenueCat subscriber lookup failed (${response.status})`)
-  const body = await response.json() as { subscriber?: Subscriber }
-  return body.subscriber ?? {}
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error(`RevenueCat ${new URL(url).pathname} failed (${response.status})`)
+  return await response.json() as T
+}
+
+let projectId: string | undefined = process.env.REVENUECAT_PROJECT_ID?.trim() || undefined
+
+/** A secret key belongs to one project; REVENUECAT_PROJECT_ID is optional and saves this lookup. */
+async function project() {
+  if (projectId) return projectId
+  const list = await rcGet<List<{ id: string }>>('/projects')
+  if (list?.items.length !== 1) throw new Error(`Expected one RevenueCat project, found ${list?.items.length ?? 0}; set REVENUECAT_PROJECT_ID`)
+  return (projectId = list.items[0].id)
+}
+
+async function fetchSubscriptions(userId: string) {
+  const all: Subscription[] = []
+  let page: string | null | undefined = `/projects/${await project()}/customers/${encodeURIComponent(userId)}/subscriptions?limit=100`
+  while (page) {
+    const list: List<Subscription> | null = await rcGet<List<Subscription>>(page)
+    if (!list) break
+    all.push(...list.items)
+    page = list.next_page
+  }
+  return all
 }
 
 const future = (value?: string | null) => !!value && Date.parse(value) > Date.now()
 
 async function syncProfile(userId: string) {
-  const subscriber = await fetchSubscriber(userId)
-  const entitlement = subscriber.entitlements?.[ENTITLEMENT]
-  // A null expires_date is a lifetime (non-expiring) grant.
-  const active = !!entitlement && (entitlement.expires_date === null || future(entitlement.expires_date) || future(entitlement.grace_period_expires_date))
+  // gives_access is RevenueCat's own access decision, so it covers trials and grace periods.
+  const subscriptions = (await fetchSubscriptions(userId))
+    .filter(sub => sub.gives_access && sub.entitlements?.items.some(e => e.lookup_key === ENTITLEMENT))
+    // The one that runs longest; null (paused indefinitely) sorts first.
+    .sort((a, b) => (b.current_period_ends_at ?? Infinity) - (a.current_period_ends_at ?? Infinity))
+  const subscription = subscriptions[0]
+  const active = !!subscription
 
   const d = createDb()
   const [existing] = await d.select().from(profiles).where(eq(profiles.id, userId)).limit(1)
@@ -93,14 +128,17 @@ async function syncProfile(userId: string) {
   const razorpayActive = !!existing && !playManaged && existing.plan === 'pro' && !!existing.planId?.startsWith('pro_') && future(existing.renewalDate?.toISOString())
   if (razorpayActive) return 'website-plan-kept'
 
-  const product = entitlement!.product_identifier
-  const cancelled = !!subscriber.subscriptions?.[product.split(':')[0]]?.unsubscribe_detected_at
+  // product_id is RevenueCat's id; the store identifier (e.g. flowdocs_pro:yearly) names the cycle.
+  const product = subscription.entitlements?.items
+    .flatMap(e => e.products?.items ?? [])
+    .find(p => p.id === subscription.product_id)?.store_identifier ?? subscription.product_id ?? ''
+  const cancelled = subscription.auto_renewal_status === 'will_not_renew'
   const update = {
     plan: 'pro',
     planId: `play_pro_${/year|annual/i.test(product) ? 'yearly' : 'monthly'}`,
     subscriptionId: null, // The website's cancel button is Razorpay-only; Play subscriptions are managed in Play.
     subscriptionStatus: cancelled ? 'cancelled' : 'active',
-    renewalDate: entitlement!.expires_date ? new Date(entitlement!.expires_date) : null,
+    renewalDate: subscription.current_period_ends_at ? new Date(subscription.current_period_ends_at) : null,
     updatedAt: new Date(),
   }
   if (existing) await d.update(profiles).set(update).where(eq(profiles.id, userId))
