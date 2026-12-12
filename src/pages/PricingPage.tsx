@@ -43,7 +43,23 @@ const faqs = [
   },
   {
     question: 'Can I switch billing cycles?',
-    answer: 'Yes. Choose monthly when you want flexibility, or yearly when you want the best effective monthly price.',
+    answer: 'Choose monthly or yearly when you buy. To switch, cancel from your dashboard and buy the other cycle once the current period ends, so you never pay for two plans at once.',
+  },
+  {
+    question: 'What does it cost to convert about 50 files a month?',
+    answer: 'The Free plan covers five conversions in total, so regular monthly work needs Pro: ₹499 a month, or ₹3,599 a year (about ₹300 a month), with no limit on the number of files. In US dollars it is $7 a month or $50 a year.',
+  },
+  {
+    question: 'Is it worth paying, or are free converters good enough?',
+    answer: 'For a clean digital PDF now and then, the free conversions may be all you need. Pro pays off when you convert every month, need scanned pages read with the more accurate OCR, or have files over 5 pages or 5 MB.',
+  },
+  {
+    question: 'Is there a plan for an accounting firm?',
+    answer: 'Pro is per account, so each person who converts regularly needs their own. The browser tools are free for everyone with no account, and anyone can use the free conversions before deciding.',
+  },
+  {
+    question: 'I bought Pro in the FlowDocs app. Where do I manage it?',
+    answer: 'In the Play Store, where it was bought; your Pro works on the website too. A plan bought on the website is managed from your dashboard here. One plan covers both, so there is no need to buy twice.',
   },
   {
     question: 'Can I pay from outside India?',

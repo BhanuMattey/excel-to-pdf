@@ -180,6 +180,7 @@ export const moreToolGuides: Record<string, ToolGuide> = {
     faqs: [
       ['Is it free?', `${TRY_FREE} ${FREE_PDF}`],
       ['Does it read GST details?', 'It rebuilds the tables on the invoice, which on a GST invoice usually include HSN or SAC codes and the tax columns. Details printed outside a table, such as the GSTIN in the header, may not be in the sheet, so check them on the invoice.'],
+      ['I get dozens of invoices a month. Can I stop retyping line items?', 'Yes. Drop several invoice PDFs into the box at once and each one comes back as rows you can copy into your books or accounting template. Each file is one conversion: five in total on Free, unlimited on Pro.'],
       ['Can I import the result into Tally?', 'You get a standard Excel file. Tally and other accounting software import from their own templates, so copy the columns you need into that template.'],
       ['Do I need an account?', ACCOUNT],
       ['What happens to my invoices?', KEPT],

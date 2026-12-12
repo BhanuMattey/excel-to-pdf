@@ -70,6 +70,7 @@ export const bankGuides: Record<string, ToolGuide> = {
       ['Will debits, credits and balances be numbers?', NUMBERS],
       ['My statement is longer than the page limit.', 'Free files can be up to 5 pages and Pro files up to 15. Split a longer statement into parts within the limit and upload the parts together.'],
       ['Is it safe to upload a bank statement?', `Files travel over an encrypted HTTPS connection. ${KEPT}`],
+      ['Can a CA or bookkeeper convert clients\' statements from different banks?', 'Yes. SBI, HDFC, ICICI, Axis, Kotak and other banks\' statements are all read the same way, so you can convert each client\'s statements and get one row per transaction, with the statement\'s own columns, such as date, description, debit, credit and balance, ready to sort, filter and total.'],
       ['Do I need an account?', ACCOUNT],
     ],
     related: bankLinks(BANK_HUB),

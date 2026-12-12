@@ -12,6 +12,11 @@ import App from './App'
 
 export { handleBlogRequest } from './server/blog'
 export { bankStatementPaths } from './content/bankPaths'
+// For llms.txt, written from the same data the pages use so it cannot drift.
+export { toolItems, toolGroups } from './components/layout/toolItems'
+export { PRICES } from './lib/pricing'
+export * as facts from './content/facts'
+export { ANSWERS } from './components/home/Answers'
 
 export interface RenderResult { html: string; head: string }
 

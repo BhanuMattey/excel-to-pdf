@@ -1,6 +1,6 @@
 // Runs after `vite build` and `vite build --ssr src/entry-server.tsx`.
 // Writes a full HTML page for every public route into dist/ (served by Vercel
-// before the SPA rewrite, see cleanUrls in vercel.json) and dist/sitemap.xml.
+// before the SPA rewrite, see cleanUrls in vercel.json), dist/sitemap.xml and dist/llms.txt.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -37,7 +37,7 @@ const STATIC_ROUTES = [
   { path: '/delete-account', priority: '0.2', changefreq: 'yearly', lastmod: '2026-12-09' },
 ]
 
-const { render, handleBlogRequest, bankStatementPaths } = await import(pathToFileURL(ssrEntry).href)
+const { render, handleBlogRequest, bankStatementPaths, toolItems, toolGroups, PRICES, facts, ANSWERS } = await import(pathToFileURL(ssrEntry).href)
 // Bank statement pages (src/content/bankPaths.ts). Bump lastmod when their copy changes.
 STATIC_ROUTES.splice(1, 0, ...bankStatementPaths.map((path, i) => (
   { path, priority: i === 0 ? '0.9' : '0.8', changefreq: 'monthly', lastmod: '2026-12-10' }
@@ -124,5 +124,46 @@ ${urls.map((u) => `  <url>
 </urlset>
 `)
 
+// llms.txt (llmstxt.org): a plain summary for AI assistants and agents, built from
+// the tool list, prices, shared facts and home FAQ the pages themselves use.
+const inr = (n) => `₹${n.toLocaleString('en-IN')}`
+const bankName = (path) => ({ hdfc: 'HDFC Bank', sbi: 'SBI', icici: 'ICICI Bank', axis: 'Axis Bank', kotak: 'Kotak Mahindra Bank' })[path.slice(1).split('-')[0]]
+const where = (t) => t.tier === 'free' ? 'free, runs in the browser' : 'free to try, unlimited on Pro'
+writeFileSync(join(dist, 'llms.txt'), `# ExcelFromPDF
+
+> ExcelFromPDF (${SITE_URL}) converts PDF tables, such as bank statements, invoices and scanned reports, into editable Excel (.xlsx) workbooks. Amounts, currency and percentages come out as numeric cells, so SUM, sorting and filters work straight away. Scanned PDFs and photos of tables go through OCR. It also has free PDF and Excel tools that run in the browser.
+
+Key facts:
+
+- ${facts.TRY_FREE}
+- File limits: ${facts.FREE_PDF}
+- Pro: ${inr(PRICES.INR.monthly)} a month or ${inr(PRICES.INR.yearly)} a year; in US dollars, $${PRICES.USD.monthly} a month or $${PRICES.USD.yearly} a year. Unlimited conversions, larger files, more accurate OCR and conversion history. Paid through Razorpay (UPI, cards, netbanking, wallets; international cards in US dollars).
+- Free for good: ${toolItems.filter((t) => t.tier === 'free').map((t) => t.title).join(', ')}. They run in the browser on your own device, so there is no account, no limit and no watermark, and the files are never sent to our servers.
+- Privacy: ${facts.KEPT} Files travel over HTTPS.
+- Billing: Pro bought on the website is changed or cancelled from the dashboard; Pro bought in the FlowDocs Android app through Google Play is changed or cancelled in the Play Store. One plan covers both.
+- PDF to Excel output: one sheet per PDF page, or all pages stacked on one sheet (chosen before upload).
+- Works in any modern browser on Windows, Mac, Linux, Android and iPhone; nothing to install.
+
+${toolGroups.map((group) => `## ${group}
+
+${toolItems.filter((t) => t.group === group).map((t) => `- [${t.title}](${SITE_URL}${t.path}): ${t.description} (${t.formats}; ${where(t)})`).join('\n')}`).join('\n\n')}
+
+## Bank statements to Excel
+
+${bankStatementPaths.map((path) => `- [${bankName(path) ? `${bankName(path)} statement to Excel` : 'Bank statement to Excel, any bank'}](${SITE_URL}${path})`).join('\n')}
+
+## Common questions
+
+${ANSWERS.map(([q, a]) => `- ${q} ${a}`).join('\n')}
+
+## More
+
+- [All tools](${SITE_URL}/tools): every tool, free and Pro
+- [Pricing](${SITE_URL}/pricing): Free and Pro compared, with billing questions
+- [Blog](${SITE_URL}/blog): guides to PDF and spreadsheet work
+- [Privacy policy](${SITE_URL}/privacy)
+- [Contact](${SITE_URL}/contact): a person replies within 12 hours
+`)
+
 rmSync(join(root, 'dist-ssr'), { recursive: true, force: true })
-console.log(`[prerender] ${STATIC_ROUTES.length} pages, ${blog.posts.length} blog posts, sitemap with ${urls.length} URLs.`)
+console.log(`[prerender] ${STATIC_ROUTES.length} pages, ${blog.posts.length} blog posts, sitemap with ${urls.length} URLs, llms.txt.`)
