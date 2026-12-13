@@ -1,7 +1,0 @@
-export { default as Hero } from './Hero'
-export { default as Stage } from './Stage'
-export { default as Capabilities } from './Capabilities'
-export { default as Showcase } from './Showcase'
-export { default as ToolSheet } from './ToolSheet'
-export { default as Answers } from './Answers'
-export { default as Closing } from './Closing'
