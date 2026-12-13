@@ -67,3 +67,6 @@ studio/schema.json
 .tmp-ui-review/blog-*.png
 .tmp-ui-review/blog-review.mjs
 .tmp-ui-review/server-runtime-*/
+
+# Vite temp files
+vite.config.ts.timestamp-*.mjs
