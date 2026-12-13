@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import LandingPage from './pages/LandingPage'
+import PdfPasswordDialog from './components/upload/PdfPasswordDialog'
 import { bankStatementPaths } from './content/bankPaths'
 
 // Mounts analytics only after the browser is idle so they never compete
@@ -144,6 +145,7 @@ function App() {
           <Route path="*" element={withProviders(<NotFoundPage />)} />
         </Routes>
       </Suspense>
+      <PdfPasswordDialog />
       <DeferredAnalytics />
     </>
   )

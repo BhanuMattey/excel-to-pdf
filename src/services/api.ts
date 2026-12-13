@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosProgressEvent } from 'axios'
 import { withAuth } from '../lib/auth-http'
+import { askForPasswords, canAskForPasswords } from './pdfPassword'
 
 // Call the Python API directly from the browser. Routing uploads through the
 // /api/python/* Vercel proxy capped request bodies at ~4.5 MB (a hard Vercel
@@ -143,6 +144,41 @@ const describeApiError = (err: unknown): Error => {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+const PASSWORD_CODES = ['password_required', 'password_incorrect']
+type PasswordDetail = { code?: string; files?: string[]; message?: string }
+
+/**
+ * Uploads the files. A locked PDF comes back as "password required" (or
+ * "password incorrect") naming the files: ask for their passwords and send
+ * the same upload again with them, until it goes through or the person
+ * cancels. A PDF that only restricts copying is unlocked by the server
+ * without asking.
+ */
+async function uploadFiles(
+  endpoint: string,
+  formData: FormData,
+  onUploadProgress: (e: AxiosProgressEvent) => void,
+): Promise<UploadResponse> {
+  const passwords: Record<string, string> = {}
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const { data } = await apiClient.post<UploadResponse>(endpoint, formData, { onUploadProgress })
+      return data
+    } catch (err) {
+      const detail = err instanceof AxiosError
+        ? (err.response?.data as { detail?: PasswordDetail } | undefined)?.detail
+        : undefined
+      if (!detail?.code || !PASSWORD_CODES.includes(detail.code)) throw err
+      const message = detail.message || 'This PDF is password-protected.'
+      if (!canAskForPasswords() || attempt >= 5) throw new Error(message)
+      const answer = await askForPasswords({ files: detail.files ?? [], wrong: detail.code === 'password_incorrect' })
+      if (!answer) throw new Error('Not converted: the PDF needs its password.')
+      Object.assign(passwords, answer)
+      formData.set('passwords', JSON.stringify(passwords))
+    }
+  }
+}
+
 interface RunJobsConfig {
   endpoint: string
   formData: FormData
@@ -167,10 +203,8 @@ async function runJobs({
   let started = false
 
   try {
-    const { data: uploadData } = await apiClient.post<UploadResponse>(endpoint, formData, {
-      onUploadProgress: (e: AxiosProgressEvent) =>
-        onProgress(Math.round((e.loaded * uploadShare) / (e.total ?? e.loaded))),
-    })
+    const uploadData = await uploadFiles(endpoint, formData, (e: AxiosProgressEvent) =>
+      onProgress(Math.round((e.loaded * uploadShare) / (e.total ?? e.loaded))))
 
     const jobs = uploadData?.jobs
     if (!jobs?.length) throw new Error('No jobs created')

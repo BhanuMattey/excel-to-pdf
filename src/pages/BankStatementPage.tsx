@@ -59,7 +59,7 @@ const BankStatementPage = () => {
         title={page.h1}
         description={page.intro}
         facts={FACTS}
-        footLeft="Password-protected? Unlock it first"
+        footLeft="Password-protected? We ask for it"
         footRight=".pdf in, .xlsx out"
       >
         <UploadBox sheetMode={sheetMode} onSheetMode={setSheetMode} />
