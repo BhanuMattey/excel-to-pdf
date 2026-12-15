@@ -4,7 +4,6 @@ import { BrowserRouter } from 'react-router-dom'
 import { HelmetProvider } from './lib/helmet'
 import App, { preloadRoute } from './App'
 import './index.css'
-import './styles/site.css'
 
 const rootElement = document.getElementById('root')!
 

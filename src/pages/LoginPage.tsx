@@ -11,7 +11,7 @@ const LoginPage = () => (
       noindex={true}
     />
     <AuthLayout
-      title="Welcome back."
+      title="Your workbooks, where you left them."
       points={['Your conversion history, ready to download again', 'Your plan and invoices in one place', 'Every tool, with the same three steps']}
     >
       <LoginForm />

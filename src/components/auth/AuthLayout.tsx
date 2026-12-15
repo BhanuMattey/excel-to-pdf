@@ -11,13 +11,13 @@ const AuthLayout = ({ title, points, children }: { title: string; points: string
   <div className="auth-split">
     <motion.aside
       className="auth-aside on-field"
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9, ease }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, ease }}
     >
       <Link to="/" aria-label="ExcelfromPDF home" className="wordmark"><Brand onDark size={64} /></Link>
       <div>
-        <h1 className="t-head">{title}</h1>
+        <p className="t-head">{title}</p>
         <ul>
           {points.map((p) => <li key={p}>{p}</li>)}
         </ul>
@@ -25,14 +25,7 @@ const AuthLayout = ({ title, points, children }: { title: string; points: string
       <p className="t-small" style={{ color: 'var(--field-muted)' }}>Files are deleted from our servers after 24 hours.</p>
     </motion.aside>
     <main className="auth-main">
-      <motion.div
-        className="auth-card"
-        initial={{ opacity: 0, y: 28 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease, delay: 0.1 }}
-      >
-        {children}
-      </motion.div>
+      <div className="auth-card">{children}</div>
     </main>
   </div>
 )

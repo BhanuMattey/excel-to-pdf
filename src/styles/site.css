@@ -641,11 +641,11 @@ p { text-wrap: pretty; }
 
 .auth-split { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; padding: 12px; }
 .auth-aside { position: sticky; top: 12px; height: calc(100svh - 24px); border-radius: var(--radius-lg); background: var(--field); color: var(--field-ink); display: flex; flex-direction: column; justify-content: space-between; padding: clamp(28px, 3.4vw, 48px); }
-.auth-aside h1 { max-width: 12ch; }
+.auth-aside .t-head { max-width: 18ch; margin: 0; }
 .auth-aside ul { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 14px; color: var(--field-muted); font-size: 1rem; }
 .auth-aside ul li::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 12px; border-radius: 999px; background: var(--lime); vertical-align: middle; }
 .auth-main { display: grid; place-items: center; padding: 48px clamp(16px, 4vw, 48px); }
-.auth-card { width: min(480px, 100%); padding: clamp(24px, 3vw, 40px); background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.auth-card { width: min(440px, 100%); padding: clamp(24px, 3vw, 40px); background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 
 @media (max-width: 1100px) {
 }
@@ -684,7 +684,11 @@ p { text-wrap: pretty; }
   .tool-guide-faq dl { grid-template-columns: 1fr; }
   .tool-guide-related ul { grid-template-columns: 1fr; }
   .auth-split { grid-template-columns: 1fr; padding: 8px; }
-  .auth-aside { position: relative; top: 0; height: auto; min-height: 0; gap: 32px; }
+  /* On a phone the form comes first: the green panel shrinks to the logo bar, its pitch moves below. */
+  .auth-aside { position: relative; top: 0; height: auto; min-height: 0; gap: 0; padding: 16px 20px; flex-direction: row; align-items: center; }
+  .auth-aside > div, .auth-aside > p { display: none; }
+  .auth-main { padding: 24px 0 32px; align-items: start; }
+  .auth-card { border: 0; padding: 8px 12px; background: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
