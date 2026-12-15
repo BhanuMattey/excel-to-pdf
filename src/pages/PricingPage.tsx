@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SEO from '../components/SEO'
 import { motion } from 'framer-motion'
-import { Loader2 } from 'lucide-react'
+import { Spinner } from '@/components/ui/spinner'
 import toast from '../lib/toast'
 import { Navbar, Footer } from '../components/layout'
 import { useAuth } from '../context/AuthContext'
@@ -273,7 +273,7 @@ const PricingPage = () => {
           </div>
           <div className="closing-actions">
             <motion.button type="button" whileTap={{ scale: 0.97 }} className="btn btn-lime" onClick={() => handlePlanSelect('pro', billingCycle)} disabled={isProLoading}>
-              {isProLoading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null} Upgrade to Pro
+              {isProLoading ? <Spinner aria-hidden="true" /> : null} Upgrade to Pro
             </motion.button>
             <button type="button" className="closing-link" style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit', fontWeight: 600 }} onClick={() => navigate(user ? '/dashboard' : '/signup')}>
               Continue on Free

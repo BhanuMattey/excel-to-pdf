@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+/* Enter/exit animations for dialogs, menus and selects (shadcn); off under reduced motion below. */
+@import 'tw-animate-css';
+/* shadcn's state variants (data-open:, data-active:, data-horizontal: …) and keyframes. No colours. */
+@import 'shadcn/tailwind.css';
 /* The site's own styles sit in the components layer: above Tailwind's reset, below utilities,
    as they were in Tailwind 3. Unlayered, every site.css rule (even `h1`) would beat every utility. */
 @import './styles/site.css' layer(components);

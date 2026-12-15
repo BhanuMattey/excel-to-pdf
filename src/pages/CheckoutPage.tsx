@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react'
 import Brand from '../components/layout/Brand'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { CreditCard, Smartphone, Wallet, Lock, Check, Shield, Loader2 } from 'lucide-react'
+import { CreditCard, Lock, Check, Shield } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
+import { Badge } from '@/components/reui/badge'
 import { usePlan } from '../context/PlanContext'
 import { useAuth } from '../context/AuthContext'
 import { paymentService } from '../services/payment'
@@ -132,10 +136,6 @@ const CheckoutPage = () => {
     }
   }
 
-  const paymentMethods = [
-    { id: 'razorpay', label: 'Razorpay', desc: 'Card, UPI, Netbanking, Wallets', icon: CreditCard },
-  ]
-
   const includedFeatures = [
     'Unlimited PDF to Excel conversions',
     'Scanned PDF conversion support',
@@ -148,187 +148,112 @@ const CheckoutPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center">
-            <Brand size={56} />
-          </Link>
-          <div className="flex items-center text-green-600 text-sm font-medium">
-            <Lock className="w-4 h-4 mr-1" />
-            SECURE CHECKOUT
-          </div>
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-[1080px] items-center justify-between px-4 py-3 sm:px-8">
+          <Link to="/" aria-label="ExcelfromPDF home"><Brand size={48} /></Link>
+          <p className="flex items-center gap-2 text-sm font-medium text-gray-500">
+            <Lock className="size-4" aria-hidden="true" /> Secure checkout
+          </p>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
-          {/* Left - Payment Form */}
-          <div className="lg:col-span-3">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <h1 className="t-title text-gray-900 mb-2">
-                Complete your purchase
-              </h1>
-              <p className="text-gray-600 mb-8">
-                Unlock unlimited PDF to Excel conversions instantly.
+      <main className="mx-auto grid max-w-[1080px] gap-8 px-4 py-10 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:py-16">
+        <section className="lg:col-span-7" aria-labelledby="checkout-title">
+          <h1 id="checkout-title" className="t-title mb-2">Complete your purchase</h1>
+          <p className="mb-8 text-base text-gray-500">Unlimited PDF to Excel conversions start as soon as the payment goes through.</p>
+
+          <Card className="gap-0 py-0">
+            <CardContent className="flex flex-wrap items-end justify-between gap-4 p-6">
+              <div>
+                <p className="text-base font-semibold text-foreground">{currentPlan.name}</p>
+                <p className="mt-1 text-sm text-gray-500">{currentPlan.billingCycle}</p>
+              </div>
+              <p className="tabular-nums">
+                <span className="text-4xl font-semibold tracking-tight text-foreground">{price}</span>
+                <span className="ml-1 text-base text-gray-500">{currentPlan.per}</span>
               </p>
-
-              {/* Plan Details */}
-              <div className="bg-primary-50 rounded-xl p-6 mb-6 border border-primary-200">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-1">
-                      {currentPlan.name}
-                    </h3>
-                    <p className="text-sm text-gray-600 mb-3">
-                      {currentPlan.billingCycle}
-                    </p>
-                    <div className="flex items-baseline">
-                      <span className="text-4xl font-bold text-gray-900">
-                        {price}
-                      </span>
-                      <span className="text-gray-600 ml-2">{currentPlan.per}</span>
-                    </div>
-                  </div>
-                  <div className="bg-white rounded-lg px-3 py-1.5 text-xs font-semibold text-primary-600">
-                    SELECTED
-                  </div>
+            </CardContent>
+            <Separator />
+            <CardContent className="p-6">
+              <h2 className="mb-3 text-sm font-medium text-foreground">Payment method</h2>
+              <div className="flex items-center gap-3 rounded-lg border border-primary bg-[var(--accent-soft)] p-4">
+                <CreditCard className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-foreground">Razorpay</p>
+                  <p className="text-sm text-gray-500">{currency === 'INR' ? 'Card, UPI, wallet and more' : 'International credit or debit card, charged in US dollars'}</p>
                 </div>
+                <Badge variant="success-light" size="xl" radius="full" className="gap-1 px-2.5">
+                  <Check aria-hidden="true" /> Selected
+                </Badge>
               </div>
-
-              {/* Payment Method */}
-              <div className="mb-8">
-                <h3 className="text-sm font-medium text-gray-700 mb-4">
-                  Payment Method
-                </h3>
-                <div className="border-2 border-primary-500 bg-primary-50 rounded-xl p-4 flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className="w-12 h-12 bg-gray-950 rounded-lg flex items-center justify-center text-white font-semibold text-xs mr-3">
-                      RAZORPAY
-                    </div>
-                    <div>
-                      <p className="font-medium text-gray-900">Razorpay</p>
-                      <p className="text-sm text-gray-600">{currency === 'INR' ? 'Card, UPI, Wallet & more' : 'International credit or debit card, charged in US dollars'}</p>
-                    </div>
-                  </div>
-                  <div className="w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center">
-                    <Check className="w-4 h-4 text-white" />
-                  </div>
-                </div>
-                <p className="mt-3 text-sm text-gray-600 flex items-center">
-                  <Lock className="w-4 h-4 mr-1.5 text-gray-400" />
-                  Secure payment powered by Razorpay
-                </p>
-              </div>
-
-              {/* Proceed to Pay Button */}
-              <button
-                onClick={handlePayment}
-                disabled={processingPayment}
-                className="w-full bg-primary-600 text-white py-4 rounded-xl font-semibold hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center shadow-lg shadow-primary-200"
-              >
-                {processingPayment ? (
-                  <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    Proceed to pay {price}
-                  </>
-                )}
-              </button>
-
-              <div className="mt-4 flex items-center justify-center text-sm text-gray-500">
-                <Shield className="w-4 h-4 mr-1.5" />
-                256-bit SSL encrypted payment
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Right - Order Summary */}
-          <div className="lg:col-span-2">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-white rounded-2xl border border-gray-200 p-6 sticky top-8"
-            >
-              <h2 className="text-lg font-semibold text-gray-900 mb-6">
-                Order Summary
-              </h2>
-
-              <div className="space-y-4 mb-6">
-                <div className="flex justify-between">
-                  <div>
-                    <p className="font-medium text-gray-900">{currentPlan.name}</p>
-                    <p className="text-sm text-gray-500">{currentPlan.billingCycle}</p>
-                  </div>
-                  <span className="font-medium text-gray-900">{price}</span>
-                </div>
-                <div className="flex justify-between text-gray-600">
-                  <span>Taxes</span>
-                  <span>Included</span>
-                </div>
-                <div className="border-t border-gray-200 pt-4 flex justify-between">
-                  <span className="font-medium text-gray-900">Total due today</span>
-                  <span className="text-2xl font-bold text-gray-900">{price}</span>
-                </div>
-              </div>
-
-              {/* What's Included */}
-              <div className="bg-gray-50 rounded-xl p-4 mb-6">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
-                  What's Included
-                </h3>
-                <ul className="space-y-2">
-                  {includedFeatures.map((feature, index) => (
-                    <li key={index} className="flex items-start">
-                      <Check className="w-5 h-5 text-primary-600 mr-2 shrink-0" />
-                      <span className="text-sm text-gray-700">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Guarantee */}
-              <div className="flex items-center justify-center text-sm text-gray-500 mb-4">
-                <Shield className="w-4 h-4 mr-1" />
-                30-day money-back guarantee
-              </div>
-
-              <p className="text-center text-sm text-gray-500">
-                Need help?{' '}
-                <Link to="/contact" className="text-primary-600 hover:text-primary-700 font-medium">
-                  Contact Support
-                </Link>
+            </CardContent>
+            <Separator />
+            <CardContent className="grid gap-3 p-6">
+              <Button size="lg" onClick={handlePayment} disabled={processingPayment} aria-busy={processingPayment} className="w-full">
+                {processingPayment ? <><Spinner aria-hidden="true" /> Processing</> : <>Pay {price}</>}
+              </Button>
+              <p className="flex items-center justify-center gap-1.5 text-sm text-gray-500">
+                <Shield className="size-4" aria-hidden="true" /> Paid securely through Razorpay, over an encrypted connection
               </p>
-            </motion.div>
-          </div>
-        </div>
+            </CardContent>
+          </Card>
+        </section>
+
+        <aside className="lg:col-span-5" aria-labelledby="summary-title">
+          <Card className="gap-0 py-0 lg:sticky lg:top-8">
+            <CardHeader className="p-6 pb-4">
+              <CardTitle id="summary-title" className="text-lg font-semibold">Order summary</CardTitle>
+            </CardHeader>
+            <CardContent className="px-6 pb-6">
+              <dl className="grid gap-3 text-base tabular-nums">
+                <div className="flex justify-between gap-4">
+                  <dt>
+                    <span className="block font-medium text-foreground">{currentPlan.name}</span>
+                    <span className="text-sm text-gray-500">{currentPlan.billingCycle}</span>
+                  </dt>
+                  <dd className="font-medium text-foreground">{price}</dd>
+                </div>
+                <div className="flex justify-between gap-4 text-gray-500">
+                  <dt>Taxes</dt>
+                  <dd>Included</dd>
+                </div>
+                <Separator className="my-1" />
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="font-medium text-foreground">Total due today</dt>
+                  <dd className="text-2xl font-semibold text-foreground">{price}</dd>
+                </div>
+              </dl>
+            </CardContent>
+            <Separator />
+            <CardContent className="p-6">
+              <h3 className="mb-3 text-sm font-medium text-foreground">What Pro includes</h3>
+              <ul className="grid gap-2.5">
+                {includedFeatures.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2 text-base text-foreground">
+                    <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+            <Separator />
+            <CardContent className="grid gap-2 p-6 text-sm text-gray-500">
+              <p className="flex items-center gap-1.5"><Shield className="size-4" aria-hidden="true" /> 30-day money-back guarantee</p>
+              <p>Need help? <Link to="/contact" className="font-medium text-primary hover:underline">Contact support</Link></p>
+            </CardContent>
+          </Card>
+        </aside>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-gray-200 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-sm text-gray-500">
-            © {new Date().getFullYear()} ExcelfromPDF. All rights reserved.
-          </p>
-          <div className="flex space-x-6 mt-4 md:mt-0">
-            <Link to="/terms" className="text-sm text-gray-500 hover:text-gray-700">
-              Terms of Service
-            </Link>
-            <Link to="/privacy" className="text-sm text-gray-500 hover:text-gray-700">
-              Privacy Policy
-            </Link>
-            <Link to="/contact" className="text-sm text-gray-500 hover:text-gray-700">
-              Security
-            </Link>
-          </div>
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-[1080px] flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-gray-500 sm:px-8 md:flex-row">
+          <p>© {new Date().getFullYear()} ExcelfromPDF</p>
+          <nav aria-label="Legal" className="flex gap-6">
+            <Link to="/terms" className="hover:text-foreground">Terms</Link>
+            <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link to="/contact" className="hover:text-foreground">Contact</Link>
+          </nav>
         </div>
       </footer>
     </div>

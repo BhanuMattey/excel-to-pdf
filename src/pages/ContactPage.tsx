@@ -1,11 +1,26 @@
 import React, { useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { CircleCheck } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Alert, AlertDescription, AlertTitle } from '@/components/reui/alert'
 import { Link } from 'react-router-dom'
 import { Navbar, Footer } from '../components/layout'
 import toast from '../lib/toast'
 import SEO from '../components/SEO'
 
 const SUPPORT_EMAIL = 'support@excelfrompdf.com'
+const TOPICS = [
+  ['general', 'General question'],
+  ['support', 'A conversion problem'],
+  ['billing', 'Billing'],
+  ['enterprise', 'Team or company plan'],
+  ['partnership', 'Partnership'],
+  ['other', 'Something else'],
+] as const
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
@@ -15,6 +30,7 @@ const ContactPage = () => {
     message: '',
   })
   const [loading, setLoading] = useState(false)
+  const [sent, setSent] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target
@@ -24,6 +40,7 @@ const ContactPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+    setSent(false)
 
     try {
       const response = await fetch('/api/contact', {
@@ -37,6 +54,7 @@ const ContactPage = () => {
 
       toast.success('Message sent. We reply within 12 hours.')
       setFormData({ name: '', email: '', subject: '', message: '' })
+      setSent(true)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to send message')
     } finally {
@@ -64,51 +82,50 @@ const ContactPage = () => {
           </header>
 
           <form onSubmit={handleSubmit} className="contact-form" aria-label="Contact form">
-            <div>
-              <label htmlFor="name" className="field-label">Your name</label>
-              <input type="text" id="name" name="name" autoComplete="name" value={formData.name} onChange={handleChange} required className="field-input" />
-            </div>
-            <div>
-              <label htmlFor="email" className="field-label">Email address</label>
-              <input type="email" id="email" name="email" autoComplete="email" value={formData.email} onChange={handleChange} required className="field-input" />
-            </div>
+            {sent && (
+              <Alert variant="success" className="is-wide">
+                <CircleCheck aria-hidden="true" />
+                <AlertTitle>Message sent</AlertTitle>
+                <AlertDescription>A person replies to your email within 12 hours.</AlertDescription>
+              </Alert>
+            )}
+            <Field>
+              <FieldLabel htmlFor="name">Your name</FieldLabel>
+              <Input type="text" id="name" name="name" autoComplete="name" value={formData.name} onChange={handleChange} required />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="email">Email address</FieldLabel>
+              <Input type="email" id="email" name="email" autoComplete="email" value={formData.email} onChange={handleChange} required />
+            </Field>
 
-            <div className="is-wide">
-              <label htmlFor="subject" className="field-label">Topic</label>
-              <select id="subject" name="subject" value={formData.subject} onChange={handleChange} required className="field-select">
-                <option value="">Choose a topic</option>
-                <option value="general">General question</option>
-                <option value="support">A conversion problem</option>
-                <option value="billing">Billing</option>
-                <option value="enterprise">Team or company plan</option>
-                <option value="partnership">Partnership</option>
-                <option value="other">Something else</option>
-              </select>
-            </div>
+            <Field className="is-wide">
+              <FieldLabel htmlFor="subject">Topic</FieldLabel>
+              <Select name="subject" value={formData.subject} onValueChange={(subject) => setFormData((prev) => ({ ...prev, subject }))} required>
+                <SelectTrigger id="subject" className="w-full">
+                  <SelectValue placeholder="Choose a topic" />
+                </SelectTrigger>
+                <SelectContent>
+                  {TOPICS.map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </Field>
 
-            <div className="is-wide">
-              <label htmlFor="message" className="field-label">Message</label>
-              <textarea
+            <Field className="is-wide">
+              <FieldLabel htmlFor="message">Message</FieldLabel>
+              <Textarea
                 id="message"
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
                 required
                 rows={6}
-                className="field-input"
                 placeholder="For a conversion problem, say which tool you used and what came out wrong."
               />
-            </div>
+            </Field>
 
-            <button type="submit" disabled={loading} className="btn btn-accent btn-small">
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending
-                </>
-              ) : (
-                <>Send message</>
-              )}
-            </button>
+            <Button type="submit" size="lg" disabled={loading} aria-busy={loading} className="justify-self-start">
+              {loading ? <><Spinner aria-hidden="true" /> Sending</> : 'Send message'}
+            </Button>
           </form>
 
           <aside className="contact-facts" aria-label="Other ways to reach us">

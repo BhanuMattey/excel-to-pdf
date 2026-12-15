@@ -1,6 +1,8 @@
 import React from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { ToggleGroup } from 'radix-ui'
+import { Spinner } from '@/components/ui/spinner'
 import { CURRENCIES, CURRENCY_LABEL, PRICES, formatPrice, yearlySaving, type BillingCycle, type Currency } from '../../lib/pricing'
 
 export type { BillingCycle, Currency }
@@ -20,6 +22,8 @@ interface Props {
   headingLevel?: 'h2' | 'h3'
 }
 
+// Currency and billing switches are Radix toggle groups: real radio semantics and arrow keys,
+// styled by .seg in site.css.
 // Two plans as two fields of colour meeting at a hard edge. The wider one is Pro.
 const PlanFields = ({ cycle, onCycle, currency, onCurrency, onFree, onPro, proLoading = false, freeLabel = 'Start free', proLabel = 'Go Pro', headingLevel = 'h3' }: Props) => {
   const H = headingLevel
@@ -30,14 +34,20 @@ const PlanFields = ({ cycle, onCycle, currency, onCurrency, onFree, onPro, proLo
     <div className="plan-wrap">
     <div className="plan-currency">
       <span id="plan-currency-label">Prices in</span>
-      <div role="radiogroup" aria-labelledby="plan-currency-label" className="seg seg-small">
+      <ToggleGroup.Root
+        type="single"
+        value={currency}
+        onValueChange={(value) => { if (value) onCurrency(value as Currency) }}
+        aria-labelledby="plan-currency-label"
+        className="seg seg-small"
+      >
         {CURRENCIES.map((c) => (
-          <button key={c} type="button" role="radio" aria-checked={currency === c} onClick={() => onCurrency(c)}>
+          <ToggleGroup.Item key={c} value={c}>
             {currency === c && <motion.span layoutId="currency-pill" className="seg-pill" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
             <span>{CURRENCY_LABEL[c]}</span>
-          </button>
+          </ToggleGroup.Item>
         ))}
-      </div>
+      </ToggleGroup.Root>
     </div>
     <div className="plan-fields">
       <div className="plan-field is-free">
@@ -64,14 +74,20 @@ const PlanFields = ({ cycle, onCycle, currency, onCurrency, onFree, onPro, proLo
         <div>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
             <H className="t-head">Pro</H>
-            <div role="radiogroup" aria-label="Billing" className="seg">
+            <ToggleGroup.Root
+              type="single"
+              value={cycle}
+              onValueChange={(value) => { if (value) onCycle(value as BillingCycle) }}
+              aria-label="Billing"
+              className="seg"
+            >
               {(['monthly', 'yearly'] as const).map((c) => (
-                <button key={c} type="button" role="radio" aria-checked={cycle === c} onClick={() => onCycle(c)}>
+                <ToggleGroup.Item key={c} value={c}>
                   {cycle === c && <motion.span layoutId="billing-pill" className="seg-pill" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
                   <span>{c === 'monthly' ? 'Monthly' : `Yearly, save ${saving}%`}</span>
-                </button>
+                </ToggleGroup.Item>
               ))}
-            </div>
+            </ToggleGroup.Root>
           </div>
           <p className="plan-for">For anyone who turns PDFs into spreadsheets every week.</p>
           <p className="plan-includes t-body">
@@ -100,7 +116,7 @@ const PlanFields = ({ cycle, onCycle, currency, onCurrency, onFree, onPro, proLo
             </p>
           </div>
           <motion.button type="button" whileTap={{ scale: 0.97 }} className="btn btn-lime" onClick={onPro} disabled={proLoading}>
-            {proLoading ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" /> Opening checkout</> : <>{proLabel} <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></>}
+            {proLoading ? <><Spinner className="size-[18px]" aria-hidden="true" /> Opening checkout</> : <>{proLabel} <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></>}
           </motion.button>
         </div>
       </div>
