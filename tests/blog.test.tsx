@@ -6,7 +6,7 @@ import { createBlogClient, handleBlogRequest, type BlogSource } from '../src/ser
 import RichText, { safeContentUrl } from '../src/components/blog/RichText'
 import publicApi from '../src/server/public-api'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
@@ -36,6 +36,7 @@ function publicResponse() {
     status(value: number) { state.status = value; return response },
     setHeader(key: string, value: string) { state.headers[key] = value; return response },
     json(value: unknown) { state.body = value; return response },
+    send(value: unknown) { state.body = value; return response },
   }
   return { state, response: response as unknown as VercelResponse }
 }
@@ -47,10 +48,24 @@ test('compiled public API loads in native Node ESM without the development TS lo
   assert.ok(output.startsWith(realpathSync(base) + sep), 'Runtime fixture must stay inside the workspace QA directory')
   try {
     writeFileSync(join(output, 'package.json'), JSON.stringify({ type: 'module' }))
-    for (const file of ['api/public.ts', 'src/server/public-api.ts', 'src/server/blog.ts', 'src/server/contact-email.ts', 'src/sanity/queries.ts', 'src/sanity/config.ts', 'src/sanity/image.ts']) {
-      const destination = join(output, file.replace(/\.ts$/, '.js'))
+    // Follow the relative imports from the entry, so a new server module can't be missed.
+    // Type-only imports are dropped by the transpiler and never reach the runtime.
+    const queue = ['api/public.ts']
+    const seen = new Set<string>()
+    while (queue.length) {
+      const file = queue.shift()!
+      if (seen.has(file)) continue
+      seen.add(file)
+      const code = transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ModuleKind.ESNext, target: ScriptTarget.ES2022 } }).outputText
+      const destination = join(output, file.replace(/\.tsx?$/, '.js'))
       mkdirSync(dirname(destination), { recursive: true })
-      writeFileSync(destination, transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ModuleKind.ESNext, target: ScriptTarget.ES2022 } }).outputText)
+      writeFileSync(destination, code)
+      for (const [, specifier] of code.matchAll(/(?:from\s*|import\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+        const target = join(dirname(file), specifier).replace(/\\/g, '/').replace(/\.js$/, '')
+        const source = ['.ts', '.tsx'].map((ext) => target + ext).find((path) => existsSync(path))
+        assert.ok(source, `${file} imports ${specifier}, which has no .ts source`)
+        queue.push(source)
+      }
     }
     const entry = pathToFileURL(join(output, 'api/public.js')).href
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', `const module = await import(${JSON.stringify(entry)}); if (typeof module.default !== 'function') throw new Error('Missing API handler')`], {
@@ -68,6 +83,15 @@ test('shared public API preserves contact validation and rejects unknown resourc
     await publicApi({ method, query: { resource }, body: {} } as VercelRequest, response)
     assert.equal(state.status, expected)
   }
+})
+
+test('an article address with no post is a 404 page, not a copy of the home page', async () => {
+  const { state, response } = publicResponse()
+  // A malformed slug is rejected before any Sanity request; with no host, the 404 page falls back to inline HTML.
+  await publicApi({ method: 'GET', query: { resource: 'blog-page', slug: 'Not A Slug!' }, headers: {} } as unknown as VercelRequest, response)
+  assert.equal(state.status, 404)
+  assert.equal(state.headers['Content-Type'], 'text/html; charset=utf-8')
+  assert.match(String(state.body), /noindex/)
 })
 
 test('shared public API routes blog filters and forwards uncached validation errors', async () => {
