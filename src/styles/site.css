@@ -25,6 +25,10 @@
   --field-ink: #eef3ea;
   --field-muted: #b4c6b8;
   --lime: #d4f490;
+  /* Status colours for alerts, badges and errors (all AA on white). Always paired with a word. */
+  --danger: #b42318;
+  --warning: #9c6200;
+  --info: #0570de;
 
   --font: 'General Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: var(--font);

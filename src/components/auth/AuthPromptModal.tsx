@@ -24,7 +24,7 @@ const AuthPromptModal = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/50 backdrop-blur-xs"
           onClick={onClose}
         />
 
@@ -66,7 +66,7 @@ const AuthPromptModal = ({
 
             <div className="mb-8 space-y-3 text-left">
               <div className="flex items-start space-x-3">
-                <div className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${isProPrompt ? 'bg-emerald-100' : 'bg-primary-100'}`}>
+                <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${isProPrompt ? 'bg-emerald-100' : 'bg-primary-100'}`}>
                   {isProPrompt ? (
                     <Infinity className="h-3 w-3 text-emerald-700" />
                   ) : (
@@ -80,7 +80,7 @@ const AuthPromptModal = ({
               </div>
 
               <div className="flex items-start space-x-3">
-                <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-green-100">
+                <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-100">
                   <Shield className="h-3 w-3 text-green-600" />
                 </div>
                 <div>
@@ -90,7 +90,7 @@ const AuthPromptModal = ({
               </div>
 
               <div className="flex items-start space-x-3">
-                <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-brand-teal-100">
+                <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-teal-100">
                   <Clock className="h-3 w-3 text-brand-teal-700" />
                 </div>
                 <div>

@@ -49,7 +49,7 @@ const DeleteAccountPage = () => {
   }
 
   const inputClass =
-    'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 outline-none transition focus:border-brand-green-700 focus:ring-2 focus:ring-brand-green-700/10'
+    'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 outline-hidden transition focus:border-brand-green-700 focus:ring-2 focus:ring-brand-green-700/10'
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -60,7 +60,7 @@ const DeleteAccountPage = () => {
       />
       <Navbar />
 
-      <main className="flex-grow pb-20">
+      <main className="grow pb-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-20">
           <h1 className="t-display mb-6">Delete your account</h1>
           <p className="text-base leading-7 text-gray-600">

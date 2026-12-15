@@ -196,7 +196,7 @@ const DashboardPage = () => {
   return (
     <div className="page-shell">
       <Navbar />
-      <main className="flex-grow">
+      <main className="grow">
         <div className="dash">
           <header className="dash-head">
             <div>

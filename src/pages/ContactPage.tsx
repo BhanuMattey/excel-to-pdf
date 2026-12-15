@@ -53,7 +53,7 @@ const ContactPage = () => {
       />
       <Navbar />
 
-      <main className="flex-grow">
+      <main className="grow">
         <div className="contact">
           <header className="contact-head">
             <h1 className="t-head">Write to us</h1>

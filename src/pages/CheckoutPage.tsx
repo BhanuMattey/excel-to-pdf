@@ -288,7 +288,7 @@ const CheckoutPage = () => {
                 <ul className="space-y-2">
                   {includedFeatures.map((feature, index) => (
                     <li key={index} className="flex items-start">
-                      <Check className="w-5 h-5 text-primary-600 mr-2 flex-shrink-0" />
+                      <Check className="w-5 h-5 text-primary-600 mr-2 shrink-0" />
                       <span className="text-sm text-gray-700">{feature}</span>
                     </li>
                   ))}

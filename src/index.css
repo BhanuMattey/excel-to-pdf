@@ -1,6 +1,289 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* Tailwind's theme, written once from the old tailwind.config.js. `inline` writes the values
+   into the utilities, so they never collide with the site's own tokens in src/styles/site.css
+   (--radius-sm, --radius-lg, --shadow-*, --accent, --muted), which keep their meaning there. */
+@theme inline {
+  --font-sans: "General Sans", Inter, system-ui, -apple-system, sans-serif;
+  --font-display: "General Sans", Inter, system-ui, -apple-system, sans-serif;
+
+  /* One spreadsheet green; teal and primary are kept as aliases for older markup. */
+  --color-brand-green-50: #eef5ef; --color-brand-green-100: #dcebdf; --color-brand-green-200: #b9d8c0;
+  --color-brand-green-300: #8dbf99; --color-brand-green-400: #5da06f; --color-brand-green-500: #2f7f4f;
+  --color-brand-green-600: #17603f; --color-brand-green-700: #134f34; --color-brand-green-800: #0f3f2a;
+  --color-brand-green-900: #0b2e1f;
+  --color-brand-teal-50: #eef5ef; --color-brand-teal-100: #dcebdf; --color-brand-teal-200: #b9d8c0;
+  --color-brand-teal-300: #8dbf99; --color-brand-teal-400: #5da06f; --color-brand-teal-500: #2f7f4f;
+  --color-brand-teal-600: #17603f; --color-brand-teal-700: #134f34; --color-brand-teal-800: #0f3f2a;
+  --color-brand-teal-900: #0b2e1f;
+  --color-brand-amber-50: #fbf6e6; --color-brand-amber-100: #f5ebc7; --color-brand-amber-400: #d9b44a;
+  --color-brand-amber-500: #c49a2c; --color-brand-amber-600: #a17c1d; --color-brand-amber-800: #6b5212;
+  --color-primary-50: #eef5ef; --color-primary-100: #dcebdf; --color-primary-200: #b9d8c0;
+  --color-primary-300: #8dbf99; --color-primary-400: #5da06f; --color-primary-500: #2f7f4f;
+  --color-primary-600: #17603f; --color-primary-700: #134f34; --color-primary-800: #0f3f2a;
+  --color-primary-900: #0b2e1f;
+  /* Cool green-tinted neutrals; 500 is the muted text step (AA on the canvas and on white). */
+  --color-gray-50: #f4f7f6; --color-gray-100: #e8eeec; --color-gray-200: #dbe3e0; --color-gray-300: #c3cfca;
+  --color-gray-400: #8a9893; --color-gray-500: #55635e; --color-gray-600: #4a5853; --color-gray-700: #34413c;
+  --color-gray-800: #1f2a26; --color-gray-900: #141e1a; --color-gray-950: #0f1c17;
+  --color-lime-300: #d4f490; --color-lime-400: #c2e874;
+
+  /* shadcn / ReUI colour names, pointed at the site's tokens (CLAUDE.md: green accent only). */
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--paper);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--paper);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-ink);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--surface);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: #ffffff;
+  --color-success: var(--accent);
+  --color-success-foreground: var(--accent-ink);
+  --color-warning: var(--warning);
+  --color-warning-foreground: #ffffff;
+  --color-info: var(--info);
+  --color-info-foreground: #ffffff;
+  --color-invert: var(--field);
+  --color-invert-foreground: var(--field-ink);
+  --color-border: var(--border);
+  --color-input: var(--edge);
+  --color-ring: var(--accent);
+
+  /* 8px controls, 12px cards, 16px panels; rounded-full for pills. */
+  --radius-sm: 6px; --radius: 8px; --radius-md: 8px; --radius-lg: 8px;
+  --radius-xl: 12px; --radius-2xl: 16px; --radius-3xl: 16px;
+
+  /* Two small layered shadows, never one large diffuse one. */
+  --shadow-xs: 0 1px 1px rgba(15, 28, 23, 0.04);
+  --shadow-sm: 0 1px 1px rgba(15, 28, 23, 0.04), 0 2px 4px rgba(15, 28, 23, 0.04);
+  --shadow: 0 1px 1px rgba(15, 28, 23, 0.04), 0 2px 4px rgba(15, 28, 23, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 28, 23, 0.08), 0 1px 2px rgba(15, 28, 23, 0.06);
+  --shadow-lg: 0 4px 12px rgba(15, 28, 23, 0.08), 0 1px 2px rgba(15, 28, 23, 0.06);
+  --shadow-xl: 0 16px 40px rgba(15, 28, 23, 0.12), 0 2px 6px rgba(15, 28, 23, 0.06);
+  --shadow-2xl: 0 16px 40px rgba(15, 28, 23, 0.12), 0 2px 6px rgba(15, 28, 23, 0.06);
+  --shadow-soft: 0 4px 12px rgba(15, 28, 23, 0.08), 0 1px 2px rgba(15, 28, 23, 0.06);
+  --shadow-card: 0 1px 1px rgba(15, 28, 23, 0.04), 0 2px 4px rgba(15, 28, 23, 0.04);
+  --shadow-upload: 0 0 0 3px rgba(23, 96, 63, 0.14);
+}
+
+/* Classes built from strings at runtime (kept from the old safelist). */
+@source inline("bg-brand-{green,teal}-{50,100,700,800} bg-brand-amber-100 text-brand-green-{600,700,800} text-brand-teal-700 text-brand-amber-600 border-brand-{green,teal}-{100,300} border-brand-green-700 bg-primary-{50,100,500,600,700} text-primary-{600,700} hover:bg-brand-{green,teal}-800");
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/* Shared controls used by the app pages (forms, dashboard, checkout). They take
+   the site's tokens so every screen speaks the same language. */
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent);
+  transition:
+    background-color var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+  &:hover {
+    background: var(--accent-hover);
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    background: var(--surface);
+    color: var(--muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+@utility btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    var(--shadow-sm);
+  transition:
+    background-color var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+  &:hover {
+    background: var(--bg);
+  }
+  &:disabled {
+    color: var(--muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@utility input-field {
+  @apply w-full px-4 py-3 text-base bg-white;
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 1px 2px rgba(15, 28, 23, 0.04);
+  transition: box-shadow var(--duration) var(--ease-out);
+  &:focus {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 2px var(--accent),
+      0 0 0 4px rgba(23, 96, 63, 0.14);
+  }
+  &:disabled {
+    background: var(--paper);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+}
+
+@utility card {
+  @apply p-6;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+@utility link-nav {
+  @apply text-sm font-medium;
+  color: var(--muted);
+  transition: color var(--duration) var(--ease-out);
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+@utility gradient-bg {
+  background: var(--bg);
+}
+
+@utility gradient-text {
+  /* Former gradient headline accents now read in the one ink. */
+  color: inherit;
+}
+
+@utility scrollbar-thin {
+  &::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    @apply bg-gray-100 rounded-full;
+  }
+  &::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 rounded-full;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400;
+  }
+  scrollbar-width: thin;
+  scrollbar-color: #c3cfca #e8eeec;
+}
+
+@utility scrollbar-visible {
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    @apply bg-gray-100 rounded-full;
+  }
+  &::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 rounded-full;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400;
+  }
+  scrollbar-width: thin;
+  scrollbar-color: #c3cfca #e8eeec;
+}
+
+@utility scroll-smooth {
+  scroll-behavior: smooth;
+}
+
+@utility animate-shimmer {
+  animation: shimmer 2.4s infinite;
+}
+
+@utility animate-fade-up {
+  animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility anim-delay-100 {
+  animation-delay: 80ms;
+}
+
+@utility anim-delay-200 {
+  animation-delay: 160ms;
+}
+
+@utility anim-delay-300 {
+  animation-delay: 240ms;
+}
+
+@utility anim-delay-400 {
+  animation-delay: 320ms;
+}
+
+@utility anim-delay-500 {
+  animation-delay: 400ms;
+}
+
+@utility animate-blob {
+  /* Decorative blobs and grid textures from the old look are retired. */
+  display: none;
+}
+
+@utility animate-blob-slow {
+  display: none;
+}
+
+@utility btn-shine {
+  position: relative;
+}
 
 @layer base {
   * { box-sizing: border-box; }
@@ -17,74 +300,14 @@
   }
 }
 
-/* Shared controls used by the app pages (forms, dashboard, checkout). They take
-   the site's tokens so every screen speaks the same language. */
-@layer components {
-  .btn-primary {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    min-height: 48px; padding: 0 1.4rem; border-radius: var(--radius-sm);
-    font-size: .9375rem; font-weight: 600; color: var(--accent-ink); background: var(--accent);
-    transition: background-color var(--duration) var(--ease-out), transform var(--duration) var(--ease-out);
-  }
-  .btn-primary:hover { background: var(--accent-hover); }
-  .btn-primary:active { transform: scale(.97); }
-  .btn-primary:disabled { background: var(--surface); color: var(--muted); cursor: not-allowed; transform: none; }
-  .btn-secondary {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    min-height: 48px; padding: 0 1.4rem; border-radius: var(--radius-sm);
-    font-size: .9375rem; font-weight: 600; color: var(--ink); background: var(--paper);
-    box-shadow: inset 0 0 0 1px var(--border), var(--shadow-sm);
-    transition: background-color var(--duration) var(--ease-out), transform var(--duration) var(--ease-out);
-  }
-  .btn-secondary:hover { background: var(--bg); }
-  .btn-secondary:disabled { color: var(--muted); cursor: not-allowed; transform: none; }
-  .btn-secondary:active { transform: scale(.97); }
-  .input-field {
-    @apply w-full px-4 py-3 text-base bg-white;
-    border: 0; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--edge), 0 1px 2px rgba(15, 28, 23, 0.04);
-    transition: box-shadow var(--duration) var(--ease-out);
-  }
-  .input-field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 4px rgba(23, 96, 63, 0.14); }
-  .input-field:disabled { background: var(--paper); color: var(--muted); cursor: not-allowed; }
-  .card { @apply p-6; border-radius: var(--radius); background: var(--paper); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
-  .link-nav { @apply text-sm font-medium; color: var(--muted); transition: color var(--duration) var(--ease-out); }
-  .link-nav:hover { color: var(--ink); }
-}
-
 @layer utilities {
-  .gradient-bg { background: var(--bg); }
-  /* Former gradient headline accents now read in the one ink. */
-  .gradient-text { color: inherit; }
-  .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
-  .scrollbar-thin::-webkit-scrollbar-track { @apply bg-gray-100 rounded-full; }
-  .scrollbar-thin::-webkit-scrollbar-thumb { @apply bg-gray-300 rounded-full; }
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover { @apply bg-gray-400; }
-  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: #c3cfca #e8eeec; }
-  .scrollbar-visible::-webkit-scrollbar { height: 8px; }
-  .scrollbar-visible::-webkit-scrollbar-track { @apply bg-gray-100 rounded-full; }
-  .scrollbar-visible::-webkit-scrollbar-thumb { @apply bg-gray-300 rounded-full; }
-  .scrollbar-visible::-webkit-scrollbar-thumb:hover { @apply bg-gray-400; }
-  .scrollbar-visible { scrollbar-width: thin; scrollbar-color: #c3cfca #e8eeec; }
-  .scroll-smooth { scroll-behavior: smooth; }
-
   @keyframes shimmer {
     0% { transform: translateX(-100%); }
     100% { transform: translateX(100%); }
   }
-  .animate-shimmer { animation: shimmer 2.4s infinite; }
 
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(24px); }
     to   { opacity: 1; transform: translateY(0); }
   }
-  .animate-fade-up { animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .anim-delay-100 { animation-delay: 80ms; }
-  .anim-delay-200 { animation-delay: 160ms; }
-  .anim-delay-300 { animation-delay: 240ms; }
-  .anim-delay-400 { animation-delay: 320ms; }
-  .anim-delay-500 { animation-delay: 400ms; }
-
-  /* Decorative blobs and grid textures from the old look are retired. */
-  .animate-blob, .animate-blob-slow { display: none; }
-  .btn-shine { position: relative; }
 }
