@@ -5,6 +5,7 @@ import { randomUUID, createHmac } from 'crypto'
 import type { IncomingMessage, ServerResponse } from 'http'
 import { config as loadDotenv } from 'dotenv'
 import { getSessionUser } from './api/_auth'
+import { fileURLToPath } from 'node:url'
 
 // Load .env so server-side vars (R2_*, DATABASE_URL, etc.) are available
 // in the Vite plugin middleware — Vite only auto-exposes VITE_* to the browser.
@@ -825,6 +826,8 @@ function localApiPlugin() {
 
 export default defineConfig({
   plugins: [react(), localApiPlugin()],
+  // '@/…' imports (shadcn and ReUI components) resolve to src/, as in tsconfig.json.
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
     modulePreload: {
       polyfill: false,

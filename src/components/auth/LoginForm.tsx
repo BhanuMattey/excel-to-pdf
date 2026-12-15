@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { Eye, EyeOff, Mail, Lock, Loader2 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { isValidEmail } from '../../utils/helpers'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 
 interface LoginErrors {
   email?: string

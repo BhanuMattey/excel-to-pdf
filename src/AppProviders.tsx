@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect } from 'react'
-import { Toaster } from 'react-hot-toast'
+import { GooeyToaster } from 'goey-toast'
+import 'goey-toast/styles.css'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { PlanProvider, usePlan } from './context/PlanContext'
 
@@ -29,31 +30,8 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => (
         <PlanSyncBridge />
         {children}
         <AuthPromptBridge />
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: '#fff',
-              color: '#1f2937',
-              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-              borderRadius: '0.75rem',
-              padding: '1rem',
-            },
-            success: {
-              iconTheme: {
-                primary: '#10b981',
-                secondary: '#fff',
-              },
-            },
-            error: {
-              iconTheme: {
-                primary: '#ef4444',
-                secondary: '#fff',
-              },
-            },
-          }}
-        />
+        {/* Quiet by default: no sound, no timestamp. Calls go through src/lib/toast.ts. */}
+        <GooeyToaster position="top-right" duration={4000} preset="smooth" sound={false} showTimestamp={false} closeOnEscape />
     </PlanProvider>
   </AuthProvider>
 )

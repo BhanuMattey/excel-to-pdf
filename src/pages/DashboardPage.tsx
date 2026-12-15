@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext'
 import { usePlan } from '../context/PlanContext'
 import { profileService } from '../services/db'
 import { paymentService } from '../services/payment'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 
 type Tab = 'dashboard' | 'profile'
 

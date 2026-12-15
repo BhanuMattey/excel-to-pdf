@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import { Lock, Eye, EyeOff, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 import { validatePassword } from '../utils/helpers'
 import { authClient } from '../lib/auth-client'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 
 const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams()

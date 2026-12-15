@@ -7,7 +7,7 @@ import { conversionService, r2Service, ConversionRecord } from '../../services/d
 import { useAuth } from '../../context/AuthContext'
 import { formatDate, truncateFilename, formatFileSize } from '../../utils/helpers'
 import { withExcelAdvertisingSuffix } from '../../utils/fileNames'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 
 // Returns { expired, label } for a given expiresAt ISO string
 function expiryInfo(expiresAt: string | null | undefined): { expired: boolean; label: string } {

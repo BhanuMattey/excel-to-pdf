@@ -2,7 +2,7 @@
 import { useDropzone } from 'react-dropzone'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Download, Loader2, RotateCcw, X } from 'lucide-react'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import type { SheetMode } from '../../services/api'
 import { useUpload } from '../../hooks/useUpload'
 import { usePlan } from '../../context/PlanContext'

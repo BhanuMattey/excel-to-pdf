@@ -1,4 +1,4 @@
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { conversionService, r2Service } from '../services/db'
 
 // Conversion history for signed-in users: a record per file, and a copy of the
@@ -90,7 +90,7 @@ export async function saveHistory(
   }
 
   if (problems) {
-    toast("Your file is ready, but we couldn't save a copy to your conversion history.", { icon: '⚠️', duration: 6000 })
+    toast.warning("Your file is ready, but we couldn't save a copy to your conversion history.", { duration: 6000 })
   }
   onDone?.()
 }

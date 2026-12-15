@@ -6,7 +6,7 @@ import { CreditCard, Smartphone, Wallet, Lock, Check, Shield, Loader2 } from 'lu
 import { usePlan } from '../context/PlanContext'
 import { useAuth } from '../context/AuthContext'
 import { paymentService } from '../services/payment'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { PRICES, formatPrice, parsePlanId, planIdFor, yearlySaving } from '../lib/pricing'
 import { useCurrency } from '../hooks/useCurrency'
 

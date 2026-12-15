@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import { Mail, Loader2, ArrowLeft, CheckCircle } from 'lucide-react'
 import { isValidEmail } from '../utils/helpers'
 import { authClient } from '../lib/auth-client'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 
 const APP_URL = window.location.origin
 

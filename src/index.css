@@ -43,14 +43,15 @@
   --color-muted-foreground: var(--muted);
   --color-accent: var(--surface);
   --color-accent-foreground: var(--ink);
+  /* ReUI pairs: the colour, and a dark text shade of it for use on its pale tint (AA). */
   --color-destructive: var(--danger);
-  --color-destructive-foreground: #ffffff;
+  --color-destructive-foreground: #8f1a10;
   --color-success: var(--accent);
-  --color-success-foreground: var(--accent-ink);
+  --color-success-foreground: #0f4a30;
   --color-warning: var(--warning);
-  --color-warning-foreground: #ffffff;
+  --color-warning-foreground: #6b4400;
   --color-info: var(--info);
-  --color-info-foreground: #ffffff;
+  --color-info-foreground: #034c96;
   --color-invert: var(--field);
   --color-invert-foreground: var(--field-ink);
   --color-border: var(--border);
@@ -72,6 +73,13 @@
   --shadow-soft: 0 4px 12px rgba(15, 28, 23, 0.08), 0 1px 2px rgba(15, 28, 23, 0.06);
   --shadow-card: 0 1px 1px rgba(15, 28, 23, 0.04), 0 2px 4px rgba(15, 28, 23, 0.04);
   --shadow-upload: 0 0 0 3px rgba(23, 96, 63, 0.14);
+}
+
+/* The few shadcn names components read as raw variables (no clash with site.css). */
+:root {
+  --foreground: var(--ink);
+  --secondary: var(--surface);
+  --radius-md: 8px;
 }
 
 /* Classes built from strings at runtime (kept from the old safelist). */

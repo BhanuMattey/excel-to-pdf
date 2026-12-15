@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Navbar, Footer } from '../components/layout'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import SEO from '../components/SEO'
 
 const SUPPORT_EMAIL = 'support@excelfrompdf.com'

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { ArrowDown, ArrowUp, ArrowUpFromLine, Check, Download, FileUp, Loader2, RotateCcw, X } from 'lucide-react'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import { useLocation } from 'react-router-dom'
 import SEO from '../SEO'
 import ToolShell from './ToolShell'
