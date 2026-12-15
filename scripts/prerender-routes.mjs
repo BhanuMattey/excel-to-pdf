@@ -106,6 +106,11 @@ for (const { path } of STATIC_ROUTES) {
 for (const post of blog.posts) await write(`/blog/${post.slug}`, blog.seeds[`/blog/${post.slug}`])
 // Vercel serves dist/404.html, with a 404 status, for any address that matches no file or rewrite.
 await write('/404', {}, join(dist, '404.html'))
+// An empty page for the signed-in and sign-in pages (vercel.json rewrites them here) and for
+// blog posts published since this build (api/public fills in the post's title). It must not
+// carry the home page's title, canonical or "index", or Google gets mixed signals.
+// src/server/public-api.ts replaces these exact two tags; keep them in step.
+writeFileSync(join(dist, 'app-shell.html'), page('/app-shell', '', '<title>ExcelFromPDF</title>\n    <meta name="robots" content="noindex, nofollow" />', {}))
 
 const urls = [
   ...STATIC_ROUTES.map((r) => ({ loc: `${SITE_URL}${r.path === '/' ? '/' : r.path}`, ...r })),
