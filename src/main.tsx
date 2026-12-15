@@ -9,6 +9,9 @@ import './styles/site.css'
 const rootElement = document.getElementById('root')!
 
 function mount() {
+  // React 19 renders each page's title and meta tags itself; drop the copies the build
+  // (data-ssr-head) or index.html (data-rh) put in <head>, so there is only one of each.
+  document.head.querySelectorAll('[data-ssr-head], [data-rh]').forEach((node) => node.remove())
   ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
       <HelmetProvider>

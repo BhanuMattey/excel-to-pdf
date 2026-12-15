@@ -9,7 +9,7 @@ import { loadGsap, prefersReducedMotion } from '../../lib/motion'
 //   count - a figure counts up from zero (text content must be a number)
 // Sections already on screen when the script arrives are left alone, so
 // nothing visible ever blinks out.
-export function useReveal(ref: RefObject<HTMLElement>) {
+export function useReveal(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const root = ref.current
     if (!root || prefersReducedMotion()) return

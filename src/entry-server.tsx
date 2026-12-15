@@ -20,13 +20,27 @@ export { ANSWERS } from './components/home/Answers'
 
 export interface RenderResult { html: string; head: string }
 
+// React 19 writes each page's <title>, <meta> and <link> tags (from Helmet) at the very
+// start of the rendered markup, for the browser's head. Split them off so the build can
+// put them in <head>.
+const HOISTED = /^(?:<(?:title|meta|link|base)\b[^>]*>(?:[^<]*<\/title>)?)+/
+export function splitHoisted(markup: string) {
+  const head = markup.match(HOISTED)?.[0] ?? ''
+  return { head, html: markup.slice(head.length) }
+}
+
+// Marks the built head tags so src/main.tsx can remove them just before React renders its
+// own; otherwise the page would carry two titles and keep the first page's after navigating.
+export function markHead(head: string) {
+  return head.replace(/<(title|meta|link|base)\b/g, '<$1 data-ssr-head=""').replace(/></g, '>\n    <')
+}
+
 export function render(url: string, blogSeed: Record<string, unknown> = {}): Promise<RenderResult> {
   setBlogSeed({ ...blogSeed })
-  const helmetContext: { helmet?: any } = {}
   return new Promise((resolve, reject) => {
     let failed: unknown = null
     const stream = renderToPipeableStream(
-      <HelmetProvider context={helmetContext}>
+      <HelmetProvider>
         <StaticRouter location={url}>
           <App />
         </StaticRouter>
@@ -39,11 +53,8 @@ export function render(url: string, blogSeed: Record<string, unknown> = {}): Pro
           const sink = new PassThrough()
           sink.on('data', (chunk: Buffer) => chunks.push(chunk))
           sink.on('end', () => {
-            const h = helmetContext.helmet
-            const head = h
-              ? ['title', 'priority', 'meta', 'link', 'script'].map((k) => h[k]?.toString() ?? '').join('\n    ')
-              : ''
-            resolve({ html: Buffer.concat(chunks).toString('utf8'), head })
+            const { head, html } = splitHoisted(Buffer.concat(chunks).toString('utf8'))
+            resolve({ html, head: markHead(head) })
           })
           stream.pipe(sink)
         },
