@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/reui/alert'
 import AuthLayout from '../components/auth/AuthLayout'
+import SEO from '../components/SEO'
 import AuthField from '../components/auth/AuthField'
 import { validatePassword } from '../utils/helpers'
 import { authClient } from '../lib/auth-client'
@@ -67,6 +68,8 @@ const ResetPasswordPage = () => {
   }
 
   return (
+    <>
+    <SEO title="Choose a new password" description="Set a new password for your ExcelFromPDF account." noindex />
     <AuthLayout
       title="A new password, then back in."
       points={['Use at least 8 characters', 'The link in your email works once', 'Your conversions and plan stay as they were']}
@@ -126,6 +129,7 @@ const ResetPasswordPage = () => {
         </p>
       )}
     </AuthLayout>
+    </>
   )
 }
 

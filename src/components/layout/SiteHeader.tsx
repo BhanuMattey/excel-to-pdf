@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, Menu, X } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, UserRound, X } from 'lucide-react'
+import { Dialog } from 'radix-ui'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import Brand from './Brand'
 import { toolGroups, toolItems } from './toolItems'
 
@@ -66,17 +71,6 @@ const SiteHeader = ({ signedIn, onSignOut, sticky = false }: SiteHeaderProps) =>
     }
   }, [toolsOpen])
 
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
-    document.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
-    }
-  }, [menuOpen])
 
   const close = () => { setToolsOpen(false); setMenuOpen(false) }
 
@@ -129,10 +123,21 @@ const SiteHeader = ({ signedIn, onSignOut, sticky = false }: SiteHeaderProps) =>
           <Link to="/pricing" className="nav-link">Pricing</Link>
           <Link to="/blog" className="nav-link" aria-current={pathname.startsWith('/blog') ? 'page' : undefined}>Blog</Link>
           {signedIn ? (
-            <>
-              <Link to="/dashboard" className="nav-link">Dashboard</Link>
-              <button type="button" className="nav-link" onClick={onSignOut}>Log out</button>
-            </>
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <UserRound aria-hidden="true" /> Account <ChevronDown aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-48">
+                <DropdownMenuItem asChild><Link to="/dashboard">Dashboard</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/dashboard#profile">Plan and billing</Link></DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={onSignOut}>
+                  <LogOut aria-hidden="true" /> Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <>
               <Link to="/login" className="nav-link">Log in</Link>
@@ -143,48 +148,48 @@ const SiteHeader = ({ signedIn, onSignOut, sticky = false }: SiteHeaderProps) =>
           )}
         </nav>
 
-        <button type="button" className="menu-toggle" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
-          <Menu size={22} aria-hidden="true" />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            className="mobile-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12, transition: { duration: 0.18 } }}
-            transition={{ duration: 0.4, ease }}
-          >
-            <div className="mobile-menu-top">
-              <Link to="/" aria-label="ExcelfromPDF home" className="wordmark" onClick={close}><Brand /></Link>
-              <button type="button" className="menu-toggle" aria-label="Close menu" onClick={() => setMenuOpen(false)} autoFocus>
-                <X size={22} aria-hidden="true" />
-              </button>
-            </div>
-            <nav aria-label="Mobile">
-              <ToolRows onPick={close} current={pathname} />
-              <div className="mobile-menu-links">
-                <Link to="/pricing" onClick={close}>Pricing</Link>
-                <Link to="/blog" onClick={close} aria-current={pathname.startsWith('/blog') ? 'page' : undefined}>Blog</Link>
-                {signedIn ? (
-                  <>
-                    <Link to="/dashboard" onClick={close}>Dashboard</Link>
-                    <button type="button" onClick={() => { onSignOut(); close() }}>Log out</button>
-                  </>
-                ) : (
-                  <Link to="/login" onClick={close}>Log in</Link>
-                )}
+        <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+          <Dialog.Trigger asChild>
+            <button type="button" className="menu-toggle" aria-label="Open menu">
+              <Menu size={22} aria-hidden="true" />
+            </button>
+          </Dialog.Trigger>
+          {/* Radix Dialog: focus stays inside, Escape closes, the page behind does not scroll,
+              and focus returns to the menu button. */}
+          <Dialog.Portal>
+            <Dialog.Content
+              className="mobile-menu data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-top-2 data-closed:animate-out data-closed:fade-out-0"
+              aria-describedby={undefined}
+            >
+              <Dialog.Title className="sr-only">Menu</Dialog.Title>
+              <div className="mobile-menu-top">
+                <Link to="/" aria-label="ExcelfromPDF home" className="wordmark" onClick={close}><Brand /></Link>
+                <Dialog.Close asChild>
+                  <button type="button" className="menu-toggle" aria-label="Close menu">
+                    <X size={22} aria-hidden="true" />
+                  </button>
+                </Dialog.Close>
               </div>
-              {!signedIn && <Link to="/signup" className="btn btn-accent" onClick={close}>Sign up free</Link>}
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <nav aria-label="Mobile">
+                <ToolRows onPick={close} current={pathname} />
+                <div className="mobile-menu-links">
+                  <Link to="/pricing" onClick={close}>Pricing</Link>
+                  <Link to="/blog" onClick={close} aria-current={pathname.startsWith('/blog') ? 'page' : undefined}>Blog</Link>
+                  {signedIn ? (
+                    <>
+                      <Link to="/dashboard" onClick={close}>Dashboard</Link>
+                      <button type="button" onClick={() => { onSignOut(); close() }}>Log out</button>
+                    </>
+                  ) : (
+                    <Link to="/login" onClick={close}>Log in</Link>
+                  )}
+                </div>
+                {!signedIn && <Link to="/signup" className="btn btn-accent" onClick={close}>Sign up free</Link>}
+              </nav>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </div>
     </header>
   )
 }

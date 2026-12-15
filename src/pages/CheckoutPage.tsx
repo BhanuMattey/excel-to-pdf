@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Brand from '../components/layout/Brand'
+import SEO from '../components/SEO'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { CreditCard, Lock, Check, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -149,6 +150,7 @@ const CheckoutPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO title="Checkout" description="Upgrade to ExcelFromPDF Pro." noindex />
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-[1080px] items-center justify-between px-4 py-3 sm:px-8">
           <Link to="/" aria-label="ExcelfromPDF home"><Brand size={48} /></Link>

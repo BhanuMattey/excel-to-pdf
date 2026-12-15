@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/reui/badge'
 import StatusBadge from '../components/shared/StatusBadge'
 import { Navbar, Footer } from '../components/layout'
+import SEO from '../components/SEO'
 import { UsageStats, ConversionHistory } from '../components/dashboard'
 import { UploadBox } from '../components/upload'
 import { useAuth } from '../context/AuthContext'
@@ -205,6 +206,7 @@ const DashboardPage = () => {
 
   return (
     <div className="page-shell">
+      <SEO title="Dashboard" description="Your conversions, plan and invoices." noindex />
       <Navbar />
       <main className="grow">
         <div className="dash">
