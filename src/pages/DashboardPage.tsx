@@ -1,6 +1,16 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Download, Loader2 } from 'lucide-react'
+import { ArrowRight, Download } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import {
+  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/reui/badge'
+import StatusBadge from '../components/shared/StatusBadge'
 import { Navbar, Footer } from '../components/layout'
 import { UsageStats, ConversionHistory } from '../components/dashboard'
 import { UploadBox } from '../components/upload'
@@ -200,16 +210,18 @@ const DashboardPage = () => {
         <div className="dash">
           <header className="dash-head">
             <div>
-              <p className="dash-kicker">Dashboard</p>
               <h1 className="t-title">{displayName}</h1>
-              <p className="dash-meta">
-                {user?.email} · <strong>{isPro ? 'Pro' : 'Free'}</strong> plan
+              <p className="dash-meta flex flex-wrap items-center gap-2">
+                <span>{user?.email}</span>
+                <Badge variant={isPro ? 'success-light' : 'secondary'} size="xl" radius="full" className="px-2.5">
+                  {isPro ? 'Pro plan' : 'Free plan'}
+                </Badge>
               </p>
             </div>
             {!isPro && (
-              <Link to="/pricing" className="btn btn-accent btn-small">
-                Upgrade to Pro <span className="btn-arrow" aria-hidden="true">→</span>
-              </Link>
+              <Button asChild>
+                <Link to="/pricing">Upgrade to Pro <ArrowRight data-icon="inline-end" aria-hidden="true" /></Link>
+              </Button>
             )}
           </header>
 
@@ -304,14 +316,14 @@ const DashboardPage = () => {
 
                     <div className="dash-actions">
                       {!isPro && (
-                        <Link to="/pricing" className="btn btn-accent btn-small">
-                          Upgrade to Pro <span className="btn-arrow" aria-hidden="true">→</span>
-                        </Link>
+                        <Button asChild>
+                          <Link to="/pricing">Upgrade to Pro <ArrowRight data-icon="inline-end" aria-hidden="true" /></Link>
+                        </Button>
                       )}
                       {isPro && !isCancelled && planProfile?.subscriptionId && (
-                        <button type="button" onClick={() => setShowCancelConfirm(true)} className="dash-action is-danger">
+                        <Button variant="destructive" onClick={() => setShowCancelConfirm(true)}>
                           Cancel subscription
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </section>
@@ -325,16 +337,28 @@ const DashboardPage = () => {
                     </div>
 
                     {loadingPayments ? (
-                      <p className="dash-empty dash-muted" aria-busy="true">
-                        <Loader2 className="mr-2 inline h-4 w-4 animate-spin align-[-2px]" aria-hidden="true" />
-                        Loading invoices
-                      </p>
-                    ) : payments.length === 0 ? (
-                      <div className="dash-empty">
-                        <h3>No payments yet</h3>
-                        <p>After your first payment, each invoice is listed here to print or save as PDF.</p>
-                        {!isPro && <Link to="/pricing" className="dash-textlink">See Pro</Link>}
+                      <div className="dash-table-wrap grid gap-3 p-4" aria-busy="true" aria-label="Loading invoices">
+                        {[0, 1].map((row) => (
+                          <div key={row} className="flex items-center gap-4">
+                            <Skeleton className="h-4 w-24" />
+                            <Skeleton className="h-4 flex-1" />
+                            <Skeleton className="h-4 w-20" />
+                            <Skeleton className="h-9 w-24" />
+                          </div>
+                        ))}
                       </div>
+                    ) : payments.length === 0 ? (
+                      <Empty className="dash-table-wrap">
+                        <EmptyHeader>
+                          <EmptyTitle>No payments yet</EmptyTitle>
+                          <EmptyDescription>After your first payment, each invoice is listed here to print or save as PDF.</EmptyDescription>
+                        </EmptyHeader>
+                        {!isPro && (
+                          <EmptyContent>
+                            <Button asChild variant="outline" size="sm"><Link to="/pricing">See Pro</Link></Button>
+                          </EmptyContent>
+                        )}
+                      </Empty>
                     ) : (
                       <div className="dash-table-wrap">
                         <table className="dash-table">
@@ -357,16 +381,16 @@ const DashboardPage = () => {
                                   <span className="dash-file-meta">{p.payment_type === 'subscription' ? 'Subscription' : 'One-time'}</span>
                                 </td>
                                 <td className="num is-right">{formatCurrency(p.display_amount, p.amount, p.currency)}</td>
-                                <td className="hide-sm"><span className="dash-status" data-status="completed">Paid</span></td>
+                                <td className="hide-sm"><StatusBadge tone="success">Paid</StatusBadge></td>
                                 <td>
-                                  <button
-                                    type="button"
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
                                     onClick={() => printInvoice(p, displayName, user?.email ?? '')}
-                                    className="dash-action"
                                     aria-label={`Invoice for ${formatDate(p.created_at)}`}
                                   >
-                                    <Download className="h-3.5 w-3.5" aria-hidden="true" /> Invoice
-                                  </button>
+                                    <Download aria-hidden="true" /> Invoice
+                                  </Button>
                                 </td>
                               </tr>
                             ))}
@@ -377,7 +401,7 @@ const DashboardPage = () => {
                   </section>
 
                   <div className="md:hidden">
-                    <button type="button" onClick={handleSignOut} className="dash-action">Sign out</button>
+                    <Button variant="outline" onClick={handleSignOut}>Sign out</Button>
                   </div>
                 </>
               )}
@@ -386,25 +410,23 @@ const DashboardPage = () => {
         </div>
       </main>
 
-      {showCancelConfirm && (
-        <div className="dash-dialog-backdrop">
-          <div className="dash-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cancel-title" aria-describedby="cancel-desc">
-            <h2 id="cancel-title">Cancel the subscription?</h2>
-            <p id="cancel-desc">
+      <AlertDialog open={showCancelConfirm} onOpenChange={(open) => { if (!cancelling) setShowCancelConfirm(open) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel the subscription?</AlertDialogTitle>
+            <AlertDialogDescription>
               It stops renewing. You keep Pro until {renewalDate ?? 'the end of the period you paid for'}.
-            </p>
-            <div className="dash-actions">
-              <button type="button" onClick={() => setShowCancelConfirm(false)} className="dash-action" autoFocus>
-                Keep Pro
-              </button>
-              <button type="button" onClick={handleCancelSubscription} disabled={cancelling} className="dash-action is-danger">
-                {cancelling ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
-                {cancelling ? 'Cancelling' : 'Cancel subscription'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={cancelling}>Keep Pro</AlertDialogCancel>
+            <Button variant="destructive" onClick={handleCancelSubscription} disabled={cancelling} aria-busy={cancelling}>
+              {cancelling && <Spinner aria-hidden="true" />}
+              {cancelling ? 'Cancelling' : 'Cancel subscription'}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Footer />
     </div>

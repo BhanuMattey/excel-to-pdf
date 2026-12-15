@@ -2,7 +2,13 @@ import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } fro
 import { createRealtimeClient, type RealtimeClient, type SealedLiveQuery } from '@neon/realtime/client'
 import { RealtimeProvider, useLiveQuery } from '@neon/realtime-react'
 import type { LiveConversionRow } from '../../server/realtime'
-import { Download, Loader2, RefreshCw, Search, X } from 'lucide-react'
+import { Download, RefreshCw, Search, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
+import StatusBadge from '../shared/StatusBadge'
 import { conversionService, r2Service, ConversionRecord } from '../../services/db'
 import { useAuth } from '../../context/AuthContext'
 import { formatDate, truncateFilename, formatFileSize } from '../../utils/helpers'
@@ -235,7 +241,7 @@ const ConversionHistory = () => {
 
   const renderStatus = (status: string) => {
     const key = status === 'completed' || status === 'failed' ? status : 'processing'
-    return <span className="dash-status" data-status={key}>{statusLabel(status)}</span>
+    return <StatusBadge tone={key === 'completed' ? 'success' : key === 'failed' ? 'danger' : 'pending'}>{statusLabel(status)}</StatusBadge>
   }
 
   // The download button, or why there is none, plus how long the file stays.
@@ -249,16 +255,17 @@ const ConversionHistory = () => {
     const busy = downloadingId === conv.id
     return (
       <>
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => handleDownload(conv)}
           disabled={busy}
-          className="dash-action"
+          aria-busy={busy}
           aria-label={`Download ${getHistoryDownloadName(conv)}`}
         >
-          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Download className="h-3.5 w-3.5" aria-hidden="true" />}
+          {busy ? <Spinner aria-hidden="true" /> : <Download aria-hidden="true" />}
           {busy ? 'Preparing' : 'Download'}
-        </button>
+        </Button>
         {label && <span className="dash-cell-note">{label.replace('Expires in', 'Deleted in')}</span>}
       </>
     )
@@ -266,40 +273,54 @@ const ConversionHistory = () => {
 
   if (loading) {
     return withSync(
-      <p className="dash-empty dash-muted" aria-busy="true">
-        <Loader2 className="mr-2 inline h-4 w-4 animate-spin align-[-2px]" aria-hidden="true" />
-        Loading your conversions
-      </p>
+      <div className="dash-table-wrap grid gap-3 p-4" aria-busy="true" aria-label="Loading your conversions">
+        {[0, 1, 2].map((row) => (
+          <div key={row} className="flex items-center gap-4">
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-6 w-20 rounded-full" />
+            <Skeleton className="h-9 w-28" />
+          </div>
+        ))}
+      </div>
     )
   }
 
   if (error) {
     return withSync(
-      <div className="dash-empty" role="alert">
-        <h3>The history did not load</h3>
-        <p>{error}</p>
-        <button type="button" onClick={handleRetry} className="dash-action">
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Try again
-        </button>
-      </div>
+      <Empty className="dash-table-wrap" role="alert">
+        <EmptyHeader>
+          <EmptyTitle>The history did not load</EmptyTitle>
+          <EmptyDescription>{error}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button variant="outline" size="sm" onClick={handleRetry}>
+            <RefreshCw aria-hidden="true" /> Try again
+          </Button>
+        </EmptyContent>
+      </Empty>
     )
   }
 
   if (conversions.length === 0) {
     return withSync(
-      <div className="dash-empty">
-        <h3>No conversions yet</h3>
-        <p>Files you convert above are listed here. Each download stays available for 24 hours.</p>
-      </div>
+      <Empty className="dash-table-wrap">
+        <EmptyHeader>
+          <EmptyTitle>No conversions yet</EmptyTitle>
+          <EmptyDescription>Files you convert above are listed here. Each download stays available for 24 hours.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
 
   return withSync(
     <div>
       <div className="dash-toolbar">
-        <div className="dash-search">
-          <Search aria-hidden="true" />
-          <input
+        <InputGroup className="w-full sm:max-w-xs">
+          <InputGroupAddon>
+            <Search className="size-4 text-gray-500" aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -307,11 +328,13 @@ const ConversionHistory = () => {
             aria-label="Search conversions by file name"
           />
           {search && (
-            <button type="button" onClick={() => setSearch('')} className="dash-search-clear" aria-label="Clear search">
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton size="icon-sm" onClick={() => setSearch('')} aria-label="Clear search">
+                <X aria-hidden="true" />
+              </InputGroupButton>
+            </InputGroupAddon>
           )}
-        </div>
+        </InputGroup>
 
         <div className="dash-filters" role="group" aria-label="Filter by status">
           {filterOptions.map((option) => (
@@ -328,28 +351,26 @@ const ConversionHistory = () => {
           {isLive ? (
             <span className="dash-live" title="This list updates by itself">Live</span>
           ) : (
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={refreshing}
-              className="dash-action"
-              aria-label="Refresh history"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <Button variant="outline" size="sm" onClick={handleRefresh} disabled={refreshing} aria-label="Refresh history">
+              <RefreshCw className={refreshing ? 'animate-spin' : undefined} aria-hidden="true" />
               Refresh
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="dash-empty">
-          <h3>Nothing matches</h3>
-          <p>No conversion has that name or status.</p>
-          <button type="button" onClick={() => { setSearch(''); setStatusFilter('all') }} className="dash-action">
-            Clear the search and filter
-          </button>
-        </div>
+        <Empty className="dash-table-wrap">
+          <EmptyHeader>
+            <EmptyTitle>Nothing matches</EmptyTitle>
+            <EmptyDescription>No conversion has that name or status.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="outline" size="sm" onClick={() => { setSearch(''); setStatusFilter('all') }}>
+              Clear the search and filter
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : (
         <>
           {/* Narrow screens: one ruled row per file */}
