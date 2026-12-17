@@ -100,7 +100,7 @@ export const moreToolGuides: Record<string, ToolGuide> = {
     appName: 'Merge Excel Files',
     summary: [
       'Merge Excel Files combines several workbooks into one. "Stack rows into one sheet" puts the rows of every sheet under one another and adds a Source file column, which is the fast way to join twelve monthly reports into a year. "Keep every sheet" copies each sheet into the new workbook under its own name.',
-      'It reads .xlsx, .xls, .xlsm and .csv files and keeps the look of each sheet: fonts, fill colours, borders, number and date formats, alignment, column widths, row heights, merged cells and Excel tables. Formulas keep working, and follow their cells when rows move.',
+      'It reads .xlsx, .xls, .xlsm and .csv files and keeps the look of each sheet: fonts, fill colours, borders, number and date formats, alignment, column widths, row heights, merged cells, pictures and Excel tables. Formulas keep working, and follow their cells when rows move.',
     ],
     howToTitle: 'How to merge Excel files into one',
     steps: [
@@ -111,8 +111,8 @@ export const moreToolGuides: Record<string, ToolGuide> = {
     faqs: [
       ['Is it free?', FREE_LOCAL],
       ['Are my files uploaded?', LOCAL],
-      ['Which sheets are used when stacking rows?', 'Every sheet of every file. With the header option on, sheets whose headers match the main table are stacked, and a sheet with different columns, such as a summary, or a hidden sheet, is kept as its own tab after the merged sheet, so nothing is left out.'],
-      ['Is the formatting kept?', 'Yes. Fonts, fill colours, borders, number and date formats, alignment, column widths, row heights, merged cells and Excel table styles come across as they were. Old .xls files are the exception: the browser can read their values, number formats and merged cells, but not their colours or borders.'],
+      ['Which sheets are used when stacking rows?', 'Every sheet of every file, on one sheet. With the header option on, sheets whose header rows match become one table. Any other sheet, such as a summary or a page converted from a PDF, is copied below the table just as it looks, with its borders, blank rows and pictures. Hidden sheets keep a hidden tab of their own, so nothing is left out.'],
+      ['Is the formatting kept?', 'Yes. Fonts, fill colours, borders, number and date formats, alignment, column widths, row heights, merged cells, pictures and Excel table styles come across as they were. On a stacked sheet a column can have only one width, so it takes the width from the first sheet that uses it. Old .xls files are the exception: the browser can read their values, number formats and merged cells, but not their colours or borders.'],
       ['Do the files need the same columns?', 'No. With the header option on, columns are matched by their header text, so files with the columns in a different order still line up, and a column only some files have is added at the end.'],
       ['What happens to formulas?', 'They keep working. When stacking moves a row, its formulas move with it; a formula that points at another sheet or file keeps its last calculated value instead, so the number you saw is the number you get.'],
     ],

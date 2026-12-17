@@ -6,6 +6,7 @@ import * as XLSX from 'xlsx'
 import { countPages, everyPage, imagesToPdf, mergePdfs, parseRanges, splitPdf, ToolInputError } from '../src/tools/pdfTools'
 import { readFileSync } from 'node:fs'
 import ExcelJS from 'exceljs'
+import JSZip from 'jszip'
 import { csvsToWorkbook, detectDelimiter, parseCsv, sheetName, toCell, workbookToCsv } from '../src/tools/sheetTools'
 import { mergeWorkbooks, rewriteFormula } from '../src/tools/excelMerge'
 
@@ -151,7 +152,6 @@ test('stacking keeps every matching sheet, its formatting and its formulas', asy
   const ws = wb.getWorksheet('Merged')!
   const row = (r: number) => (ws.getRow(r).values as unknown[]).slice(1)
   assert.deepEqual(row(1), ['Source file', 'Sheet', 'Date', 'Item', 'Qty', 'Price', 'Amount', 'Region'])
-  assert.equal(ws.actualRowCount, 10)
   // jan: header colours, borders, italic text, the total formula, the merged notes row
   assert.equal(fillOf(ws.getCell('C1')), 'FF17603F')
   assert.equal(ws.getCell('C1').font?.bold, true)
@@ -168,8 +168,11 @@ test('stacking keeps every matching sheet, its formatting and its formulas', asy
   assert.deepEqual(ws.getCell('C10').value, new Date(Date.UTC(2026, 2, 4)))
   assert.ok((ws.getColumn('D').width ?? 0) > 20)
   assert.equal((ws.views[0] as ExcelJS.WorksheetViewFrozen).ySplit, 1)
-  // a sheet with other columns, and a hidden one, keep their own tabs
-  assert.deepEqual(wb.worksheets.map((s) => [s.name, s.state]), [['Merged', 'visible'], ['Lookup', 'hidden'], ['Summary', 'visible']])
+  // a sheet with other columns follows the table after a blank row, as it is laid out; a hidden one keeps its tab
+  assert.equal(ws.getRow(11).cellCount, 0)
+  assert.deepEqual(row(12), ['feb.xlsx', 'Summary', 'Total sales', 700])
+  assert.equal(ws.actualRowCount, 13)
+  assert.deepEqual(wb.worksheets.map((s) => [s.name, s.state]), [['Merged', 'visible'], ['Lookup', 'hidden']])
 })
 
 test('stacking around an Excel table stretches the table over every row', async () => {
@@ -198,6 +201,59 @@ test('keeping every sheet keeps tables, merged borders, names and cross-sheet fo
   assert.equal(formulaOf(summary.getCell('B1')), 'SUM(FebSales[Amount])')
   assert.equal(formulaOf(summary.getCell('B2')), `SUMIF('Sales (feb)'!A2:A3,"Pens",'Sales (feb)'!C2:C3)`)
   assert.deepEqual(wb.definedNames.model, [{ name: 'Regions', ranges: ["'Sales (feb)'!$F$2:$F$3"] }])
+})
+
+/**
+ * A workbook laid out like a page converted from a PDF, written the way some
+ * other tools write one: the picture's drawing in the default XML namespace, a
+ * 10.5 pt font, a column exactly 9 wide, and fit-to-page next to outline settings.
+ */
+async function pageBook(): Promise<{ name: string; data: Uint8Array }> {
+  const wb = new ExcelJS.Workbook()
+  const ws = wb.addWorksheet('Page 1', {
+    pageSetup: { fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+    properties: { outlineProperties: { summaryBelow: true, summaryRight: true } } as unknown as ExcelJS.WorksheetProperties,
+  })
+  ws.getCell('A1').value = 'Annual report'
+  ws.getCell('A1').font = { name: 'Arial', size: 10.5, bold: true }
+  ws.getRow(3).values = ['Name', 'Total']
+  ws.getRow(4).values = ['Asha', 12]
+  for (const ref of ['A3', 'B3', 'A4', 'B4']) ws.getCell(ref).border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }
+  ws.getColumn(1).width = 30
+  ws.addImage(wb.addImage({ buffer: Buffer.from(PNG), extension: 'png' }), { tl: { col: 2, row: 0 }, ext: { width: 20, height: 20 } })
+  wb.addWorksheet('Page 2').getCell('A1').value = 'Notes'
+  const zip = await JSZip.loadAsync(await wb.xlsx.writeBuffer())
+  const drawing = await zip.file('xl/drawings/drawing1.xml')!.async('string')
+  zip.file('xl/drawings/drawing1.xml', drawing.replace(/<(\/?)xdr:/g, '<$1').replace('xmlns:xdr=', 'xmlns='))
+  const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+  zip.file('xl/worksheets/sheet1.xml', sheet.replace('</cols>', '<col min="2" max="2" width="9" customWidth="1"/></cols>'))
+  return { name: 'report.xlsx', data: await zip.generateAsync({ type: 'uint8array' }) }
+}
+
+test('merging reads workbooks other tools wrote, with their pictures, font sizes and widths', async () => {
+  const sheets = await mergeWorkbooks([await pageBook(), { name: 'b.xlsx', data: book([['x']]) }], 'sheets')
+  const wb = await openBook(sheets)
+  const page = wb.getWorksheet('Page 1')!
+  // ExcelJS itself reads 10.5 as 10, so the written styles are checked instead.
+  const fontSizes = async (data: Uint8Array) => (await (await JSZip.loadAsync(data)).file('xl/styles.xml')!.async('string')).match(/<sz val="[\d.]+"/g)
+  assert.ok((await fontSizes(sheets))?.includes('<sz val="10.5"'))
+  assert.equal(page.getCell('B4').border?.right?.style, 'thin')
+  assert.ok(Math.abs((page.getColumn(2).width ?? 0) - 9) < 0.01)
+  assert.equal(page.getImages().length, 1)
+  // Excel refuses a sheet whose fit-to-page flag is written ahead of its outline settings.
+  const xml = await (await JSZip.loadAsync(sheets)).file('xl/worksheets/sheet1.xml')!.async('string')
+  assert.ok(!/<pageSetUpPr[^>]*\/><outlinePr/.test(xml))
+
+  // Stacked, sheets that are not tables are copied one after another as they are laid out.
+  const stackedData = await mergeWorkbooks([await pageBook(), { name: 'b.xlsx', data: book([['x']]) }], 'stack')
+  assert.ok((await fontSizes(stackedData))?.includes('<sz val="10.5"'))
+  const stacked = await openBook(stackedData)
+  assert.deepEqual(stacked.worksheets.map((s) => s.name), ['Merged'])
+  const merged = stacked.getWorksheet('Merged')!
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((r) => merged.getCell(r, 1).value), ['Annual report', null, 'Name', 'Asha', 'Notes', 'x'])
+  assert.equal(merged.getCell('A1').font?.bold, true)
+  assert.equal(merged.getCell('B3').border?.top?.style, 'thin')
+  assert.equal(merged.getImages().length, 1)
 })
 
 test('rewriteFormula moves references and leaves the rest alone', () => {

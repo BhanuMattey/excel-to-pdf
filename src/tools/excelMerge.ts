@@ -3,6 +3,7 @@
 // column widths, row heights, merged cells, tables). SheetJS reads only values,
 // so it is used just for .xls and as a fallback when ExcelJS cannot open a file.
 import ExcelJS from 'exceljs'
+import JSZip from 'jszip'
 import * as XLSX from 'xlsx'
 import { ToolInputError } from './pdfTools'
 import { parseCsv, toCell } from './sheetTools'
@@ -17,7 +18,7 @@ type Sheet = ExcelJS.Worksheet
 type SheetModel = {
   merges: string[]
   mergeCells?: string[]
-  media: { type: string; imageId: number | string }[]
+  media: { type: string; imageId: number | string; range?: ImageRange }[]
   tables: TableModel[]
   dataValidations: Record<string, { formulae?: unknown[] }>
   [key: string]: unknown
@@ -32,6 +33,8 @@ type TableModel = {
   columns: { name: string; [key: string]: unknown }[]
   [key: string]: unknown
 }
+type AnchorModel = { nativeCol: number; nativeColOff: number; nativeRow: number; nativeRowOff: number }
+type ImageRange = { tl?: AnchorModel; br?: AnchorModel; ext?: { width: number; height: number }; editAs?: string }
 type ModelSheet = Sheet & { tables: Record<string, { model: TableModel }> }
 const modelOf = (ws: Sheet) => (ws as unknown as { model: SheetModel }).model
 const setModel = (ws: Sheet, model: SheetModel) => {
@@ -40,6 +43,10 @@ const setModel = (ws: Sheet, model: SheetModel) => {
 type ThemedBook = Book & { _themes?: Record<string, string> }
 
 const baseName = (file: string) => file.replace(/\.[^.]+$/, '')
+
+// ExcelJS takes a width of exactly 9 for its default and leaves it out, so Excel
+// shows 8.43 instead. A hair over 9 is written and looks the same.
+const keepWidth = (width: number) => (width === 9 ? 9.0001 : width)
 
 // ---------------------------------------------------------------------------
 // Reading
@@ -53,21 +60,120 @@ const isZip = (b: Uint8Array) => b.length > 3 && b[0] === 0x50 && b[1] === 0x4b
 async function readBook(input: Input): Promise<Book> {
   const bytes = bytesOf(input.data)
   if (/\.csv$/i.test(input.name)) return csvBook(input.name, bytes)
-  if (isZip(bytes)) {
-    try {
-      const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)
-      if (wb.worksheets.length) return wb
-    } catch {
-      // fall through: SheetJS reads some files ExcelJS cannot
-    }
-  }
+  const wb = isZip(bytes) ? await readXlsx(bytes) : null
+  if (wb) return wb
   try {
     return sheetJsBook(XLSX.read(bytes, { type: 'array', cellNF: true }))
   } catch {
     throw new ToolInputError(`${input.name} could not be read as a spreadsheet.`)
   }
 }
+
+/**
+ * Loads an .xlsx with ExcelJS, working around what it gets wrong. Files written
+ * by other tools can trip it up, so a failed load is retried after repairing
+ * the package; null means SheetJS has to take over (values, no formatting).
+ */
+async function readXlsx(bytes: Uint8Array): Promise<Book | null> {
+  let zip: JSZip
+  try {
+    zip = await JSZip.loadAsync(bytes)
+  } catch {
+    return null
+  }
+  const sizes = await markFontSizes(zip)
+  let data = sizes.length ? await zip.generateAsync({ type: 'uint8array' }) : bytes
+  for (const repair of [null, fixDrawings, dropDrawings]) {
+    try {
+      if (repair) {
+        if (!(await repair(zip))) continue
+        data = await zip.generateAsync({ type: 'uint8array' })
+      }
+      const wb = new ExcelJS.Workbook()
+      await wb.xlsx.load(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer)
+      if (!wb.worksheets.length) return null
+      if (sizes.length) restoreFontSizes(wb, sizes)
+      return wb
+    } catch {
+      // try the next repair
+    }
+  }
+  return null
+}
+
+/** Rewrites each matching part of the package; true when any changed. */
+async function rewriteParts(zip: JSZip, path: RegExp, edit: (xml: string) => string): Promise<boolean> {
+  let changed = false
+  for (const name of Object.keys(zip.files)) {
+    const entry = zip.file(name)
+    if (!entry || !path.test(name)) continue
+    const xml = await entry.async('string')
+    const next = edit(xml)
+    if (next !== xml) {
+      zip.file(name, next)
+      changed = true
+    }
+  }
+  return changed
+}
+
+// ExcelJS reads font sizes as whole numbers, so 10.5 comes back as 10. Each
+// fractional size is swapped for a marker number before loading and put back after.
+const SIZE_MARK = 100000
+
+async function markFontSizes(zip: JSZip): Promise<number[]> {
+  const sizes: number[] = []
+  await rewriteParts(zip, /^xl\/(styles|sharedStrings)\.xml$/i, (xml) =>
+    xml.replace(/(<(?:\w+:)?sz\s+val=")(\d*\.\d+)(")/g, (_, open: string, size: string, close: string) => {
+      sizes.push(Number(size))
+      return `${open}${SIZE_MARK + sizes.length - 1}${close}`
+    }),
+  )
+  return sizes
+}
+
+function restoreFontSizes(wb: Book, sizes: number[]): void {
+  const seen = new Set<object>()
+  const fix = (font: Partial<ExcelJS.Font> | undefined) => {
+    if (!font || seen.has(font)) return
+    seen.add(font)
+    const mark = (font.size ?? 0) - SIZE_MARK
+    if (mark >= 0 && mark < sizes.length) font.size = sizes[mark]
+  }
+  for (const ws of wb.worksheets) {
+    ws.columns?.forEach((col) => fix(col.font))
+    ws.eachRow({ includeEmpty: true }, (row) => {
+      fix(row.font)
+      row.eachCell({ includeEmpty: true }, (cell) => {
+        fix(cell.style?.font)
+        const value = cell.value as ExcelJS.CellRichTextValue | null
+        if (value && typeof value === 'object' && 'richText' in value) value.richText.forEach((run) => fix(run.font))
+      })
+    })
+    for (const cf of (ws as unknown as { conditionalFormattings?: { rules: { style?: Partial<ExcelJS.Style> }[] }[] }).conditionalFormattings ?? []) {
+      cf.rules.forEach((rule) => fix(rule.style?.font))
+    }
+  }
+}
+
+const DRAWING_NS = 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing'
+
+/**
+ * Some writers put the drawing XML in the default namespace instead of the
+ * usual xdr: prefix, and ExcelJS matches on the prefix, so the whole load fails.
+ * Only done when the default namespace is declared once: every unprefixed
+ * element is then a drawing element.
+ */
+const fixDrawings = (zip: JSZip) =>
+  rewriteParts(zip, /^xl\/drawings\/[^/]+\.xml$/i, (xml) =>
+    /<xdr:wsDr\b/.test(xml) || xml.split(`xmlns="${DRAWING_NS}"`).length !== 2
+      ? xml
+      : xml.replace(`xmlns="${DRAWING_NS}"`, `xmlns:xdr="${DRAWING_NS}"`).replace(/<(\/?)([A-Za-z][\w.-]*)(?=[\s/>])/g, '<$1xdr:$2'),
+  )
+
+/** Last resort: lose the pictures and shapes so the cells and their formatting can still be read. */
+const dropDrawings = (zip: JSZip) =>
+  rewriteParts(zip, /^xl\/worksheets\/[^/]+\.xml$/i, (xml) => xml.replace(/<(?:\w+:)?(?:drawing|legacyDrawing)\b[^>]*\/>/g, ''))
 
 function csvBook(name: string, bytes: Uint8Array): Book {
   const rows = parseCsv(new TextDecoder().decode(bytes)).map((r) => r.map(toCell))
@@ -103,7 +209,7 @@ function sheetJsBook(src: XLSX.WorkBook): Book {
     s['!cols']?.forEach((col, i) => {
       if (!col) return
       const width = col.wch ?? (col.wpx ? col.wpx / 7 : undefined)
-      if (width) ws.getColumn(i + 1).width = width
+      if (width) ws.getColumn(i + 1).width = keepWidth(width)
       if (col.hidden) ws.getColumn(i + 1).hidden = true
     })
     // Widths the reader could not get: fit the column to its longest text, so dates do not show as ###.
@@ -115,7 +221,7 @@ function sheetJsBook(src: XLSX.WorkBook): Book {
         const cell = s[XLSX.utils.encode_cell({ r, c })] as XLSX.CellObject | undefined
         if (cell) longest = Math.max(longest, String(cell.w ?? cell.v ?? '').length)
       }
-      if (longest) col.width = Math.min(60, Math.max(9, longest + 2))
+      if (longest) col.width = keepWidth(Math.min(60, Math.max(9, longest + 2)))
     }
     s['!rows']?.forEach((row, i) => {
       if (row?.hpt) ws.getRow(i + 1).height = row.hpt
@@ -394,8 +500,18 @@ function copyWholeSheet(src: ModelSheet, srcBook: Book, out: Book, name: string,
     return table ? [table] : []
   })
   const ws = out.addWorksheet(name) as ModelSheet
-  setModel(ws, { ...model, name, mergeCells: model.merges, media, tables })
+  // ExcelJS writes the fit-to-page flag ahead of the outline settings, out of the
+  // order Excel requires, and Excel then refuses the file. The outline settings
+  // only place group summary rows, so they give way.
+  const properties = model.properties as { outlineProperties?: unknown } | undefined
+  const fitToPage = (model.pageSetup as { fitToPage?: boolean } | undefined)?.fitToPage
+  const keptProperties = fitToPage && properties?.outlineProperties ? { ...properties, outlineProperties: undefined } : properties
+  setModel(ws, { ...model, name, mergeCells: model.merges, media, tables, properties: keptProperties })
   ws.state = src.state
+  // The model left out the columns that are exactly 9 wide.
+  src.columns?.forEach((col, i) => {
+    if (col.width === 9) ws.getColumn(i + 1).width = keepWidth(9)
+  })
 
   // ExcelJS drops the style of the covered cells in a merge (their borders).
   const copyStyle = styleCopier()
@@ -469,6 +585,39 @@ function mergeSheets(books: { file: string; book: Book }[], out: Book): void {
 
 type Block = { file: string; book: Book; sheet: string; ws: ModelSheet; rows: number[]; minC: number; maxC: number }
 
+/**
+ * The whole sheet as laid out: every row from 1 to the last one with a value,
+ * border, fill, merge or picture, blank rows included, columns from A.
+ */
+function sheetExtent(ws: Sheet): Pick<Block, 'rows' | 'minC' | 'maxC'> | null {
+  let lastRow = 0
+  let lastCol = 0
+  const reach = (r: number, c: number) => {
+    lastRow = Math.max(lastRow, r)
+    lastCol = Math.max(lastCol, c)
+  }
+  ws.eachRow({ includeEmpty: true }, (row, r) => {
+    row.eachCell({ includeEmpty: true }, (cell, c) => {
+      const fill = cell.style.fill
+      const shown =
+        (cell.type !== ExcelJS.ValueType.Null && !(cell.type === ExcelJS.ValueType.String && !String(cell.value).trim())) ||
+        Object.values(cell.style.border ?? {}).some((side) => !!(side as ExcelJS.Border | undefined)?.style) ||
+        (fill?.type === 'pattern' && fill.pattern !== 'none') ||
+        fill?.type === 'gradient'
+      if (shown) reach(r, c)
+    })
+  })
+  for (const range of modelOf(ws).merges) {
+    const z = CELL.exec(range.split(':')[1] ?? range)
+    if (z) reach(Number(z[4]), colNumber(z[2]))
+  }
+  for (const m of modelOf(ws).media) {
+    const a = m.range?.br ?? m.range?.tl
+    if (a) reach(Math.floor(a.nativeRow) + 1, Math.floor(a.nativeCol) + 1)
+  }
+  return lastRow ? { rows: Array.from({ length: lastRow }, (_, i) => i + 1), minC: 1, maxC: lastCol } : null
+}
+
 function headerKeys(b: Block): Set<string> {
   const row = b.ws.getRow(b.rows[0])
   const keys = new Set<string>()
@@ -477,6 +626,28 @@ function headerKeys(b: Block): Set<string> {
     if (key) keys.add(key)
   }
   return keys
+}
+
+/**
+ * Whether the first row reads as the header of a table: two or more labels
+ * side by side with no gaps, none merged across columns, spanning at least
+ * half the sheet. A page title, or a title with a note further along the row,
+ * is not a header.
+ */
+function looksTabular(b: Block): boolean {
+  const top = b.rows[0]
+  const row = b.ws.getRow(top)
+  const filled: number[] = []
+  for (let c = b.minC; c <= b.maxC; c++) if (headerKey(row.getCell(c))) filled.push(c)
+  if (filled.length < 2) return false
+  if (filled[filled.length - 1] - filled[0] + 1 !== filled.length) return false
+  if (filled.length * 2 < b.maxC - b.minC + 1) return false
+  return !modelOf(b.ws).merges.some((range) => {
+    const [tl, br = tl] = range.split(':')
+    const a = CELL.exec(tl)
+    const z = CELL.exec(br)
+    return !!a && !!z && Number(a[4]) <= top && Number(z[4]) >= top && colNumber(z[2]) > colNumber(a[2])
+  })
 }
 
 /** At least half of a sheet's headers are already columns of the main table. */
@@ -489,45 +660,54 @@ function fits(keys: Set<string>, main: Set<string>): boolean {
 }
 
 /**
- * Which sheets to stack. Without a shared header, every visible sheet with
- * data. With one, the main table is the first sheet whose headers the most
- * other sheets share, and only sheets that fit it are stacked; the rest (a
- * summary, a hidden lookup list) are copied whole after the merged sheet.
+ * How each sheet is stacked. With a shared header, the main table is the first
+ * sheet whose header the most other sheets share; it and the sheets that fit it
+ * become one table, with the header once and columns matched by name. Every
+ * other visible sheet is copied below as it is laid out (its own header, blank
+ * rows, borders and pictures), in file order, so nothing is left out. Without a
+ * shared header, or when no two sheets share one, every sheet is copied that
+ * way. Hidden sheets keep a hidden tab of their own.
  */
 function chooseBlocks(books: { file: string; book: Book }[], sharedHeader: boolean) {
   const visible: Block[] = []
   const aside: { file: string; book: Book; ws: ModelSheet }[] = []
   for (const { file, book } of books) {
     for (const ws of book.worksheets as ModelSheet[]) {
-      const bounds = usedBounds(ws)
+      const bounds = usedBounds(ws) ?? (modelOf(ws).media.length ? sheetExtent(ws) : null)
       if (!bounds) continue
       if (ws.state && ws.state !== 'visible') aside.push({ file, book, ws })
       else visible.push({ file, book, sheet: ws.name, ws, ...bounds })
     }
   }
   if (!visible.length) throw new ToolInputError('These files have no data to merge.')
-  if (!sharedHeader) return { blocks: visible, aside }
+  const asSections = (list: Block[]) => list.map((b) => ({ ...b, ...(sheetExtent(b.ws) ?? b) }))
 
-  const keys = visible.map(headerKeys)
-  const scores = keys.map((k, i) => keys.filter((other, j) => j !== i && fits(other, k)).length)
-  const main = scores.indexOf(Math.max(...scores))
-  const blocks = [visible[main]]
+  const tabular = sharedHeader ? visible.map(looksTabular) : visible.map(() => false)
+  const keys = visible.map((b, i) => (tabular[i] ? headerKeys(b) : new Set<string>()))
+  const scores = keys.map((k, i) => (tabular[i] ? keys.filter((other, j) => j !== i && tabular[j] && fits(other, k)).length : -1))
+  const best = Math.max(...scores)
+  if (best < 0 || (best === 0 && visible.length > 1)) return { table: [] as Block[], sections: asSections(visible), aside }
+
+  const main = scores.indexOf(best)
+  const table = [visible[main]]
+  const rest: Block[] = []
   visible.forEach((b, i) => {
     if (i === main) return
-    if (fits(keys[i], keys[main])) blocks.push(b)
-    else aside.push({ file: b.file, book: b.book, ws: b.ws })
+    if (tabular[i] && fits(keys[i], keys[main])) table.push(b)
+    else rest.push(b)
   })
-  return { blocks, aside }
+  return { table, sections: asSections(rest), aside }
 }
 
 function stackSheets(books: { file: string; book: Book }[], out: Book, sharedHeader: boolean): void {
-  const { blocks, aside } = chooseBlocks(books, sharedHeader)
+  const { table, sections, aside } = chooseBlocks(books, sharedHeader)
+  const blocks = [...table, ...sections]
 
   const target = out.addWorksheet('Merged') as ModelSheet
   const sheetsPerFile = new Map<string, number>()
   blocks.forEach((b) => sheetsPerFile.set(b.file, (sheetsPerFile.get(b.file) ?? 0) + 1))
-  const withSheet = sharedHeader && [...sheetsPerFile.values()].some((n) => n > 1)
-  const lead = sharedHeader ? (withSheet ? 2 : 1) : 0
+  const withSheet = [...sheetsPerFile.values()].some((n) => n > 1)
+  const lead = table.length ? (withSheet ? 2 : 1) : 0
 
   // Output columns by header text: key -> output columns with that header.
   const byKey = new Map<string, number[]>()
@@ -535,13 +715,14 @@ function stackSheets(books: { file: string; book: Book }[], out: Book, sharedHea
   const widthSet = new Set<number>()
   let nextCol = lead + 1
   let outRow = 0
+  let tableRows = 0
   const sourceText: string[][] = [[], []]
 
   const setWidth = (outCol: number, ws: Sheet, c: number) => {
     if (widthSet.has(outCol)) return
     widthSet.add(outCol)
     const width = ws.getColumn(c).width
-    if (width) target.getColumn(outCol).width = width
+    if (width) target.getColumn(outCol).width = keepWidth(width)
   }
 
   const copyStyle = styleCopier()
@@ -567,11 +748,39 @@ function stackSheets(books: { file: string; book: Book }[], out: Book, sharedHea
     })
   }
 
+  // Pictures move with the cells they sit on; each picture is stored once.
+  const imageIds = new Map<Book, Map<number, number>>()
+  const copyImages = (b: Block, colMap: Map<number, number>, rowMap: Map<number, number>) => {
+    const move = (a: AnchorModel) => {
+      const col = colMap.get(a.nativeCol + 1)
+      const row = rowMap.get(a.nativeRow + 1)
+      return col && row ? { ...a, nativeCol: col - 1, nativeRow: row - 1 } : null
+    }
+    for (const m of modelOf(b.ws).media) {
+      const range = m.range
+      if (m.type !== 'image' || !range?.tl) continue
+      const tl = move(range.tl)
+      const br = range.br ? move(range.br) : undefined
+      if (!tl || br === null) continue
+      const ids = imageIds.get(b.book) ?? new Map<number, number>()
+      imageIds.set(b.book, ids)
+      let id = ids.get(Number(m.imageId))
+      if (id == null) {
+        const img = b.book.getImage(Number(m.imageId))
+        if (!img) continue
+        id = out.addImage(img)
+        ids.set(Number(m.imageId), id)
+      }
+      target.addImage(id, { tl, br, ext: range.ext, editAs: range.editAs } as unknown as ExcelJS.ImageRange)
+    }
+  }
+
   let firstHeaderFrom: ExcelJS.Cell | null = null
   blocks.forEach((b, index) => {
     const colMap = new Map<number, number>()
     let body = b.rows
-    if (sharedHeader) {
+    const inTable = index < table.length
+    if (inTable) {
       const headerRow = b.ws.getRow(b.rows[0])
       body = b.rows.slice(1)
       const used = new Set<number>()
@@ -611,14 +820,15 @@ function stackSheets(books: { file: string; book: Book }[], out: Book, sharedHea
       }
     } else {
       for (let c = b.minC; c <= b.maxC; c++) {
-        const outCol = c - b.minC + 1
+        const outCol = lead + c - b.minC + 1
         colMap.set(c, outCol)
         setWidth(outCol, b.ws, c)
       }
     }
 
     const rowMap = new Map<number, number>()
-    if (sharedHeader && index === 0) rowMap.set(b.rows[0], 1)
+    if (inTable && index === 0) rowMap.set(b.rows[0], 1)
+    if (index === table.length && index > 0) outRow++ // a blank row between the table and the sheets after it
     for (const r of body) rowMap.set(r, ++outRow)
 
     // Formulas survive when each reference points at a copied cell, and a
@@ -638,7 +848,7 @@ function stackSheets(books: { file: string; book: Book }[], out: Book, sharedHea
       })
 
     for (const [r, to] of rowMap) {
-      if (sharedHeader && index === 0 && to === 1) continue // header written above
+      if (inTable && index === 0 && to === 1) continue // header written above
       const row = b.ws.getRow(r)
       const dest = target.getRow(to)
       if (row.height) dest.height = row.height
@@ -661,6 +871,8 @@ function stackSheets(books: { file: string; book: Book }[], out: Book, sharedHea
         // overlaps a merge already made: leave these cells unmerged
       }
     }
+    copyImages(b, colMap, rowMap)
+    if (inTable) tableRows = outRow
   })
 
   // Source columns: wide enough for their text.
@@ -669,18 +881,20 @@ function stackSheets(books: { file: string; book: Book }[], out: Book, sharedHea
     target.getColumn(k + 1).width = Math.min(48, Math.max(10, longest + 2))
   })
 
-  // Frozen header and filter, when the first sheet had them.
-  const first = blocks[0].ws
-  const lastCol = Math.max(nextCol - 1, ...[...widthSet])
-  const view = first.views?.[0] as ExcelJS.WorksheetViewFrozen | undefined
-  if (sharedHeader && view?.state === 'frozen' && (view.ySplit ?? 0) > 0) {
-    target.views = [{ state: 'frozen', ySplit: 1, xSplit: view.xSplit ? lead + Math.max(0, view.xSplit - blocks[0].minC + 1) : 0 }]
-  }
-  const firstTable = Object.values(first.tables ?? {})[0]?.model
-  if (sharedHeader && firstTable && !addTable(target, firstTable, lastCol, outRow)) {
-    target.autoFilter = { from: { row: 1, column: 1 }, to: { row: outRow, column: lastCol } }
-  } else if (sharedHeader && !firstTable && first.autoFilter) {
-    target.autoFilter = { from: { row: 1, column: 1 }, to: { row: outRow, column: lastCol } }
+  // Frozen header and filter over the table, when its first sheet had them.
+  if (table.length) {
+    const first = table[0].ws
+    const lastCol = nextCol - 1
+    const view = first.views?.[0] as ExcelJS.WorksheetViewFrozen | undefined
+    if (view?.state === 'frozen' && (view.ySplit ?? 0) > 0) {
+      target.views = [{ state: 'frozen', ySplit: 1, xSplit: view.xSplit ? lead + Math.max(0, view.xSplit - table[0].minC + 1) : 0 }]
+    }
+    const firstTable = Object.values(first.tables ?? {})[0]?.model
+    if (firstTable && !addTable(target, firstTable, lastCol, tableRows)) {
+      target.autoFilter = { from: { row: 1, column: 1 }, to: { row: tableRows, column: lastCol } }
+    } else if (!firstTable && first.autoFilter) {
+      target.autoFilter = { from: { row: 1, column: 1 }, to: { row: tableRows, column: lastCol } }
+    }
   }
 
   // Sheets that were not stacked keep their own tab, in file order.

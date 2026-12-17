@@ -52,7 +52,7 @@ const MergeExcelPage = () => {
           ) : null}
           <p className="opt-hint" style={{ margin: 0 }}>
             {mode === 'stack'
-              ? 'Uses every sheet, in the order listed above. A sheet with different columns, or a hidden one, is kept as its own tab.'
+              ? 'Uses every sheet, all on one sheet. A sheet that does not match the table, such as a summary or a page from a PDF, is copied below it just as it looks. Hidden sheets keep a hidden tab.'
               : 'Each sheet keeps its name; a repeated name gets its file name added.'}
           </p>
         </>
