@@ -52,7 +52,7 @@ export const toolItems: ToolItem[] = [
   { id: 'auto-deskew', title: 'Auto Deskew Pages', description: 'Straightens pages scanned at an angle', formats: '.pdf → .pdf', group: 'PDF tools', tier: 'pro', path: '/auto-deskew', icon: AlignVerticalJustifyCenter },
 
   { id: 'csv-to-excel', title: 'CSV to Excel', description: 'Numbers as numbers, leading zeros kept', formats: '.csv → .xlsx', group: 'Excel tools', tier: 'free', path: '/csv-to-excel', icon: Table2 },
-  { id: 'merge-excel', title: 'Merge Excel Files', description: 'Stack monthly files into one sheet', formats: '.xlsx → .xlsx', group: 'Excel tools', tier: 'free', path: '/merge-excel', icon: Combine },
+  { id: 'merge-excel', title: 'Merge Excel Files', description: 'Stack monthly files into one sheet, formatting kept', formats: '.xlsx → .xlsx', group: 'Excel tools', tier: 'free', path: '/merge-excel', icon: Combine },
   { id: 'split-excel', title: 'Split Excel', description: 'One file for each value in the column you choose', formats: '.xlsx → .zip', group: 'Excel tools', tier: 'pro', path: '/split-excel', icon: SplitSquareHorizontal },
 
   { id: 'excel-to-pdf', title: 'Excel to PDF', description: 'Workbooks laid out as printable pages', formats: '.xlsx → .pdf', group: 'Office documents', tier: 'pro', path: '/excel-to-pdf', icon: FileSpreadsheet },

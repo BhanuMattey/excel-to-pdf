@@ -110,63 +110,6 @@ export function csvsToWorkbook(files: { name: string; text: string }[]): Uint8Ar
   return writeXlsx(wb)
 }
 
-export type MergeMode = 'sheets' | 'stack'
-
-function readBook(name: string, data: Uint8Array | ArrayBuffer): XLSX.WorkBook {
-  try {
-    return XLSX.read(data, { type: 'array', cellDates: true })
-  } catch {
-    throw new ToolInputError(`${name} could not be read as a spreadsheet.`)
-  }
-}
-
-/**
- * "sheets": every sheet of every file, named after its file when there is
- * more than one. "stack": the first sheet of each file, rows one under the
- * other; with sharedHeader the first row of every file after the first is
- * dropped, and a first "Source file" column records where each row came from.
- */
-export function mergeWorkbooks(
-  inputs: { name: string; data: Uint8Array | ArrayBuffer }[],
-  mode: MergeMode,
-  sharedHeader = true,
-): Uint8Array {
-  if (inputs.length < 2) throw new ToolInputError('Add at least two workbooks to merge.')
-  const out = XLSX.utils.book_new()
-  const taken = new Set<string>()
-
-  if (mode === 'sheets') {
-    for (const input of inputs) {
-      const wb = readBook(input.name, input.data)
-      const file = input.name.replace(/\.[^.]+$/, '')
-      for (const sn of wb.SheetNames) {
-        const label = wb.SheetNames.length > 1 ? `${file} - ${sn}` : file
-        XLSX.utils.book_append_sheet(out, wb.Sheets[sn], sheetName(label, taken))
-      }
-    }
-    return writeXlsx(out)
-  }
-
-  const rows: Cell[][] = []
-  inputs.forEach((input, i) => {
-    const wb = readBook(input.name, input.data)
-    const ws = wb.Sheets[wb.SheetNames[0]]
-    if (!ws) return
-    const data = XLSX.utils.sheet_to_json<Cell[]>(ws, { header: 1, blankrows: false, defval: null, raw: true })
-    if (!data.length) return
-    if (sharedHeader) {
-      const [head, ...body] = data
-      if (i === 0) rows.push(['Source file', ...head])
-      for (const r of body) rows.push([input.name, ...r])
-    } else {
-      for (const r of data) rows.push(r)
-    }
-  })
-  if (!rows.length) throw new ToolInputError('The first sheets of these files are empty.')
-  XLSX.utils.book_append_sheet(out, sheetFromRows(rows), 'Merged')
-  return writeXlsx(out)
-}
-
 /** First sheet of a workbook as CSV text (for PDF to CSV). */
 export function workbookToCsv(data: Uint8Array | ArrayBuffer): string {
   const wb = XLSX.read(data, { type: 'array' })

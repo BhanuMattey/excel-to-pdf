@@ -4,7 +4,10 @@ import assert from 'node:assert/strict'
 import { PDFDocument } from 'pdf-lib'
 import * as XLSX from 'xlsx'
 import { countPages, everyPage, imagesToPdf, mergePdfs, parseRanges, splitPdf, ToolInputError } from '../src/tools/pdfTools'
-import { csvsToWorkbook, detectDelimiter, mergeWorkbooks, parseCsv, sheetName, toCell, workbookToCsv } from '../src/tools/sheetTools'
+import { readFileSync } from 'node:fs'
+import ExcelJS from 'exceljs'
+import { csvsToWorkbook, detectDelimiter, parseCsv, sheetName, toCell, workbookToCsv } from '../src/tools/sheetTools'
+import { mergeWorkbooks, rewriteFormula } from '../src/tools/excelMerge'
 
 async function pdfWith(pages: number): Promise<Uint8Array> {
   const doc = await PDFDocument.create()
@@ -97,8 +100,8 @@ function book(rows: unknown[][], name = 'Sheet1'): Uint8Array {
   return new Uint8Array(XLSX.write(wb, { bookType: 'xlsx', type: 'array' }))
 }
 
-test('mergeWorkbooks stacks rows under one header with the source file', () => {
-  const out = XLSX.read(mergeWorkbooks([
+test('mergeWorkbooks stacks rows under one header with the source file', async () => {
+  const out = XLSX.read(await mergeWorkbooks([
     { name: 'jan.xlsx', data: book([['Item', 'Qty'], ['A', 1]]) },
     { name: 'feb.xlsx', data: book([['Item', 'Qty'], ['B', 2], ['C', 3]]) },
   ], 'stack'), { type: 'array' })
@@ -106,12 +109,105 @@ test('mergeWorkbooks stacks rows under one header with the source file', () => {
   assert.deepEqual(rows, [['Source file', 'Item', 'Qty'], ['jan.xlsx', 'A', 1], ['feb.xlsx', 'B', 2], ['feb.xlsx', 'C', 3]])
 })
 
-test('mergeWorkbooks keeps every sheet with unique names', () => {
-  const out = XLSX.read(mergeWorkbooks([
+test('mergeWorkbooks keeps sheet names and names a repeat after its file', async () => {
+  const out = XLSX.read(await mergeWorkbooks([
     { name: 'a.xlsx', data: book([['x']]) },
-    { name: 'a.xlsx', data: book([['y']]) },
+    { name: 'b.xlsx', data: book([['y']]) },
+    { name: 'b.xlsx', data: book([['z']]) },
   ], 'sheets'), { type: 'array' })
-  assert.deepEqual(out.SheetNames, ['a', 'a (2)'])
+  assert.deepEqual(out.SheetNames, ['Sheet1', 'Sheet1 (b)', 'Sheet1 (2)'])
+})
+
+test('mergeWorkbooks needs two readable files', async () => {
+  await assert.rejects(mergeWorkbooks([{ name: 'a.xlsx', data: book([['x']]) }], 'stack'), ToolInputError)
+  await assert.rejects(mergeWorkbooks([{ name: 'a.xlsx', data: book([['x']]) }, { name: 'bad.xlsx', data: new Uint8Array([80, 75, 3, 4, 0]) }], 'sheets'), /bad\.xlsx/)
+})
+
+// Workbooks saved by Excel: jan has a bordered, coloured range with formulas, a
+// merged notes row, a second sheet and a hidden one; feb has an Excel table
+// (columns in another order, plus Region), a summary sheet and a named range.
+const fixture = (file: string) => ({ name: file.replace('merge-', ''), data: new Uint8Array(readFileSync(`tests/fixtures/${file}`)) })
+
+/** An old-format .xls, as SheetJS writes it. */
+function xls(): { name: string; data: Uint8Array } {
+  const ws = XLSX.utils.aoa_to_sheet([['Date', 'Item', 'Qty', 'Price', 'Amount'], [46085, 'Folders', 6, 40, 240]])
+  ws.A2.z = 'dd-mmm-yyyy'
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws, 'Sales')
+  return { name: 'mar.xls', data: new Uint8Array(XLSX.write(wb, { bookType: 'biff8', type: 'array' })) }
+}
+
+async function openBook(data: Uint8Array): Promise<ExcelJS.Workbook> {
+  const wb = new ExcelJS.Workbook()
+  await wb.xlsx.load(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer)
+  return wb
+}
+
+const fillOf = (c: ExcelJS.Cell) => (c.fill as ExcelJS.FillPattern | undefined)?.fgColor?.argb
+const formulaOf = (c: ExcelJS.Cell) => (c.value as ExcelJS.CellFormulaValue).formula
+
+test('stacking keeps every matching sheet, its formatting and its formulas', async () => {
+  const wb = await openBook(await mergeWorkbooks([fixture('merge-jan.xlsx'), fixture('merge-feb.xlsx'), xls()], 'stack'))
+  const ws = wb.getWorksheet('Merged')!
+  const row = (r: number) => (ws.getRow(r).values as unknown[]).slice(1)
+  assert.deepEqual(row(1), ['Source file', 'Sheet', 'Date', 'Item', 'Qty', 'Price', 'Amount', 'Region'])
+  assert.equal(ws.actualRowCount, 10)
+  // jan: header colours, borders, italic text, the total formula, the merged notes row
+  assert.equal(fillOf(ws.getCell('C1')), 'FF17603F')
+  assert.equal(ws.getCell('C1').font?.bold, true)
+  assert.equal(ws.getCell('D3').font?.italic, true)
+  assert.equal(ws.getCell('E2').border?.top?.style, 'thin')
+  assert.equal(ws.getCell('F2').numFmt, '#,##0.00')
+  assert.equal(formulaOf(ws.getCell('G5')), 'SUM(G2:G4)')
+  assert.ok((ws.model as unknown as { merges: string[] }).merges.includes('C6:G6'))
+  assert.equal(ws.getCell('B7').value, 'Returns')
+  // feb: columns matched by header text although they are in another order
+  assert.deepEqual(row(8).slice(2), [new Date(Date.UTC(2026, 1, 2)), 'Stapler', 3, 150, 450, 'North'])
+  // the .xls: same date, no timezone shift
+  assert.equal(ws.getCell('A10').value, 'mar.xls')
+  assert.deepEqual(ws.getCell('C10').value, new Date(Date.UTC(2026, 2, 4)))
+  assert.ok((ws.getColumn('D').width ?? 0) > 20)
+  assert.equal((ws.views[0] as ExcelJS.WorksheetViewFrozen).ySplit, 1)
+  // a sheet with other columns, and a hidden one, keep their own tabs
+  assert.deepEqual(wb.worksheets.map((s) => [s.name, s.state]), [['Merged', 'visible'], ['Lookup', 'hidden'], ['Summary', 'visible']])
+})
+
+test('stacking around an Excel table stretches the table over every row', async () => {
+  const wb = await openBook(await mergeWorkbooks([fixture('merge-feb.xlsx'), fixture('merge-jan.xlsx')], 'stack'))
+  const table = wb.getWorksheet('Merged')!.getTables()[0] as unknown as { model: { tableRef: string; headerRow: boolean; columns: unknown[]; style: { theme: string } } }
+  assert.equal(table.model.tableRef, 'A1:H9')
+  assert.equal(table.model.headerRow, true)
+  assert.equal(table.model.columns.length, 8)
+  assert.equal(table.model.style.theme, 'TableStyleMedium9')
+  // jan's formula follows its columns to their new places
+  assert.equal(formulaOf(wb.getWorksheet('Merged')!.getCell('G4')), 'E4*F4')
+})
+
+test('keeping every sheet keeps tables, merged borders, names and cross-sheet formulas', async () => {
+  const wb = await openBook(await mergeWorkbooks([fixture('merge-jan.xlsx'), fixture('merge-feb.xlsx')], 'sheets'))
+  assert.deepEqual(wb.worksheets.map((s) => [s.name, s.state]), [
+    ['Sales', 'visible'], ['Returns', 'visible'], ['Lookup', 'hidden'], ['Sales (feb)', 'visible'], ['Summary', 'visible'],
+  ])
+  const jan = wb.getWorksheet('Sales')!
+  assert.equal(jan.getCell('E6').border?.right?.style, 'thin')
+  assert.equal(jan.getRow(1).height, 27.95)
+  const table = wb.getWorksheet('Sales (feb)')!.getTables()[0] as unknown as { model: { name: string; tableRef: string; columns: { name: string }[] } }
+  assert.equal(table.model.name, 'FebSales')
+  assert.deepEqual(table.model.columns.map((c) => c.name), ['Item', 'Date', 'Qty', 'Price', 'Amount', 'Region'])
+  const summary = wb.getWorksheet('Summary')!
+  assert.equal(formulaOf(summary.getCell('B1')), 'SUM(FebSales[Amount])')
+  assert.equal(formulaOf(summary.getCell('B2')), `SUMIF('Sales (feb)'!A2:A3,"Pens",'Sales (feb)'!C2:C3)`)
+  assert.deepEqual(wb.definedNames.model, [{ name: 'Regions', ranges: ["'Sales (feb)'!$F$2:$F$3"] }])
+})
+
+test('rewriteFormula moves references and leaves the rest alone', () => {
+  const move = { cell: (c: number, r: number): [number, number] => [c + 1, r + 10], sheet: () => null, table: () => null, name: () => false }
+  assert.equal(rewriteFormula('SUM($B$2:C4)*2+"B2"&LOG10(A1)', move), 'SUM($C$12:D14)*2+"B2"&LOG10(B11)')
+  assert.equal(rewriteFormula('SUM(A:A)', move), null)
+  assert.equal(rewriteFormula('Other!A1', move), null)
+  assert.equal(rewriteFormula('Rate*A1', move), null)
+  const rename = { sheet: (s: string) => (s === 'Data' ? 'Data (feb)' : s), table: (t: string) => t, name: () => true }
+  assert.equal(rewriteFormula("Data!A1+'Data'!B2+SUM(A:A)+[@Qty]", rename), "'Data (feb)'!A1+'Data (feb)'!B2+SUM(A:A)+[@Qty]")
 })
 
 test('workbookToCsv reads the first sheet', () => {
