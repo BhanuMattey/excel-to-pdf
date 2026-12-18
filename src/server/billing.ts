@@ -5,7 +5,7 @@ import { createDb } from './db.js'
 // One place for who has Pro and who bills it.
 //
 // Pro is billed either on the website (Razorpay, plan_id 'pro_<cycle>_<currency>')
-// or in the FlowDocs Android app (Google Play through RevenueCat, plan_id 'play_pro_<cycle>').
+// or in the ExcelFromPDF Android app (Google Play through RevenueCat, plan_id 'play_pro_<cycle>').
 // Each is changed and cancelled only where it was bought, and while one is live
 // the other cannot be bought, so nobody pays twice.
 //
@@ -39,7 +39,7 @@ export function billingSource(profile: Profile | null | undefined): BillingSourc
 export function purchaseBlock(profile: Profile | null | undefined) {
   const source = billingSource(profile)
   if (source === 'play') {
-    return 'Your Pro plan is billed through Google Play from the FlowDocs app. Change or cancel it in the Play Store.'
+    return 'Your Pro plan is billed through Google Play from the ExcelFromPDF Android app. Change or cancel it in the Play Store.'
   }
   if (source === 'web') {
     const until = profile!.renewalDate ? ` until ${profile!.renewalDate.toISOString().slice(0, 10)}` : ''

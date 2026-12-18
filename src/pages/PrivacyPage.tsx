@@ -10,7 +10,7 @@ const sections: LegalSection[] = [
       'Files you upload for conversion — processed in memory and never stored longer than 24 hours.',
       'Usage data and conversion history for your dashboard.',
       'For free conversions, a salted one-way hash of your IP address. We use it only to apply the free-tier limits (for example, 3 conversions every 24 hours without an account) and to stop the same person from resetting them, for instance with a private browsing window. We never store your IP address itself.',
-      'Payment information processed securely by Razorpay (website) or Google Play (FlowDocs app) — we never store card details.',
+      'Payment information processed securely by Razorpay (website) or Google Play (ExcelFromPDF Android app) — we never store card details.',
       'Communications with our support team.',
     ],
   },
@@ -44,7 +44,7 @@ const sections: LegalSection[] = [
       'Account information is retained for as long as your account is active.',
       'Conversion history and metadata are retained for 90 days.',
       'The hashed IP address recorded with a free conversion is deleted after 30 days. Counts of free conversions used by an account are kept while the account is active.',
-      'You can request deletion of your account and all associated data at any time in the FlowDocs app (Account → Request account deletion), at excelfrompdf.com/delete-account, or by contacting support.',
+      'You can request deletion of your account and all associated data at any time in the ExcelFromPDF Android app (Account → Request account deletion), at excelfrompdf.com/delete-account, or by contacting support.',
     ],
   },
   {
@@ -65,7 +65,7 @@ const sections: LegalSection[] = [
       'Neon / Postgres for secure database storage.',
       'Neon Auth for authentication and session management.',
       'Razorpay for payment processing — we never store card details.',
-      'Google Play Billing and RevenueCat for subscriptions bought in the FlowDocs Android app — we receive only your subscription status, never card details.',
+      'Google Play Billing and RevenueCat for subscriptions bought in the ExcelFromPDF Android app — we receive only your subscription status, never card details.',
       'Google Analytics 4 (Google LLC) for aggregate usage statistics. You can opt out with Google\'s browser add-on at tools.google.com/dlpage/gaoptout.',
       'All third-party services operate under their own privacy policies and applicable data protection laws.',
     ],
@@ -101,8 +101,8 @@ const PrivacyPage = () => (
       canonical: "/privacy",
     }}
     title="Privacy Policy"
-    updated="December 11, 2026"
-    intro="At ExcelfromPDF, we take your privacy seriously. This policy describes how we collect, use, and protect your personal information when you use our service."
+    updated="December 18, 2026"
+    intro="At ExcelFromPDF, we take your privacy seriously. This policy describes how we collect, use, and protect your personal information when you use our service."
     sections={sections}
   />
 )

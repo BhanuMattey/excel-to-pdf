@@ -15,7 +15,7 @@ const AuthLayout = ({ title, points, children }: { title: string; points: string
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.9, ease }}
     >
-      <Link to="/" aria-label="ExcelfromPDF home" className="wordmark"><Brand onDark size={64} /></Link>
+      <Link to="/" aria-label="ExcelFromPDF home" className="wordmark"><Brand onDark size={64} /></Link>
       <div>
         <h1 className="t-head">{title}</h1>
         <ul>

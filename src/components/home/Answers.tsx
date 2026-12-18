@@ -13,7 +13,7 @@ export const ANSWERS: [string, string][] = [
   ['Will SUM work, or will the numbers come out as text?', 'SUM will work. Amounts, currency and percentages are written as numeric cells, not text, so totals, sorting and filters work straight away instead of SUM returning 0.'],
   ['Why does a table pasted from a PDF land in one column?', 'A PDF stores where each word sits on the page, not the table\'s rows and columns, so copying and pasting loses the grid. A converter rebuilds the table from where each column sits, so every value lands in its own cell.'],
   ['Will the table keep its layout?', 'Each table keeps its rows and columns in the same order as on the page, with headers as the first row and numbers as numbers. It is built for working with the data, so fonts, colours and page decoration are not copied.'],
-  ['How much is Pro, and can I stop?', 'Pro is ₹499 a month or ₹3,599 a year (in US dollars, $7 or $50), paid through Razorpay, with unlimited conversions. Cancel from your dashboard whenever you like; Pro stays on until the end of the period you paid for. Bought Pro in the FlowDocs app? Change or cancel it in the Play Store.'],
+  ['How much is Pro, and can I stop?', 'Pro is ₹499 a month or ₹3,599 a year (in US dollars, $7 or $50), paid through Razorpay, with unlimited conversions. Cancel from your dashboard whenever you like; Pro stays on until the end of the period you paid for. Bought Pro in the ExcelFromPDF Android app? Change or cancel it in the Play Store.'],
 ]
 
 // Questions on the left, the chosen answer large on the right. On a phone the

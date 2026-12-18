@@ -5,7 +5,7 @@ const sections: LegalSection[] = [
     id: 'acceptance',
     title: 'Acceptance of Terms',
     content: [
-      'By accessing or using ExcelfromPDF ("Service"), you agree to be bound by these Terms of Service ("Terms").',
+      'By accessing or using ExcelFromPDF ("Service"), you agree to be bound by these Terms of Service ("Terms").',
       'If you do not agree to these Terms, do not use the Service.',
       'These Terms apply to all users, including visitors, registered users, and paying customers.',
     ],
@@ -14,7 +14,7 @@ const sections: LegalSection[] = [
     id: 'service',
     title: 'Description of Service',
     content: [
-      'ExcelfromPDF provides a platform for converting PDF documents to Excel spreadsheets.',
+      'ExcelFromPDF provides a platform for converting PDF documents to Excel spreadsheets.',
       'Web-based file upload and conversion with structured table extraction.',
       'API access for programmatic conversion (Pro and Team plans).',
       'Cloud storage for conversion history and audit trail.',
@@ -61,7 +61,7 @@ const sections: LegalSection[] = [
     id: 'ip',
     title: 'Intellectual Property',
     content: [
-      'The Service and its original content, features, and functionality are owned by ExcelfromPDF.',
+      'The Service and its original content, features, and functionality are owned by ExcelFromPDF.',
       'Our platform is protected by international copyright, trademark, and intellectual property laws.',
       'You retain full rights to all files you upload and all converted outputs you download.',
       'You grant us no license to your content beyond what is necessary to provide the Service.',
@@ -116,7 +116,7 @@ const TermsPage = () => (
     }}
     title="Terms of Service"
     updated="January 1, 2026"
-    intro="Please read these Terms carefully before using ExcelfromPDF. These terms govern your access to and use of our service and form a binding agreement between you and ExcelfromPDF."
+    intro="Please read these Terms carefully before using ExcelFromPDF. These terms govern your access to and use of our service and form a binding agreement between you and ExcelFromPDF."
     sections={sections}
   />
 )

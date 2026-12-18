@@ -6,7 +6,7 @@ const Footer = ({ credits }: { credits?: React.ReactNode }) => (
   <footer className="site-footer">
     <div className="site-footer-cols">
       <div className="site-footer-about">
-        <p className="site-footer-brand">ExcelfromPDF</p>
+        <p className="site-footer-brand">ExcelFromPDF</p>
         <p>PDF and spreadsheet tools. The ones marked Free run in your browser with no limit; the rest are free to try.</p>
       </div>
       {toolGroups.map((group) => (
@@ -22,7 +22,7 @@ const Footer = ({ credits }: { credits?: React.ReactNode }) => (
           </ul>
         </nav>
       ))}
-      <nav aria-label="ExcelfromPDF">
+      <nav aria-label="ExcelFromPDF">
         <h2>Company</h2>
         <ul>
           <li><Link to="/tools">All tools</Link></li>
@@ -33,7 +33,7 @@ const Footer = ({ credits }: { credits?: React.ReactNode }) => (
       </nav>
     </div>
     <div className="site-footer-line">
-      <span>&copy; {new Date().getFullYear()} ExcelfromPDF</span>
+      <span>&copy; {new Date().getFullYear()} ExcelFromPDF</span>
       <nav aria-label="Legal">
         <Link to="/terms">Terms</Link>
         <Link to="/privacy">Privacy</Link>

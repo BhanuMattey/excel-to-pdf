@@ -1,6 +1,6 @@
 import React from 'react'
 
-// The ExcelfromPDF logo (public/logo-64.webp, with logo.webp for sharp screens).
+// The ExcelFromPDF logo (public/logo-64.webp, with logo.webp for sharp screens).
 const Brand = ({ size = 52, onDark = false }: { size?: number; onDark?: boolean }) => (
   <span className={`brand-logo${onDark ? ' brand-logo-chip' : ''}`}>
     <img
@@ -9,7 +9,7 @@ const Brand = ({ size = 52, onDark = false }: { size?: number; onDark?: boolean 
       sizes={`${size}px`}
       width={size}
       height={size}
-      alt="ExcelfromPDF"
+      alt="ExcelFromPDF"
       decoding="async"
     />
   </span>

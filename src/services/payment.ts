@@ -106,7 +106,7 @@ export const paymentService = {
       key: razorpayKey,
       amount: orderDetails.amount,
       currency: orderDetails.currency,
-      name: 'ExcelfromPDF',
+      name: 'ExcelFromPDF',
       description: orderDetails.plan_name,
       handler: (response: Record<string, unknown>) => onSuccess(response),
       prefill: {

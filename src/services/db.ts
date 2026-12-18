@@ -35,7 +35,7 @@ export interface ConversionRecord {
 
 export interface BillingProfile {
   plan: 'free' | 'pro'
-  /** Where a live Pro plan is billed: 'web' (Razorpay) or 'play' (the FlowDocs app). */
+  /** Where a live Pro plan is billed: 'web' (Razorpay) or 'play' (the Android app). */
   billingSource?: 'web' | 'play' | null
   manageUrl?: string | null
   planId: string | null

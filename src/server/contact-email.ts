@@ -94,7 +94,7 @@ export async function sendContactEmails(payload: ContactPayload) {
     return { ok: false, status: 400, error: `Message must be ${MAX_MESSAGE_LEN} characters or fewer` }
   }
 
-  const from = process.env.RESEND_FROM || `ExcelfromPDF <${SUPPORT_EMAIL}>`
+  const from = process.env.RESEND_FROM || `ExcelFromPDF <${SUPPORT_EMAIL}>`
   const topic = subjectLabels[subject]
   const safeName = escapeHtml(name)
   const safeEmail = escapeHtml(email)
@@ -122,10 +122,10 @@ export async function sendContactEmails(payload: ContactPayload) {
     sendEmail({
       from,
       to: email,
-      subject: 'We received your message - ExcelfromPDF',
+      subject: 'We received your message - ExcelFromPDF',
       html: `
         <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111827">
-          <h2 style="margin:0 0 12px">Thanks for contacting ExcelfromPDF</h2>
+          <h2 style="margin:0 0 12px">Thanks for contacting ExcelFromPDF</h2>
           <p>Hi ${safeName},</p>
           <p>We have received your message about <strong>${safeTopic}</strong>.</p>
           <p>Our team will address your query within 12 hours or at the earliest.</p>
@@ -133,7 +133,7 @@ export async function sendContactEmails(payload: ContactPayload) {
             ${safeMessage}
           </div>
           <p>If you need to add more details, reply to this email or write to ${SUPPORT_EMAIL}.</p>
-          <p style="margin-top:24px">Regards,<br />ExcelfromPDF Support</p>
+          <p style="margin-top:24px">Regards,<br />ExcelFromPDF Support</p>
         </div>
       `,
     }),

@@ -6,7 +6,7 @@ import SEO from '../components/SEO'
 
 const SUPPORT_EMAIL = 'support@excelfrompdf.com'
 
-// Public account-deletion page for ExcelFromPDF and the FlowDocs Android app.
+// Public account-deletion page for ExcelFromPDF, the website and the Android app.
 // Google Play requires a web link where users can request deletion without the app.
 const DeleteAccountPage = () => {
   const [name, setName] = useState('')
@@ -33,7 +33,7 @@ const DeleteAccountPage = () => {
           subject: 'support',
           message:
             'ACCOUNT AND DATA DELETION REQUEST (web form)\n' +
-            'I request deletion of my ExcelFromPDF / FlowDocs account and associated personal data and cloud conversion files.\n' +
+            'I request deletion of my ExcelFromPDF account and associated personal data and cloud conversion files.\n' +
             `Account email: ${email.trim()}\n` +
             'Please verify ownership with this email, explain any legally required retention, and confirm when deletion is complete.',
         }),
@@ -54,8 +54,8 @@ const DeleteAccountPage = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEO
-        title="Delete your account — ExcelFromPDF & FlowDocs"
-        description="Request deletion of your ExcelFromPDF / FlowDocs account and the data associated with it."
+        title="Delete your account — ExcelFromPDF"
+        description="Request deletion of your ExcelFromPDF account (website and Android app) and the data associated with it."
         canonical="/delete-account"
       />
       <Navbar />
@@ -64,14 +64,14 @@ const DeleteAccountPage = () => {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-20">
           <h1 className="t-display mb-6">Delete your account</h1>
           <p className="text-base leading-7 text-gray-600">
-            This page is for <strong>ExcelFromPDF</strong> (excelfrompdf.com) and the <strong>FlowDocs</strong> Android app.
+            This page is for <strong>ExcelFromPDF</strong>: the website (excelfrompdf.com) and the Android app.
             Both use the same account, so a deletion request removes your access on the website and in the app.
           </p>
 
           <section className="mt-10 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
             <h2 className="font-display text-xl font-semibold text-gray-950 mb-4">How to request deletion</h2>
             <ol className="list-decimal pl-5 space-y-2 text-sm leading-6 text-gray-600">
-              <li>In the FlowDocs app: open <em>Account</em> → <em>Request account deletion</em>, type DELETE and submit.</li>
+              <li>In the ExcelFromPDF Android app: open <em>Account</em> → <em>Request account deletion</em>, type DELETE and submit.</li>
               <li>Or use the form below, or email <a className="text-brand-green-700 underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from your account email.</li>
               <li>We confirm ownership by replying to your account email, then complete the deletion within 30 days and tell you when it is done.</li>
             </ol>

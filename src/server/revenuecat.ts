@@ -6,7 +6,7 @@ import { profiles } from '../db/schema.js'
 import { createDb } from './db.js'
 import { billingSource } from './billing.js'
 
-// Google Play subscriptions bought in the FlowDocs Android app, through RevenueCat.
+// Google Play subscriptions bought in the ExcelFromPDF Android app, through RevenueCat.
 // The app identifies RevenueCat customers by the Neon Auth user id, so a webhook
 // event names the account whose profile to update. Every event is answered by
 // re-reading the customer from RevenueCat's REST API (v2), which RevenueCat recommends:

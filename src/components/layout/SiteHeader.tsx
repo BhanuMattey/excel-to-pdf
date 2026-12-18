@@ -83,7 +83,7 @@ const SiteHeader = ({ signedIn, onSignOut, sticky = false }: SiteHeaderProps) =>
   return (
     <header className={`site-header${sticky ? ' is-sticky' : ''}`}>
       <div className="site-header-inner">
-        <Link to="/" aria-label="ExcelfromPDF home" className="wordmark" onClick={close}>
+        <Link to="/" aria-label="ExcelFromPDF home" className="wordmark" onClick={close}>
           <Brand size={60} />
         </Link>
 
@@ -161,7 +161,7 @@ const SiteHeader = ({ signedIn, onSignOut, sticky = false }: SiteHeaderProps) =>
             transition={{ duration: 0.4, ease }}
           >
             <div className="mobile-menu-top">
-              <Link to="/" aria-label="ExcelfromPDF home" className="wordmark" onClick={close}><Brand /></Link>
+              <Link to="/" aria-label="ExcelFromPDF home" className="wordmark" onClick={close}><Brand /></Link>
               <button type="button" className="menu-toggle" aria-label="Close menu" onClick={() => setMenuOpen(false)} autoFocus>
                 <X size={22} aria-hidden="true" />
               </button>

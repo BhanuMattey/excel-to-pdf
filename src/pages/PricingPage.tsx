@@ -58,7 +58,7 @@ const faqs = [
     answer: 'Pro is per account, so each person who converts regularly needs their own. The browser tools are free for everyone with no account, and anyone can use the free conversions before deciding.',
   },
   {
-    question: 'I bought Pro in the FlowDocs app. Where do I manage it?',
+    question: 'I bought Pro in the ExcelFromPDF Android app. Where do I manage it?',
     answer: 'In the Play Store, where it was bought; your Pro works on the website too. A plan bought on the website is managed from your dashboard here. One plan covers both, so there is no need to buy twice.',
   },
   {

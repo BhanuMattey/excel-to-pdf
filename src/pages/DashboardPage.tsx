@@ -54,7 +54,7 @@ function printInvoice(payment: PaymentRecord, userName: string, userEmail: strin
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Invoice ${invoiceNo} — ExcelfromPDF</title>
+  <title>Invoice ${invoiceNo} — ExcelFromPDF</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0c0e0d; background: #fff; padding: 40px; }
@@ -78,7 +78,7 @@ function printInvoice(payment: PaymentRecord, userName: string, userEmail: strin
 </head>
 <body>
   <div class="header">
-    <div class="brand">ExcelfromPDF<span>support@excelfrompdf.com</span></div>
+    <div class="brand">ExcelFromPDF<span>support@excelfrompdf.com</span></div>
     <div class="inv-meta">
       <strong>${invoiceNo}</strong>
       Issued: ${date}
@@ -111,7 +111,7 @@ function printInvoice(payment: PaymentRecord, userName: string, userEmail: strin
       <tr class="total-row"><td colspan="3">Total</td><td style="text-align:right">${amount}</td></tr>
     </tfoot>
   </table>
-  <div class="footer">Thank you for using ExcelfromPDF. This is a computer-generated invoice.</div>
+  <div class="footer">Thank you for using ExcelFromPDF. This is a computer-generated invoice.</div>
 </body>
 </html>`
 
@@ -145,7 +145,7 @@ const DashboardPage = () => {
   const displayName = user?.name || user?.email?.split('@')[0] || 'User'
   const renewalDate = planProfile?.renewalDate ? formatDate(planProfile.renewalDate) : null
   const isCancelled = planProfile?.subscriptionStatus === 'cancelled'
-  // Pro bought in the FlowDocs Android app is billed and cancelled through Google Play.
+  // Pro bought in the ExcelFromPDF Android app is billed and cancelled through Google Play.
   const isPlayPlan = !!planProfile?.planId?.startsWith('play_')
 
   const loadPayments = useCallback(async () => {
@@ -289,7 +289,7 @@ const DashboardPage = () => {
                         </>
                       )}
                       <dt>Billed through</dt>
-                      <dd>{!isPro ? 'Nothing to pay' : isPlayPlan ? 'Google Play, from the FlowDocs app' : 'Razorpay'}</dd>
+                      <dd>{!isPro ? 'Nothing to pay' : isPlayPlan ? 'Google Play, from the Android app' : 'Razorpay'}</dd>
                     </dl>
 
                     {isPro && isCancelled && (
@@ -297,7 +297,7 @@ const DashboardPage = () => {
                     )}
                     {isPro && isPlayPlan && (
                       <p className="dash-sub">
-                        It was bought in the FlowDocs app, so change or cancel it in the{' '}
+                        It was bought in the ExcelFromPDF Android app, so change or cancel it in the{' '}
                         <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">Play Store</a>.
                       </p>
                     )}

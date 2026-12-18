@@ -145,7 +145,7 @@ Key facts:
 - Pro: ${inr(PRICES.INR.monthly)} a month or ${inr(PRICES.INR.yearly)} a year; in US dollars, $${PRICES.USD.monthly} a month or $${PRICES.USD.yearly} a year. Unlimited conversions, larger files, more accurate OCR and conversion history. Paid through Razorpay (UPI, cards, netbanking, wallets; international cards in US dollars).
 - Free for good: ${toolItems.filter((t) => t.tier === 'free').map((t) => t.title).join(', ')}. They run in the browser on your own device, so there is no account, no limit and no watermark, and the files are never sent to our servers.
 - Privacy: ${facts.KEPT} Files travel over HTTPS.
-- Billing: Pro bought on the website is changed or cancelled from the dashboard; Pro bought in the FlowDocs Android app through Google Play is changed or cancelled in the Play Store. One plan covers both.
+- Billing: Pro bought on the website is changed or cancelled from the dashboard; Pro bought in the ExcelFromPDF Android app through Google Play is changed or cancelled in the Play Store. One plan covers both.
 - PDF to Excel output: one sheet per PDF page, or all pages stacked on one sheet (chosen before upload).
 - Works in any modern browser on Windows, Mac, Linux, Android and iPhone; nothing to install.
 
